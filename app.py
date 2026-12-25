@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 
 from sm import feed as F
+from sm import options as OPT
 from sm import picks as PK
 from sm import replay as RP
 from sx import live as L
@@ -496,6 +497,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(F.quote(q.get("sym", "NIFTY").upper()))
             if u.path == "/api/sm/picks":
                 return self.send_json(PK.generate(float(q.get("risk", "1000") or 1000), int(q.get("limit", "12") or 12)))
+            if u.path == "/api/options/chain":
+                return self.send_json(OPT.get_chain(q.get("sym", "NIFTY").upper()))
             # Smart Money replay: any saved past session, minute by minute
             if u.path == "/api/sm/replay/dates":
                 return self.send_json({"dates": RP.dates()})

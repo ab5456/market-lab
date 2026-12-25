@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Options Chain Screener</title>
+<style>
+:root{
+  --bg:#f4f6fa;--card:#ffffff;--card2:#f8fafc;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;
+  --up:#16a34a;--upbg:rgba(22,163,74,.11);--upbd:rgba(22,163,74,.32);
+  --dn:#dc2626;--dnbg:rgba(220,38,38,.10);--dnbd:rgba(220,38,38,.32);
+  --blue:#2563eb;--bluebg:rgba(37,99,235,.10);
+  --warn:#b45309;--warnbg:rgba(245,158,11,.14);
+  --itm:rgba(59,130,246,.055);--atm:rgba(37,99,235,.13);
+}
+#op.dark{
+  --bg:#000000;--card:#0c1018;--card2:#121824;--ink:#f1f5f9;--muted:#8b9bb4;--line:rgba(255,255,255,.10);
+  --up:#22d184;--upbg:rgba(34,209,132,.13);--upbd:rgba(34,209,132,.35);
+  --dn:#ff4d6d;--dnbg:rgba(255,77,109,.13);--dnbd:rgba(255,77,109,.35);
+  --blue:#60a5fa;--bluebg:rgba(59,130,246,.16);
+  --warn:#fbbf24;--warnbg:rgba(251,191,36,.12);
+  --itm:rgba(59,130,246,.09);--atm:rgba(59,130,246,.22);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1.45 Inter,system-ui,-apple-system,sans-serif}
+#op{background:var(--bg);color:var(--ink);min-height:100vh;padding:14px 18px 34px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.up{color:var(--up)}.dn{color:var(--dn)}.muted{color:var(--muted)}
+.op-wrap{max-width:1460px;margin:0 auto;display:grid;gap:12px}
+
+.op-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px}
+.op-top h1{margin:0;font:800 22px Inter,sans-serif;letter-spacing:-.3px}
+.op-top h1 span{color:var(--blue)}
+.op-sub{font-size:12px;color:var(--muted);margin-top:3px}
+
+.op-ctrl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.op-seg{display:flex;gap:6px;flex-wrap:wrap}
+.op-btn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:7px 13px;font:700 12.5px Inter,sans-serif;cursor:pointer}
+.op-btn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+
+.op-src{border-radius:9px;padding:7px 11px;font-size:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.op-src.live{background:var(--upbg);color:var(--up);border:1px solid var(--upbd)}
+.op-src.model{background:var(--warnbg);color:var(--warn);border:1px solid rgba(245,158,11,.35)}
+
+.op-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.kpi .l{font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+.kpi .v{font:800 15.5px "JetBrains Mono",monospace;margin-top:2px}
+.kpi .s{font-size:11px;color:var(--muted);margin-top:1px}
+
+.op-sec{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-top:2px}
+.op-sec h2{margin:0;font:800 13.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.45px}
+
+.setup-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.scard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px;display:grid;gap:8px}
+.scard.BUY{border-left:4px solid var(--up)}
+.scard.SELL{border-left:4px solid var(--dn)}
+.scard.NEUTRAL{border-left:4px solid var(--blue)}
+.s-head{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.s-act{font:800 10.5px Inter,sans-serif;padding:2px 8px;border-radius:6px;letter-spacing:.3px}
+.s-act.BUY{background:var(--upbg);color:var(--up);border:1px solid var(--upbd)}
+.s-act.SELL{background:var(--dnbg);color:var(--dn);border:1px solid var(--dnbd)}
+.s-act.NEUTRAL{background:var(--bluebg);color:var(--blue);border:1px solid rgba(59,130,246,.35)}
+.s-lv{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.s-lv div{background:var(--card2);border:1px solid var(--line);border-radius:7px;padding:5px 6px}
+.s-lv .l{font-size:9.5px;color:var(--muted);text-transform:uppercase}
+.s-lv .v{font:700 12px "JetBrains Mono",monospace}
+.s-meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;font-size:11px;background:var(--card2);border:1px dashed var(--line);border-radius:7px;padding:5px 8px}
+.s-meta b{font-family:"JetBrains Mono",monospace}
+.s-why{margin:0;padding-left:15px;font-size:11.5px;display:grid;gap:2px}
+.s-next{border-radius:7px;padding:6px 8px;font-size:11.5px;line-height:1.4;background:var(--card2);border:1px solid var(--line)}
+.s-next.EXTENDED{background:var(--dnbg);border-color:var(--dnbd)}
+.s-next.STRETCHED{background:var(--warnbg);border-color:rgba(245,158,11,.35)}
+.s-next.FRESH{background:var(--upbg);border-color:var(--upbd)}
+.ext-b{font:700 10px Inter,sans-serif;padding:2px 6px;border-radius:999px}
+.ext-b.EXTENDED{background:var(--dnbg);color:var(--dn);border:1px solid var(--dnbd)}
+.ext-b.STRETCHED{background:var(--warnbg);color:var(--warn);border:1px solid rgba(245,158,11,.35)}
+.ext-b.FRESH{background:var(--upbg);color:var(--up);border:1px solid var(--upbd)}
+
+/* Option Chain Table */
+.chain-card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.chain-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.oc{width:100%;border-collapse:collapse;font:11.5px "JetBrains Mono",monospace;min-width:860px}
+table.oc th{background:var(--card2);color:var(--muted);font:700 10px Inter,sans-serif;text-transform:uppercase;letter-spacing:.35px;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap;text-align:right}
+table.oc th.k,table.oc td.k{text-align:center;background:var(--card2);font-weight:800;border-left:1px solid var(--line);border-right:1px solid var(--line);min-width:86px;position:sticky;left:0;z-index:2}
+table.oc td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.oc td.itm{background:var(--itm)}
+table.oc tr.atm td{background:var(--atm)!important;font-weight:700}
+table.oc tr.atm td.k{color:var(--blue);border-top:1.5px solid var(--blue);border-bottom:1.5px solid var(--blue)}
+.oi-cell{position:relative;min-width:82px}
+.oi-bar{position:absolute;top:3px;bottom:3px;opacity:.16;pointer-events:none;border-radius:2px}
+.oi-bar.ce{right:0;background:var(--dn)}
+.oi-bar.pe{left:0;background:var(--up)}
+.wall-tag{font:800 9px Inter,sans-serif;padding:1px 4px;border-radius:4px;margin-left:3px;vertical-align:middle}
+.wall-tag.cw{background:var(--dnbg);color:var(--dn)}
+.wall-tag.pw{background:var(--upbg);color:var(--up)}
+.op-disc{font-size:11px;color:var(--muted);text-align:center;padding:8px 10px 4px;line-height:1.45}
+
+@media (max-width:1080px){.setup-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:720px){
+  #op{padding:10px 10px 26px}
+  .op-top h1{font-size:19px}
+  .setup-grid{grid-template-columns:1fr}
+  .op-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .s-lv{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="op">
+  <div class="op-wrap">
+    <div class="op-top">
+      <div>
+        <h1>F&amp;O OPTION <span>CHAIN SCREENER</span></h1>
+        <div class="op-sub">NIFTY &amp; BANKNIFTY Option Chain · PCR, Max Pain, Call/Put OI Walls, Greeks &amp; Strategy Setups</div>
+      </div>
+      <div class="muted mono" style="font-size:11.5px" id="opTime">Loading…</div>
+    </div>
+
+    <div class="op-ctrl">
+      <div class="op-seg">
+        <button class="op-btn on" data-sym="NIFTY" type="button">NIFTY 50 (Lot 65)</button>
+        <button class="op-btn" data-sym="BANKNIFTY" type="button">BANKNIFTY (Lot 30)</button>
+      </div>
+      <div class="op-seg">
+        <button class="op-btn on" data-win="all" type="button">±10 Strikes</button>
+        <button class="op-btn" data-win="5" type="button">Near ATM (±5)</button>
+        <button class="op-btn" id="opChartBtn" type="button">Open Chart →</button>
+        <button class="op-btn" id="opRefresh" type="button">↻</button>
+      </div>
+    </div>
+
+    <div class="op-src model" id="opSrc">Loading option chain data…</div>
+    <div class="op-kpis" id="opKpis"></div>
+
+    <div class="op-sec">
+      <h2>Option Screener Setups</h2>
+      <span class="muted" style="font-size:11.5px" id="opSetupMeta">Aligned with Smart Money structure &amp; PCR</span>
+    </div>
+    <div class="setup-grid" id="opSetups"></div>
+
+    <div class="op-sec">
+      <h2 id="opChainTitle">Option Chain</h2>
+      <span class="muted" style="font-size:11px">Swipe sideways on mobile · Blue row = ATM · Shaded = ITM</span>
+    </div>
+    <div class="chain-card">
+      <div class="chain-scroll">
+        <table class="oc">
+          <thead>
+            <tr>
+              <th colspan="6" style="text-align:center;color:var(--dn)">CALLS (CE)</th>
+              <th class="k">STRIKE</th>
+              <th colspan="6" style="text-align:center;color:var(--up)">PUTS (PE)</th>
+            </tr>
+            <tr>
+              <th>OI (Chg)</th><th>Vol</th><th>IV%</th><th>Δ</th><th>Θ/d</th><th>LTP ₹</th>
+              <th class="k">ATM / Wall</th>
+              <th>LTP ₹</th><th>Θ/d</th><th>Δ</th><th>IV%</th><th>Vol</th><th>OI (Chg)</th>
+            </tr>
+          </thead>
+          <tbody id="opBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="op-disc" id="opDisc"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = n => n == null ? "–" : Number(n).toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const fmt0 = n => n == null ? "–" : Number(n).toLocaleString("en-IN", {maximumFractionDigits: 0});
+const fmtOI = n => {
+  const x = Number(n || 0), a = Math.abs(x);
+  if (a >= 1e5) return (x / 1e5).toFixed(1) + "L";
+  if (a >= 1e3) return (x / 1e3).toFixed(1) + "K";
+  return String(x);
+};
+const sg = v => v == null ? "–" : (v > 0 ? "+" : "") + Number(v).toFixed(2) + "%";
+
+let SYM = "NIFTY";
+let WIN = "all";
+let DATA = null;
+
+function syncTheme() {
+  const root = $("op");
+  if (root) root.classList.toggle("dark", document.documentElement.classList.contains("dark"));
+}
+syncTheme();
+new MutationObserver(syncTheme).observe(document.documentElement, {attributes: true, attributeFilter: ["class"]});
+
+function render() {
+  if (!DATA) return;
+  const d = DATA;
+  $("opTime").textContent = d.ist_time || "–";
+
+  const srcEl = $("opSrc");
+  srcEl.className = "op-src " + (d.source === "nse_live" ? "live" : "model");
+  const delayTxt = d.delay_sec && d.delay_sec > 1800 ? ` · Spot data ~${Math.round(d.delay_sec / 3600)}h old (holiday/closed)` : "";
+  srcEl.innerHTML = `<span><strong>${esc(d.source_label)}</strong>${delayTxt}</span><span>Expiry: <strong>${esc(d.expiry)}</strong> (${d.dte} DTE) · Lot: <strong>${d.lot_size}</strong></span>`;
+
+  const stTxt = d.structure ? `${d.structure.type} ${d.structure.dir.toUpperCase()}` : "Neutral";
+  $("opKpis").innerHTML = `
+    <div class="kpi"><div class="l">${esc(d.symbol)} Spot</div><div class="v">${fmt(d.spot)}</div><div class="s ${d.spot_pct>=0?'up':'dn'}">${sg(d.spot_pct)} · Open ${sg(d.from_open)}</div></div>
+    <div class="kpi"><div class="l">India VIX</div><div class="v">${d.vix}</div><div class="s ${d.vix_pct<=0?'up':'dn'}">${sg(d.vix_pct)}</div></div>
+    <div class="kpi"><div class="l">PCR (PE/CE OI)</div><div class="v ${d.pcr>=1.1?'up':d.pcr<=0.9?'dn':''}">${d.pcr.toFixed(2)}</div><div class="s">${esc(d.pcr_bias)} bias</div></div>
+    <div class="kpi"><div class="l">Max Pain</div><div class="v">${fmt0(d.max_pain)}</div><div class="s">ATM ${fmt0(d.atm)}</div></div>
+    <div class="kpi"><div class="l">Call Wall (Res)</div><div class="v dn">${fmt0(d.call_wall)}</div><div class="s">Highest CE OI</div></div>
+    <div class="kpi"><div class="l">Put Wall (Sup)</div><div class="v up">${fmt0(d.put_wall)}</div><div class="s">Highest PE OI</div></div>
+    <div class="kpi"><div class="l">ATM Straddle</div><div class="v">₹${fmt(d.straddle)}</div><div class="s">Range ${fmt0(d.expected_range[0])}–${fmt0(d.expected_range[1])}</div></div>
+    <div class="kpi"><div class="l">5m Structure</div><div class="v" style="font-size:13.5px">${esc(stTxt)}</div><div class="s">Smart Money sync</div></div>
+  `;
+
+  $("opSetups").innerHTML = (d.setups || []).map(s => `
+    <div class="scard ${esc(s.side)}">
+      <div class="s-head">
+        <div>
+          <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+            <span class="s-act ${esc(s.side)}">${esc(s.action)}</span>
+            <span class="ext-b ${esc(s.ext_flag)}">${esc(s.ext_flag)}</span>
+          </div>
+          <div style="font:800 14.5px Inter,sans-serif;margin-top:4px">${esc(s.title)}</div>
+          <div class="muted" style="font-size:11px">${esc(s.strikes)} · ${esc(s.style)}</div>
+        </div>
+      </div>
+      <div class="s-lv">
+        <div><div class="l">Entry</div><div class="v">₹${fmt(s.entry)}</div></div>
+        <div><div class="l">Stop</div><div class="v dn">₹${fmt(s.stop)}</div></div>
+        <div><div class="l">T1 (${esc(s.rr1)})</div><div class="v up">₹${fmt(s.target1)}</div></div>
+        <div><div class="l">T2 (${esc(s.rr2)})</div><div class="v up">₹${fmt(s.target2)}</div></div>
+      </div>
+      <div class="s-meta">
+        <span>${s.side === "NEUTRAL" ? "1-Lot Credit" : "1-Lot Cost"}: <b>₹${fmt0(s.capital_1lot)}</b></span>
+        <span>${s.side === "NEUTRAL" ? "SL Risk" : "Max Risk"}: <b class="dn">₹${fmt0(s.max_risk_1lot)}</b></span>
+        <span>T1 Reward: <b class="up">+₹${fmt0(s.reward_t1_1lot)}</b></span>
+      </div>
+      <div class="muted mono" style="font-size:10.5px">${esc(s.greeks)}</div>
+      <ul class="s-why">${(s.reasons || []).map(r => `<li>${esc(r)}</li>`).join("")}</ul>
+      <div class="s-next ${esc(s.ext_flag)}"><b>Next Step:</b> ${esc(s.next_step)}</div>
+    </div>
+  `).join("");
+
+  let rows = d.chain || [];
+  if (WIN === "5") rows = rows.filter(r => Math.abs(r.strike - d.atm) <= d.step * 5);
+  $("opChainTitle").textContent = `${d.label} Option Chain (${rows.length} Strikes)`;
+
+  const maxCeOi = Math.max(1, ...rows.map(r => r.ce.oi));
+  const maxPeOi = Math.max(1, ...rows.map(r => r.pe.oi));
+  $("opBody").innerHTML = rows.map(r => {
+    const ceW = Math.round((r.ce.oi / maxCeOi) * 100);
+    const peW = Math.round((r.pe.oi / maxPeOi) * 100);
+    const tags = (r.is_atm ? `<span class="wall-tag" style="background:var(--bluebg);color:var(--blue)">ATM</span>` : "")
+      + (r.strike === d.call_wall ? `<span class="wall-tag cw">CW</span>` : "")
+      + (r.strike === d.put_wall ? `<span class="wall-tag pw">PW</span>` : "");
+    return `<tr class="${r.is_atm ? "atm" : ""}">
+      <td class="oi-cell ${r.ce.itm ? "itm" : ""}"><div class="oi-bar ce" style="width:${ceW}%"></div>${fmtOI(r.ce.oi)} <span class="${r.ce.chg_oi>=0?'dn':'up'}" style="font-size:10px">(${r.ce.chg_oi>=0?'+':''}${fmtOI(r.ce.chg_oi)})</span></td>
+      <td class="${r.ce.itm ? "itm" : ""}">${fmtOI(r.ce.volume)}</td>
+      <td class="${r.ce.itm ? "itm" : ""}">${r.ce.iv.toFixed(1)}</td>
+      <td class="${r.ce.itm ? "itm" : ""}">${r.ce.delta.toFixed(2)}</td>
+      <td class="${r.ce.itm ? "itm" : ""} muted">${r.ce.theta.toFixed(1)}</td>
+      <td class="${r.ce.itm ? "itm" : ""}" style="font-weight:700">${fmt(r.ce.ltp)}</td>
+      <td class="k">${r.strike}${tags}</td>
+      <td class="${r.pe.itm ? "itm" : ""}" style="font-weight:700">${fmt(r.pe.ltp)}</td>
+      <td class="${r.pe.itm ? "itm" : ""} muted">${r.pe.theta.toFixed(1)}</td>
+      <td class="${r.pe.itm ? "itm" : ""}">${r.pe.delta.toFixed(2)}</td>
+      <td class="${r.pe.itm ? "itm" : ""}">${r.pe.iv.toFixed(1)}</td>
+      <td class="${r.pe.itm ? "itm" : ""}">${fmtOI(r.pe.volume)}</td>
+      <td class="oi-cell ${r.pe.itm ? "itm" : ""}"><div class="oi-bar pe" style="width:${peW}%"></div>${fmtOI(r.pe.oi)} <span class="${r.pe.chg_oi>=0?'up':'dn'}" style="font-size:10px">(${r.pe.chg_oi>=0?'+':''}${fmtOI(r.pe.chg_oi)})</span></td>
+    </tr>`;
+  }).join("");
+
+  $("opDisc").textContent = d.disclaimer || "";
+}
+
+async function load() {
+  try {
+    const r = await fetch(`/api/options/chain?sym=${SYM}`, {cache: "no-store"});
+    DATA = await r.json();
+    render();
+  } catch (e) {
+    $("opSrc").textContent = "Failed to load option chain: " + e.message;
+  }
+}
+
+document.querySelectorAll("[data-sym]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-sym]").forEach(x => x.classList.remove("on"));
+  b.classList.add("on");
+  SYM = b.dataset.sym;
+  load();
+}));
+document.querySelectorAll("[data-win]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-win]").forEach(x => x.classList.remove("on"));
+  b.classList.add("on");
+  WIN = b.dataset.win;
+  render();
+}));
+$("opChartBtn").addEventListener("click", () => { if (window.labShow) window.labShow(SYM, "candidate", "5m"); });
+$("opRefresh").addEventListener("click", load);
+
+load();
+setInterval(load, 30000);
+</script>
+</body>
+</html>

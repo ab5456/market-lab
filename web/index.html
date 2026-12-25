@@ -21,10 +21,10 @@ html,body{margin:0;background:#edf0f3}
    so green stays green and red stays red. One rule covers every part and every chart. */
 html.dark,html.dark body{background:#000}
 html.dark .divider{background:rgba(255,255,255,.08)}
-/* Smart Money, Picks and shell bars draw their own true dark theme; the other parts still use the inverted look */
-html.dark body>*:not(#smart-host):not(#picks-host):not(.divider):not(#top):not(#lpm):not(#screen-nav):not(#bottom-nav){filter:invert(1) hue-rotate(180deg)}
+/* Smart Money, Picks, Options and shell bars draw their own true dark theme; the other parts still use the inverted look */
+html.dark body>*:not(#smart-host):not(#picks-host):not(#options-host):not(.divider):not(#top):not(#lpm):not(#screen-nav):not(#bottom-nav){filter:invert(1) hue-rotate(180deg)}
 /* pure black page in dark mode: the inverted parts get a white base, which turns black */
-html.dark .section:not(#smart-host):not(#picks-host){background:#fff}
+html.dark .section:not(#smart-host):not(#picks-host):not(#options-host){background:#fff}
 html.dark #src{background:#000;border-bottom:1px solid rgba(255,255,255,.08)}
 html.dark #disc{background:#050505;border-bottom-color:rgba(255,255,255,.08);color:#c9b26a}
 .section.tab-hidden,.divider.tab-hidden{display:none!important}
@@ -54,11 +54,11 @@ html.dark #screen-nav .nav-act{background:rgba(255,255,255,.06);border-color:rgb
 #bottom-nav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:95;
   background:rgba(255,255,255,.97);border-top:1px solid #d9dee6;
   padding:6px 2px calc(6px + env(safe-area-inset-bottom,0px));
-  grid-template-columns:repeat(6,1fr);gap:1px;font:600 10px Inter,system-ui,sans-serif;
+  grid-template-columns:repeat(7,1fr);gap:1px;font:600 9.5px Inter,system-ui,sans-serif;
   box-shadow:0 -8px 24px -12px rgba(15,23,42,.22)}
 #bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  border:0;background:transparent;color:#64748b;padding:5px 2px;border-radius:8px;cursor:pointer;font:600 10px Inter,system-ui,sans-serif}
-#bottom-nav button svg{width:19px;height:19px}
+  border:0;background:transparent;color:#64748b;padding:5px 1px;border-radius:8px;cursor:pointer;font:600 9.5px Inter,system-ui,sans-serif}
+#bottom-nav button svg{width:18px;height:18px}
 #bottom-nav button.on{color:#2563eb;background:rgba(37,99,235,.09)}
 html.dark #bottom-nav{background:rgba(9,12,18,.97);border-top-color:rgba(255,255,255,.1);box-shadow:0 -10px 28px -12px rgba(0,0,0,.85)}
 html.dark #bottom-nav button{color:#8b9bb4}
@@ -204,6 +204,7 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
 <nav id="screen-nav" aria-label="Dashboard screens">
   <span class="nav-brand"><i></i>Market Lab</span>
   <button class="ntab on" data-tab="picks" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Today's Picks</button>
+  <button class="ntab" data-tab="options" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M4 15l4-4 4 3 4-6 4 2"/><circle cx="16" cy="8" r="1.5"/></svg>Options F&amp;O</button>
   <button class="ntab" data-tab="smart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>Smart Money</button>
   <button class="ntab" data-tab="sector" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Sector Map</button>
   <button class="ntab" data-tab="lab" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg>Swing Lab</button>
@@ -215,6 +216,8 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
 <div id="boot">Loading the dashboard…</div>
 <div class="section" id="picks-host"></div>
 <div class="divider" id="div-0"></div>
+<div class="section" id="options-host"></div>
+<div class="divider" id="div-3"></div>
 <div class="section" id="smart-host"></div>
 <div class="divider" id="div-1"></div>
 <div class="section" id="sector-host"></div>
@@ -222,6 +225,7 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
 <div class="section" id="lab-host"></div>
 <nav id="bottom-nav" aria-label="Mobile navigation">
   <button class="on" data-tab="picks" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Picks</span></button>
+  <button data-tab="options" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M4 15l4-4 4 3 4-6 4 2"/><circle cx="16" cy="8" r="1.5"/></svg><span>Options</span></button>
   <button data-tab="smart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg><span>Smart</span></button>
   <button data-tab="sector" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Sectors</span></button>
   <button data-tab="lab" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg><span>Lab</span></button>
@@ -402,22 +406,26 @@ window.RT = {};
 })();
 // ---------- Unified Screen Tab Bar (Web + Mobile) ----------
 window.mlShowTab = function(tab, opts) {
-  const valid = ["picks", "smart", "sector", "lab", "all"];
+  const valid = ["picks", "options", "smart", "sector", "lab", "all"];
   const t = valid.includes(tab) ? tab : "picks";
   const pk = document.getElementById("picks-host");
+  const op = document.getElementById("options-host");
   const sh = document.getElementById("smart-host");
   const se = document.getElementById("sector-host");
   const la = document.getElementById("lab-host");
   const d0 = document.getElementById("div-0");
   const d1 = document.getElementById("div-1");
   const d2 = document.getElementById("div-2");
+  const d3 = document.getElementById("div-3");
   if (pk) pk.classList.toggle("tab-hidden", t !== "all" && t !== "picks");
+  if (op) op.classList.toggle("tab-hidden", t !== "all" && t !== "options");
   if (sh) sh.classList.toggle("tab-hidden", t !== "all" && t !== "smart");
   if (se) se.classList.toggle("tab-hidden", t !== "all" && t !== "sector");
   if (la) la.classList.toggle("tab-hidden", t !== "all" && t !== "lab");
   if (d0) d0.classList.toggle("tab-hidden", t !== "all");
   if (d1) d1.classList.toggle("tab-hidden", t !== "all");
   if (d2) d2.classList.toggle("tab-hidden", t !== "all");
+  if (d3) d3.classList.toggle("tab-hidden", t !== "all");
   document.querySelectorAll("#screen-nav .ntab, #bottom-nav button[data-tab]").forEach(b => {
     b.classList.toggle("on", b.dataset.tab === t);
   });
@@ -443,7 +451,7 @@ window.mlShowTab = function(tab, opts) {
   });
   const hashTab = (location.hash || "").replace("#", "");
   const saved = (() => { try { return sessionStorage.getItem("ml-active-tab"); } catch (e) { return null; } })();
-  const initial = ["picks", "smart", "sector", "lab", "all"].includes(hashTab) ? hashTab : (saved || "picks");
+  const initial = ["picks", "options", "smart", "sector", "lab", "all"].includes(hashTab) ? hashTab : (saved || "picks");
   window.mlShowTab(initial, {keepHash: true, noScroll: true});
 })();
 (async () => {
@@ -458,6 +466,7 @@ window.mlShowTab = function(tab, opts) {
   const bootEl = document.getElementById("boot");
   if (bootEl) bootEl.remove();
   await mount("picks-host", "/picks.html");
+  await mount("options-host", "/options.html");
   await mount("sector-host", "/sector.html");
   await mount("lab-host", "/lab.html");
   requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));

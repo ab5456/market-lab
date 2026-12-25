@@ -7,6 +7,11 @@ __pycache__/
 .cache/
 *.log
 docs/
-data/
+data/*
+!data/swing_summary.json
+!data/classification.json
+!data/bars/
+data/bars/*
+!data/bars/1d/
 settings.json
 secrets.json

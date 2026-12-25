@@ -38,9 +38,14 @@ jobs:
         with:
           gradle-version: "8.8"
 
+      - name: Check Maven Central reachability
+        run: |
+          curl -sI "https://repo.maven.apache.org/maven2/com/chaquo/python/com.chaquo.python.gradle.plugin/17.2.0/com.chaquo.python.gradle.plugin-17.2.0.pom" | head -n 5 || true
+          curl -sI "https://repo.maven.apache.org/maven2/com/chaquo/python/gradle/17.2.0/gradle-17.2.0.pom" | head -n 5 || true
+
       - name: Build Debug APK
         working-directory: android
-        run: gradle assembleDebug --stacktrace --no-daemon
+        run: gradle assembleDebug --info --stacktrace --no-daemon
 
       - name: Rename APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk MarketLab-debug.apk

@@ -21,18 +21,66 @@ html,body{margin:0;background:#edf0f3}
    so green stays green and red stays red. One rule covers every part and every chart. */
 html.dark,html.dark body{background:#000}
 html.dark .divider{background:rgba(255,255,255,.08)}
-/* Smart Money draws its own true dark theme (black, glow); the other parts still use the inverted look */
-html.dark body>*:not(#smart-host):not(.divider):not(#top):not(#lpm){filter:invert(1) hue-rotate(180deg)}
+/* Smart Money and shell bars draw their own true dark theme; the other parts still use the inverted look */
+html.dark body>*:not(#smart-host):not(.divider):not(#top):not(#lpm):not(#screen-nav):not(#bottom-nav){filter:invert(1) hue-rotate(180deg)}
 /* pure black page in dark mode: the inverted parts get a white base, which turns black */
 html.dark .section:not(#smart-host){background:#fff}
 html.dark #src{background:#000;border-bottom:1px solid rgba(255,255,255,.08)}
 html.dark #disc{background:#050505;border-bottom-color:rgba(255,255,255,.08);color:#c9b26a}
+.section.tab-hidden,.divider.tab-hidden{display:none!important}
+/* Unified inside-screen tab bar (web + tablet + mobile) */
+#screen-nav{position:sticky;top:0;z-index:70;display:flex;align-items:center;gap:6px;padding:8px 18px;
+  background:rgba(255,255,255,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid #d9dee6;font:600 13px Inter,system-ui,sans-serif;overflow-x:auto;scrollbar-width:none}
+#screen-nav::-webkit-scrollbar{display:none}
+#screen-nav .nav-brand{font:800 13.5px Inter,system-ui,sans-serif;color:#0f172a;letter-spacing:-.2px;margin-right:8px;white-space:nowrap;display:flex;align-items:center;gap:6px}
+#screen-nav .nav-brand i{width:8px;height:8px;border-radius:50%;background:#22c55e;display:inline-block}
+#screen-nav .ntab{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;color:#475569;
+  border-radius:9px;padding:6px 12px;font:600 12.5px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap;transition:background .15s,color .15s,border-color .15s}
+#screen-nav .ntab svg{width:15px;height:15px;flex:none}
+#screen-nav .ntab:hover{background:#f1f5f9;color:#0f172a}
+#screen-nav .ntab.on{background:#2563eb;color:#fff;border-color:#2563eb;box-shadow:0 4px 12px -4px rgba(37,99,235,.55)}
+#screen-nav .nav-sp{flex:1;min-width:8px}
+#screen-nav .nav-act{display:inline-flex;align-items:center;gap:5px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;
+  border-radius:8px;padding:5px 10px;font:600 12px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+#screen-nav .nav-act:hover{border-color:#64748b}
+html.dark #screen-nav{background:rgba(7,9,13,.94);border-bottom-color:rgba(255,255,255,.1)}
+html.dark #screen-nav .nav-brand{color:#f1f5f9}
+html.dark #screen-nav .ntab{color:#94a3b8}
+html.dark #screen-nav .ntab:hover{background:rgba(255,255,255,.07);color:#f8fafc}
+html.dark #screen-nav .ntab.on{background:#2563eb;color:#fff;border-color:#2563eb}
+html.dark #screen-nav .nav-act{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#e2e8f0}
+/* Fixed mobile bottom tab bar */
+#bottom-nav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:95;
+  background:rgba(255,255,255,.97);border-top:1px solid #d9dee6;
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));
+  grid-template-columns:repeat(5,1fr);gap:2px;font:600 10.5px Inter,system-ui,sans-serif;
+  box-shadow:0 -8px 24px -12px rgba(15,23,42,.22)}
+#bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  border:0;background:transparent;color:#64748b;padding:5px 2px;border-radius:8px;cursor:pointer;font:600 10px Inter,system-ui,sans-serif}
+#bottom-nav button svg{width:19px;height:19px}
+#bottom-nav button.on{color:#2563eb;background:rgba(37,99,235,.09)}
+html.dark #bottom-nav{background:rgba(9,12,18,.97);border-top-color:rgba(255,255,255,.1);box-shadow:0 -10px 28px -12px rgba(0,0,0,.85)}
+html.dark #bottom-nav button{color:#8b9bb4}
+html.dark #bottom-nav button.on{color:#60a5fa;background:rgba(59,130,246,.16)}
 .fab{position:fixed;bottom:16px;z-index:100;display:flex;align-items:center;gap:7px;font:600 12.5px Inter,system-ui,sans-serif;
   color:#141a26;background:#fff;border:1px solid #d9dee6;border-radius:22px;padding:8px 14px 8px 11px;cursor:pointer;
   box-shadow:0 8px 24px -10px rgba(20,26,38,.45)}
 .fab:hover{border-color:#aab3c2}
 .fab svg{width:16px;height:16px}
 #theme{right:16px}
+@media (max-width:860px){
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+  #src{padding:8px 12px;gap:8px;font-size:12px}
+  #src .ch{padding:6px 10px;font-size:12px;flex:1 1 100%}
+  #src .st{margin-left:0;width:100%;font-size:11.5px;justify-content:space-between}
+  #disc{padding:6px 12px;font-size:11px;line-height:1.35}
+  #screen-nav{padding:7px 10px;gap:5px}
+  #screen-nav .nav-brand,#screen-nav .nav-act,#screen-nav .nav-sp{display:none}
+  #screen-nav .ntab{padding:6px 10px;font-size:12px}
+  #bottom-nav{display:grid}
+  #theme{display:none}
+}
 /* Live prices source bar: always at the very top, both choices visible */
 #top{position:relative;z-index:60}          /* scrolls away with the page */
 #src{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#0f172a;color:#cbd5e1;font:13px Inter,system-ui,sans-serif;padding:9px 22px}
@@ -153,12 +201,29 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
 </div>
 <div id="disc"><b>Educational software · not investment advice.</b> Everything on this page is computed on your own computer from public data (or your own broker's feed, if you connect it). Patterns and backtests are not recommendations. You are responsible for your own trades.</div>
 </div>
+<nav id="screen-nav" aria-label="Dashboard screens">
+  <span class="nav-brand"><i></i>Market Lab</span>
+  <button class="ntab on" data-tab="smart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>Smart Money</button>
+  <button class="ntab" data-tab="sector" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Sector Map</button>
+  <button class="ntab" data-tab="lab" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg>Swing Lab</button>
+  <button class="ntab" data-tab="all" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>All Screens</button>
+  <span class="nav-sp"></span>
+  <button class="nav-act" id="nav-brokers" type="button">Brokers (12)</button>
+  <button class="nav-act" id="nav-theme" type="button">Theme</button>
+</nav>
 <div id="boot">Loading the dashboard…</div>
 <div class="section" id="smart-host"></div>
-<div class="divider"></div>
+<div class="divider" id="div-1"></div>
 <div class="section" id="sector-host"></div>
-<div class="divider"></div>
+<div class="divider" id="div-2"></div>
 <div class="section" id="lab-host"></div>
+<nav id="bottom-nav" aria-label="Mobile navigation">
+  <button class="on" data-tab="smart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg><span>Smart</span></button>
+  <button data-tab="sector" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Sectors</span></button>
+  <button data-tab="lab" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg><span>Lab</span></button>
+  <button data-act="brokers" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Brokers</span></button>
+  <button data-act="theme" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Theme</span></button>
+</nav>
 <script>
 async function mount(hostId, url) {
   const html = await (await fetch(url, {cache: "no-store"})).text();
@@ -331,11 +396,62 @@ window.RT = {};
   setInterval(() => { if (m.classList.contains("on") || (S && S.mode !== "free" && S.state !== "live")) refresh(); }, 3000);
   setInterval(refresh, 30000);
 })();
+// ---------- Unified Screen Tab Bar (Web + Mobile) ----------
+window.mlShowTab = function(tab, opts) {
+  const valid = ["smart", "sector", "lab", "all"];
+  const t = valid.includes(tab) ? tab : "smart";
+  const sh = document.getElementById("smart-host");
+  const se = document.getElementById("sector-host");
+  const la = document.getElementById("lab-host");
+  const d1 = document.getElementById("div-1");
+  const d2 = document.getElementById("div-2");
+  if (sh) sh.classList.toggle("tab-hidden", t !== "all" && t !== "smart");
+  if (se) se.classList.toggle("tab-hidden", t !== "all" && t !== "sector");
+  if (la) la.classList.toggle("tab-hidden", t !== "all" && t !== "lab");
+  if (d1) d1.classList.toggle("tab-hidden", t !== "all");
+  if (d2) d2.classList.toggle("tab-hidden", t !== "all");
+  document.querySelectorAll("#screen-nav .ntab, #bottom-nav button[data-tab]").forEach(b => {
+    b.classList.toggle("on", b.dataset.tab === t);
+  });
+  try { sessionStorage.setItem("ml-active-tab", t); } catch (e) {}
+  if (!opts || !opts.keepHash) {
+    try { history.replaceState(null, "", "#" + t); } catch (e) {}
+  }
+  if (!opts || !opts.noScroll) {
+    window.scrollTo({top: 0, behavior: "instant"});
+  }
+  requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+};
+(function initNav() {
+  document.querySelectorAll("#screen-nav .ntab, #bottom-nav button[data-tab]").forEach(b => {
+    b.addEventListener("click", () => window.mlShowTab(b.dataset.tab));
+  });
+  const openBrokerModal = () => { const h = document.getElementById("srchow"); if (h) h.click(); };
+  const toggleTheme = () => { const th = document.getElementById("theme"); if (th) th.click(); };
+  const nb = document.getElementById("nav-brokers"); if (nb) nb.addEventListener("click", openBrokerModal);
+  const nt = document.getElementById("nav-theme"); if (nt) nt.addEventListener("click", toggleTheme);
+  document.querySelectorAll("#bottom-nav button[data-act]").forEach(b => {
+    b.addEventListener("click", () => b.dataset.act === "brokers" ? openBrokerModal() : toggleTheme());
+  });
+  const hashTab = (location.hash || "").replace("#", "");
+  const saved = (() => { try { return sessionStorage.getItem("ml-active-tab"); } catch (e) { return null; } })();
+  const initial = ["smart", "sector", "lab", "all"].includes(hashTab) ? hashTab : (saved || "smart");
+  window.mlShowTab(initial, {keepHash: true, noScroll: true});
+})();
 (async () => {
   await mount("smart-host", "/smart.html");
-  document.getElementById("boot").remove();
+  if (typeof window.labShow === "function") {
+    const _origLabShow = window.labShow;
+    window.labShow = (sym, strat, tf) => {
+      window.mlShowTab("smart", {noScroll: true});
+      _origLabShow(sym, strat, tf);
+    };
+  }
+  const bootEl = document.getElementById("boot");
+  if (bootEl) bootEl.remove();
   await mount("sector-host", "/sector.html");
   await mount("lab-host", "/lab.html");
+  requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
 })();
 </script>
 </body>

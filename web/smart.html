@@ -277,12 +277,38 @@ button.on{background:#eef2ff;border-color:var(--blue);color:var(--blue)}
 #side .sd-r.ev{border-color:transparent}#side .sd-r .t{flex:none!important;color:var(--muted)}#side .sd-r .n{flex:1;overflow:hidden;text-overflow:ellipsis}
 #side .sd-r b{font-size:8.5px}
 #side .sd-r:hover{background:rgba(91,140,255,.2);border-color:var(--blue)}
+/* ---------- responsive web & mobile layout (keeps desktop identical) ---------- */
+.mob-hint{display:none;font-size:11px;color:var(--muted);padding:4px 12px 0}
+@media (max-width:860px){
+  header{flex-wrap:wrap;gap:8px;padding:10px 12px 8px}
+  header h1{font-size:17px}
+  header .sub{display:none}
+  header a,header button.rp{padding:5px 9px;font-size:11px}
+  #rbar{margin:4px 10px 6px;padding:8px 10px;gap:6px}
+  #rbar input[type=range]{min-width:100%;order:10}
+  main{padding:4px 0 18px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  main > .note{padding:0 12px}
+  .mob-hint{display:block}
+  #stage{min-width:960px;height:660px;margin:6px 10px 0}
+  #modal{padding:0;align-items:stretch}
+  #modal .box{width:100%;max-height:100dvh;height:100dvh;border-radius:0;border-left:0;padding:12px}
+  .mg{grid-template-columns:1fr;gap:10px}
+  #mcw{height:290px}
+  .mh h2{font-size:20px}
+  .tctl{margin-left:0;flex-wrap:wrap;width:100%}
+  .tctl select{max-width:100%;flex:1 1 130px}
+  .rp-top{grid-template-columns:1fr!important}
+  .rp-grid{grid-template-columns:1fr!important}
+  .rp-swot{grid-template-columns:1fr!important}
+  .rp-t{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #tip{max-width:calc(100vw - 24px)}
+}
 </style>
 </head>
 <body>
 <div id="sm">
 <header><h1>SMART MONEY</h1><span class="sub">Every F&amp;O stock and NIFTY, BANKNIFTY, SENSEX: displacement, structure, zones and liquidity, live</span>
-  <span class="sp"></span><button class="rp" id="themebtn" type="button" title="Light or dark"></button><button class="rp" id="rpbtn" type="button" title="Replay a past session">Replay</button><a href="#sectormap" onclick="document.querySelector('#sector-host').scrollIntoView({behavior:'smooth'});return false">Sector map ↓</a><span class="live" id="live"><span class="dot"></span>LIVE · –</span></header>
+  <span class="sp"></span><button class="rp" id="themebtn" type="button" title="Light or dark"></button><button class="rp" id="rpbtn" type="button" title="Replay a past session">Replay</button><a href="#sectormap" onclick="if(window.mlShowTab){window.mlShowTab('sector');}else{document.querySelector('#sector-host').scrollIntoView({behavior:'smooth'});}return false">Sector map ↓</a><span class="live" id="live"><span class="dot"></span>LIVE · –</span></header>
 <div id="rbar">
   <span class="rl">Replay</span>
   <select id="rpdate" title="Session to replay"></select>
@@ -294,6 +320,7 @@ button.on{background:#eef2ff;border-color:var(--blue);color:var(--blue)}
   <span class="rl" id="rpnote">5-minute bars saved every evening · structure is read for the 40 stocks in the tiles</span>
 </div>
 <main>
+  <div class="mob-hint">Swipe sideways to explore the full Smart Money board · tap any tile for chart &amp; research note</div>
   <div id="stage">
     <canvas id="bg"></canvas>
     <canvas id="fx"></canvas>

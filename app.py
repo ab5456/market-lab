@@ -508,6 +508,30 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(PK.generate(float(q.get("risk", "1000") or 1000), int(q.get("limit", "12") or 12)))
             if u.path == "/api/options/chain":
                 return self.send_json(OPT.get_chain(q.get("sym", "NIFTY").upper()))
+            if u.path == "/api/nse/check":
+                def _check_nse():
+                    import http.cookiejar, urllib.request
+                    res = {"option_chain": False, "nifty500_csv": False, "detail": ""}
+                    hdrs = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36", "Accept": "application/json,text/plain,*/*"}
+                    try:
+                        jar = http.cookiejar.CookieJar()
+                        op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+                        with op.open(urllib.request.Request("https://www.nseindia.com/option-chain", headers=hdrs), timeout=6) as _:
+                            pass
+                        with op.open(urllib.request.Request("https://www.nseindia.com/api/option-chain-indices?symbol=NIFTY", headers={**hdrs, "Referer": "https://www.nseindia.com/option-chain"}), timeout=8) as r:
+                            res["option_chain"] = (r.status == 200)
+                            res["oc_status"] = r.status
+                    except Exception as e:
+                        res["oc_error"] = str(e)[:80]
+                    try:
+                        with urllib.request.urlopen(urllib.request.Request("https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv", headers=hdrs), timeout=6) as r2:
+                            res["nifty500_csv"] = (r2.status == 200)
+                            res["csv_status"] = r2.status
+                    except Exception as e:
+                        res["csv_error"] = str(e)[:80]
+                    res["ok"] = res["option_chain"] or res["nifty500_csv"]
+                    return res
+                return self.send_json(cached("nse_check", 45, _check_nse))
             # Smart Money replay: any saved past session, minute by minute
             if u.path == "/api/sm/replay/dates":
                 return self.send_json({"dates": RP.dates()})
@@ -535,7 +559,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if sym not in LV.B.INDICES:          # stocks: swing system only
                     return self.send_json(SW.trades_for(sym, q.get("strat") or None, q.get("exit") or None))
                 if q.get("tf") == "1d":
-                    return self.send_json({"trades": [], "note": "Index: the intraday system runs on the 5m chart."})
+                    return self.send_json({"sym": sym, "trades": [], "note": "Index: the intraday system runs on the 5m chart."})
             if u.path == "/api/lab/swing":
                 return self.send_json(SW.summary())
             if u.path == "/api/lab/trades":

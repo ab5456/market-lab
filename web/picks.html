@@ -162,6 +162,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
       <div class="pk-risk">
         <label for="pkRisk">Risk / Trade (₹):</label>
         <input id="pkRisk" type="number" min="100" step="100" value="1000" inputmode="numeric">
+        <button class="pk-btn" id="pkAlerts" type="button">Alerts</button>
         <button class="pk-btn" id="pkRefresh" type="button">↻ Refresh</button>
       </div>
     </div>
@@ -352,6 +353,7 @@ $("pkRisk").addEventListener("input", () => {
   rtTimer = setTimeout(load, 350);
 });
 $("pkRefresh").addEventListener("click", load);
+$("pkAlerts")?.addEventListener("click", () => { if (window.mlOpenAlerts) window.mlOpenAlerts(); });
 
 load();
 setInterval(load, 30000);

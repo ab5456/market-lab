@@ -1149,9 +1149,10 @@ async function tload() {
     const q = new URLSearchParams({sym, tf, strat: TSTRAT === "candidate" ? "" : TSTRAT, exit: TEXIT});
     const r = await (await fetch("/api/lab/trades?" + q)).json();
     if (seq !== TSEQ || sym !== MSYM) return;            // a newer chart was opened meanwhile
+    if (!r.sym) r.sym = sym;
     if (!TR || TR.sym !== r.sym || TR.strat !== r.strat || TR.exit !== r.exit) TT0 = performance.now();
     TR = r;
-  } catch (e) { if (seq === TSEQ) TR = {trades: [], note: "Strategy lab is not answering."}; }
+  } catch (e) { if (seq === TSEQ) TR = {sym, trades: [], note: "Strategy lab is not answering."}; }
   tpanel(); tmarks();
   // room on the right so a triggered / open trade's risk:reward box is not squeezed against the price axis
   if (MC) MC.timeScale().applyOptions({rightOffset: LAY.trades && TR && (TR.trades || []).some(t => t.status !== "CLOSED") ? 18 : 6});

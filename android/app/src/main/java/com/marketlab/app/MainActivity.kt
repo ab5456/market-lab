@@ -1,11 +1,18 @@
 package com.marketlab.app
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.res.AssetManager
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.view.View
+import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -16,7 +23,11 @@ import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
@@ -29,6 +40,7 @@ import java.net.HttpURLConnection
 import java.net.ServerSocket
 import java.net.URL
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
 
 class MainActivity : AppCompatActivity() {
 
@@ -39,8 +51,21 @@ class MainActivity : AppCompatActivity() {
     private lateinit var retryBtn: Button
 
     private val executor = Executors.newSingleThreadExecutor()
+    private val notifId = AtomicInteger(1000)
     private var localPort = 8810
     private var loaded = false
+    private var pendingTab: String = "picks"
+
+    private val notifPermLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        runOnUiThread {
+            webView.evaluateJavascript(
+                "window.dispatchEvent(new CustomEvent('ml-notif-perm',{detail:${granted}}));",
+                null
+            )
+        }
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -64,6 +89,10 @@ class MainActivity : AppCompatActivity() {
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             WindowInsetsCompat.CONSUMED
         }
+
+        intent?.getStringExtra("open_tab")?.takeIf { it.isNotBlank() }?.let { pendingTab = it }
+        createNotificationChannel()
+        requestNotifPermIfNeeded(silent = true)
 
         webView = findViewById(R.id.webview)
         splashOverlay = findViewById(R.id.splash_overlay)
@@ -93,6 +122,111 @@ class MainActivity : AppCompatActivity() {
         bootEngine()
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val tab = intent.getStringExtra("open_tab")
+        if (!tab.isNullOrBlank()) {
+            pendingTab = tab
+            if (loaded) {
+                val safe = tab.filter { it.isLetterOrDigit() }
+                runOnUiThread {
+                    webView.evaluateJavascript(
+                        "if(window.mlShowTab)window.mlShowTab('$safe');",
+                        null
+                    )
+                }
+            }
+        }
+    }
+
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                CHANNEL_ID,
+                "Market Lab Alerts",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Trade picks, market bias flips, and option setup alerts"
+                enableVibration(true)
+                enableLights(true)
+                lightColor = Color.parseColor("#22D184")
+            }
+            val nm = getSystemService(NotificationManager::class.java)
+            nm?.createNotificationChannel(channel)
+        }
+    }
+
+    private fun hasNotifPermission(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+        } else {
+            NotificationManagerCompat.from(this).areNotificationsEnabled()
+        }
+    }
+
+    private fun requestNotifPermIfNeeded(silent: Boolean = false) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotifPermission()) {
+            if (!silent || !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
+                notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
+    private fun postLocalNotification(title: String, body: String, tab: String) {
+        if (!hasNotifPermission()) {
+            requestNotifPermIfNeeded(silent = false)
+            return
+        }
+        val cleanTab = tab.filter { it.isLetterOrDigit() }.ifBlank { "picks" }
+        val openIntent = Intent(this, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra("open_tab", cleanTab)
+        }
+        val pi = PendingIntent.getActivity(
+            this,
+            cleanTab.hashCode(),
+            openIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        val n = NotificationCompat.Builder(this, CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_marketlab)
+            .setColor(Color.parseColor("#22D184"))
+            .setContentTitle(title.take(100))
+            .setContentText(body.take(240))
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body.take(400)))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setContentIntent(pi)
+            .build()
+        try {
+            NotificationManagerCompat.from(this).notify(notifId.incrementAndGet(), n)
+        } catch (_: SecurityException) {
+            // Permission revoked meanwhile
+        }
+    }
+
+    inner class AppBridge {
+        @JavascriptInterface
+        fun isAndroidApp(): Boolean = true
+
+        @JavascriptInterface
+        fun hasNotificationPermission(): Boolean = hasNotifPermission()
+
+        @JavascriptInterface
+        fun requestNotificationPermission() {
+            runOnUiThread { requestNotifPermIfNeeded(silent = false) }
+        }
+
+        @JavascriptInterface
+        fun notify(title: String, body: String, tab: String) {
+            runOnUiThread { postLocalNotification(title, body, tab) }
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     private fun configureWebView() {
         val s = webView.settings
@@ -106,6 +240,7 @@ class MainActivity : AppCompatActivity() {
         s.setSupportMultipleWindows(false)
         s.mediaPlaybackRequiresUserGesture = false
 
+        webView.addJavascriptInterface(AppBridge(), "MLAndroid")
         webView.setBackgroundColor(Color.parseColor("#06090E"))
         webView.overScrollMode = View.OVER_SCROLL_NEVER
         webView.isVerticalScrollBarEnabled = true
@@ -163,7 +298,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun copyAssetsIfNeeded(assetRoot: String, destDir: File) {
         val stamp = File(destDir, ".ml_version")
-        val current = packageManager.getPackageInfo(packageName, 0).longVersionCode.toString()
+        val current = PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0)).toString()
         if (stamp.exists() && stamp.readText().trim() == current) return
         if (destDir.exists()) destDir.deleteRecursively()
         destDir.mkdirs()
@@ -238,9 +373,10 @@ class MainActivity : AppCompatActivity() {
                     return@execute
                 }
 
+                val targetTab = pendingTab.filter { it.isLetterOrDigit() }.ifBlank { "picks" }
                 setStatus("Opening dashboard…")
                 runOnUiThread {
-                    webView.loadUrl("http://127.0.0.1:$localPort/#picks")
+                    webView.loadUrl("http://127.0.0.1:$localPort/#$targetTab")
                 }
             } catch (e: Exception) {
                 showError(e.message ?: "Failed to start Market Lab.")
@@ -251,5 +387,9 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         executor.shutdownNow()
         super.onDestroy()
+    }
+
+    companion object {
+        private const val CHANNEL_ID = "market_lab_alerts"
     }
 }

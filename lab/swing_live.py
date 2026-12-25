@@ -67,8 +67,13 @@ def trades_for(sym, strat=None, exit_mode=None, nifty=None):
     exit_mode = exit_mode if exit_mode in S.EXITS else CAND["exit"] if strat == CAND["strat"] else "trail3"
     d = _load(sym)
     if d is None or len(d) < 260:
-        return {"trades": [], "note": "Not enough daily history for a swing read."}
-    f = S.features(d, nifty if nifty is not None else S.nifty_table())
+        return {"sym": sym, "trades": [], "note": "Not enough daily history for a swing read."}
+    if nifty is None:
+        nd = _load("NIFTY")
+        if nd is None or len(nd) < 200:
+            return {"sym": sym, "trades": [], "note": "NIFTY daily history unavailable to compute market filter."}
+        nifty = S.nifty_table()
+    f = S.features(d, nifty)
     sig, stop = S.STRATS[strat][0](f)
     sig = np.asarray(sig, bool)
     sig[:220] = False

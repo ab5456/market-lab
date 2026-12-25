@@ -184,7 +184,7 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
 #lpm .x{border:0;background:none;font-size:24px;line-height:1;color:var(--mut);cursor:pointer;padding:4px 8px;border-radius:8px}
 #lpm .x:hover{color:var(--tx);background:var(--bg2)}
 #lpm .cols{flex:1;min-height:0;display:grid;grid-template-columns:250px 1fr}
-#lpm .list{border-right:1px solid var(--ln);overflow:auto;padding:10px}
+#lpm .list{border-right:1px solid var(--ln);overflow:auto;overscroll-behavior:contain;padding:10px}
 #lpm .it{display:flex;align-items:center;gap:11px;width:100%;border:1px solid transparent;background:none;color:var(--tx);border-radius:10px;padding:8px 10px;cursor:pointer;text-align:left;font:600 13.5px Inter,system-ui,sans-serif}
 #lpm .it small{display:block;font-weight:500;font-size:12px;color:var(--mut)}
 #lpm .it:hover{background:var(--bg2)}
@@ -192,7 +192,7 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
 #lpm .lg{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:700 14px Inter,system-ui,sans-serif;color:#fff}
 #lpm .it .tk{margin-left:auto;color:var(--ok);font-size:12px;font-weight:600}
 #lpm .sep{height:1px;background:var(--ln);margin:8px 4px}
-#lpm .det{overflow:auto;padding:22px 26px 28px}
+#lpm .det{overflow:auto;overscroll-behavior:contain;padding:22px 26px 28px}
 #lpm .det h3{margin:0;font-size:21px;font-weight:700;display:flex;align-items:center;gap:12px}
 #lpm h4{margin:24px 0 10px;font-size:14.5px;font-weight:700}
 #lpm p{margin:8px 0}
@@ -504,6 +504,9 @@ window.RT = {};
 })();
 // ---------- Unified Screen Tab Bar (Web + Mobile) ----------
 window.mlShowTab = function(tab, opts) {
+  const alm = document.getElementById("alertm"); if (alm) alm.classList.remove("on");
+  const lpm = document.getElementById("lpm"); if (lpm) lpm.classList.remove("on");
+  document.body.classList.remove("modal-open");
   const valid = ["picks", "options", "smart", "sector", "lab", "all"];
   const t = valid.includes(tab) ? tab : "picks";
   const pk = document.getElementById("picks-host");
@@ -641,7 +644,7 @@ if ("serviceWorker" in navigator) {
   const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   let cfg = {...defaults, ...loadJson(KEY_CFG, {})};
   let log = loadJson(KEY_LOG, []);
-  let seen = loadJson(KEY_SEEN, {day: "", keys: {}, lastBias: "", lastOpt: ""});
+  let seen = loadJson(KEY_SEEN, {day: "", keys: {}, lastBias: "", lastBiasAt: 0, lastOpt: "", lastOptAt: 0});
 
   const isNative = () => !!(window.MLAndroid && typeof window.MLAndroid.notify === "function");
   const hasPerm = () => {
@@ -650,6 +653,7 @@ if ("serviceWorker" in navigator) {
   };
   const istDay = () => new Date().toLocaleDateString("en-CA", {timeZone: "Asia/Kolkata"});
   const istClock = () => new Date().toLocaleTimeString("en-IN", {timeZone: "Asia/Kolkata", hour: "2-digit", minute: "2-digit"});
+  const closeAlerts = () => { m.classList.remove("on"); document.body.classList.remove("modal-open"); };
 
   function fire(title, body, tab) {
     const t = tab || "picks";
@@ -714,19 +718,21 @@ if ("serviceWorker" in navigator) {
 
   async function scan(manual) {
     if (!cfg.on && !manual) return;
-    const today = istDay();
-    if (seen.day !== today) seen = {day: today, keys: {}, lastBias: "", lastOpt: ""};
+    const today = istDay(), now = Date.now(), cooldown = 15 * 60 * 1000;
+    if (seen.day !== today) seen = {day: today, keys: {}, lastBias: "", lastBiasAt: 0, lastOpt: "", lastOptAt: 0};
     let found = 0;
     try {
       const pk = await (await fetch(`/api/sm/picks?risk=1000&limit=12`, {cache: "no-store"})).json();
-      if (cfg.bias && pk.bias) {
-        if (seen.lastBias && seen.lastBias !== pk.bias) {
+      const ready = pk.breadth && pk.breadth.total >= 30;
+      if (ready && cfg.bias && pk.bias) {
+        if (seen.lastBias && seen.lastBias !== pk.bias && now - (seen.lastBiasAt || 0) >= cooldown) {
           fire("Market Bias Shift: " + pk.bias, pk.bias_note || `Bias changed from ${seen.lastBias} to ${pk.bias}`, "picks");
+          seen.lastBiasAt = now;
           found++;
         }
         seen.lastBias = pk.bias;
       }
-      if (cfg.picks) {
+      if (ready && cfg.picks) {
         const all = (pk.buy_picks || []).concat(pk.sell_picks || []);
         for (const p of all) {
           if (p.score >= cfg.score && p.ext_flag === "FRESH") {
@@ -735,7 +741,7 @@ if ("serviceWorker" in navigator) {
               seen.keys[k] = 1;
               fire(`${p.action} ${p.sym} · ${p.score}/100 (FRESH)`, `Entry ₹${p.entry} · SL ₹${p.stop} · T1 ₹${p.target1} (${p.rr1})`, "picks");
               found++;
-              if (found >= 3) break;
+              if (found >= 2) break;
             }
           }
         }
@@ -745,10 +751,11 @@ if ("serviceWorker" in navigator) {
       if (cfg.opt) {
         const op = await (await fetch("/api/options/chain?sym=NIFTY", {cache: "no-store"})).json();
         const s0 = (op.setups || [])[0];
-        if (s0 && s0.action) {
+        if (s0 && s0.action && op.spot > 0) {
           const sig = `${s0.action}:${op.source}`;
-          if (seen.lastOpt && seen.lastOpt !== sig) {
+          if (seen.lastOpt && seen.lastOpt !== sig && now - (seen.lastOptAt || 0) >= cooldown) {
             fire(`NIFTY Option Setup: ${s0.action}`, `${s0.title} · Entry ₹${s0.entry} · PCR ${op.pcr} (${op.source === "nse_live" ? "LIVE NSE" : "Model"})`, "options");
+            seen.lastOptAt = now;
             found++;
           }
           seen.lastOpt = sig;
@@ -764,11 +771,13 @@ if ("serviceWorker" in navigator) {
   window.mlOpenAlerts = () => {
     syncInputs();
     m.classList.add("on");
+    document.body.classList.add("modal-open");
+    const bd = m.querySelector(".abd"); if (bd) bd.scrollTop = 0;
     checkNse();
   };
   document.getElementById("srcalerts")?.addEventListener("click", window.mlOpenAlerts);
   document.getElementById("nav-alerts")?.addEventListener("click", window.mlOpenAlerts);
-  m.addEventListener("click", e => { if (e.target === m || e.target.hasAttribute("data-aclose")) m.classList.remove("on"); });
+  m.addEventListener("click", e => { if (e.target === m || e.target.hasAttribute("data-aclose")) closeAlerts(); });
   ["al-on", "al-picks", "al-score", "al-bias", "al-opt"].forEach(id => $(id)?.addEventListener("change", saveCfg));
   $("al-nse-btn")?.addEventListener("click", checkNse);
   $("al-perm-btn")?.addEventListener("click", async () => {
@@ -782,10 +791,10 @@ if ("serviceWorker" in navigator) {
   $("al-check")?.addEventListener("click", () => scan(true));
   $("al-clear")?.addEventListener("click", () => { log = []; seen.keys = {}; saveJson(KEY_LOG, log); saveJson(KEY_SEEN, seen); renderLog(); });
   window.addEventListener("ml-notif-perm", syncPerm);
-  document.addEventListener("keydown", e => { if (e.key === "Escape") m.classList.remove("on"); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeAlerts(); });
 
   syncInputs();
-  setTimeout(() => scan(false), 12000);
+  setTimeout(() => scan(false), 30000);
   setInterval(() => scan(false), 60000);
 })();
 </script>

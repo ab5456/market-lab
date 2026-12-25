@@ -277,9 +277,14 @@ button.on{background:#eef2ff;border-color:var(--blue);color:var(--blue)}
 #side .sd-r.ev{border-color:transparent}#side .sd-r .t{flex:none!important;color:var(--muted)}#side .sd-r .n{flex:1;overflow:hidden;text-overflow:ellipsis}
 #side .sd-r b{font-size:8.5px}
 #side .sd-r:hover{background:rgba(91,140,255,.2);border-color:var(--blue)}
+.sm-scroll{width:100%;overflow:visible}
 /* ---------- responsive web & mobile layout (keeps desktop identical) ---------- */
 .mob-hint{display:none;font-size:11px;color:var(--muted);padding:4px 12px 0}
 @media (max-width:860px){
+  #sm.dark{background:#06090e!important;background-image:none!important}
+  #sm.dark header,#sm.dark main,#sm.dark .sm-scroll,#sm.dark #stage{background:#06090e!important}
+  #sm.dark #stage::before{display:none!important}
+  #fx{display:none!important}
   header{flex-wrap:wrap;gap:6px;padding:10px 12px 6px}
   header h1{font-size:17px}
   header .sub{display:none}
@@ -287,20 +292,21 @@ button.on{background:#eef2ff;border-color:var(--blue);color:var(--blue)}
   header a,header button.rp{padding:5px 9px;font-size:11px}
   #rbar{margin:4px 10px 6px;padding:8px 10px;gap:6px}
   #rbar input[type=range]{min-width:100%;order:10}
-  main{padding:4px 0 28px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
-  main > .note{padding:0 12px}
-  .mob-hint{display:block}
-  #stage{min-width:920px;height:620px;margin:6px 10px 0;touch-action:pan-x pan-y}
-  #beads{touch-action:pan-x pan-y}
+  main{padding:4px 0 32px;overflow:visible!important}
+  .sm-scroll{width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;padding:0 10px}
+  main > .note{padding:6px 12px 0}
+  .mob-hint{display:block;padding:4px 12px 2px}
+  #stage{min-width:900px;height:580px;margin:4px 0 0;touch-action:pan-x pan-y;box-shadow:0 0 0 1px rgba(255,255,255,.08)!important}
+  #beads,#bg{touch-action:pan-x pan-y}
   /* Stop Android WebView GPU flicker/ghosting from dozens of blurred/animated layers */
   .tile,.chip,.tile .lab,.tile .vbx,#tip{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   .tile.big{animation:none!important}
   .tile::after{display:none!important}
-  #sm.dark .tile{background:rgba(14,22,34,.92)}
-  #sm.dark .tile.bear{background:rgba(36,14,22,.92)}
-  #sm.dark .chip{background:rgba(14,19,28,.95)}
+  #sm.dark .tile{background:#0e1622}
+  #sm.dark .tile.bear{background:#240e16}
+  #sm.dark .chip{background:#0e131c}
   #modal{padding:0;align-items:stretch;z-index:1200}
-  #modal .box{width:100%;max-height:100dvh;height:100dvh;border-radius:0;border-left:0;padding:12px 12px calc(76px + env(safe-area-inset-bottom,0px))}
+  #modal .box{width:100%;max-height:100dvh;height:100dvh;border-radius:0;border-left:0;padding:12px 12px calc(80px + env(safe-area-inset-bottom,0px));overscroll-behavior:contain}
   .mg{grid-template-columns:1fr;gap:10px}
   #mcw{height:290px}
   .mh h2{font-size:20px}
@@ -329,8 +335,8 @@ button.on{background:#eef2ff;border-color:var(--blue);color:var(--blue)}
   <span class="rl" id="rpnote">5-minute bars saved every evening · structure is read for the 40 stocks in the tiles</span>
 </div>
 <main>
-  <div class="mob-hint">Swipe sideways to explore the full Smart Money board · tap any tile for chart &amp; research note</div>
-  <div id="stage">
+  <div class="mob-hint">Swipe sideways inside board · drag up/down to scroll page · tap any tile for chart</div>
+  <div class="sm-scroll"><div id="stage">
     <canvas id="bg"></canvas>
     <canvas id="fx"></canvas>
     <canvas id="beads"></canvas>
@@ -340,7 +346,7 @@ button.on{background:#eef2ff;border-color:var(--blue);color:var(--blue)}
     <div id="seclist"></div>
     <div id="side"></div>
     <div id="tiles"><div class="half" id="hbull"></div><div class="half" id="hbear"></div></div>
-  </div>
+  </div></div>
   <div class="cards" id="cards"></div>
   <div class="note">Lines: every F&amp;O stock's move since the open (green above, red below), indices dashed. Waterfall: every stock now, strongest at the top; the 20 strongest and 20 weakest connect to their tiles. Hover a line, a bar, a bead or a tile to follow one stock; hover a sector to see its stocks. Click to open its chart. Displacement = move since the open ÷ a normal day's range. Prices 2-3 s behind NSE (indices every 4 s, stocks every 12 s; Sensex 15 min late). A technical screen, not advice.</div>
 </main>
@@ -607,9 +613,12 @@ function smoothPath(x, pts) {
 const REVEAL = {t0: 0, ms: 1};          // intro sweep off
 function draw() {
   if (!D || !G) return;
-  const g = G, cv = $("bg"), dpr = devicePixelRatio || 1;
-  cv.width = g.W * dpr; cv.height = g.Hs * dpr;
-  const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, g.W, g.Hs);
+  const g = G, cv = $("bg"), dpr = Math.min(window.innerWidth <= 860 ? 1.5 : 2, devicePixelRatio || 1);
+  cv.width = Math.round(g.W * dpr); cv.height = Math.round(g.Hs * dpr);
+  cv.style.width = g.W + "px"; cv.style.height = g.Hs + "px";
+  const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.fillStyle = document.querySelector("#sm.dark") ? "#06090e" : "#ffffff";
+  x.fillRect(0, 0, g.W, g.Hs);
   const y0 = g.Y(0);
   // axis and grid
   x.font = "10px JetBrains Mono"; x.fillStyle = C.muted; x.strokeStyle = C.grid; x.lineWidth = 1;
@@ -743,9 +752,11 @@ function valAt(p, m) { let v = 0; for (const q of p) { if (q[0] <= m) v = q[1]; 
 let BEADS = [];
 function beads() {
   const g = G, cv = $("beads"), W = g.W - 84, Hb = g.beadsH,      // the strip runs the full width; the counts sit at its right end
-   dpr = devicePixelRatio || 1;
-  cv.style.width = W + "px"; cv.width = W * dpr; cv.height = Hb * dpr;
-  const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, Hb);
+   dpr = Math.min(window.innerWidth <= 860 ? 1.5 : 2, devicePixelRatio || 1);
+  cv.style.width = W + "px"; cv.style.height = Hb + "px"; cv.width = Math.round(W * dpr); cv.height = Math.round(Hb * dpr);
+  const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  x.fillStyle = document.querySelector("#sm.dark") ? "#06090e" : "#ffffff";
+  x.fillRect(0, 0, W, Hb);
   const L = 20, R = W - 22, ax = Hb - 26, lim = 4;
   const X = v => { const c = Math.max(-lim, Math.min(lim, v)); return L + (c + lim) / (2 * lim) * (R - L); };
   x.strokeStyle = C.axis; x.lineWidth = 1; x.beginPath(); x.moveTo(L, ax); x.lineTo(R, ax); x.stroke();
@@ -843,6 +854,8 @@ function render() {
 }
 async function load() {
   if (REPLAY) return;
+  const host = document.querySelector("#smart-host");
+  if (D && host && host.classList.contains("tab-hidden")) return;
   try {
     const full = Date.now() - LAST_FULL > 30000;
     const nd = await (await fetch(full ? "/api/sm/live" : "/api/sm/live?paths=0")).json();
@@ -868,8 +881,10 @@ function bez(c, t) {                    // a point on a connector's curve
   return [u * u * u * c.sx + 3 * u * u * t * c.cx + 3 * u * t * t * c.cx + t * t * t * c.tx, u * u * u * c.sy + 3 * u * u * t * c.sy + 3 * u * t * t * c.ty + t * t * t * c.ty];
 }
 function fxLoop(now) {
+  if (window.innerWidth <= 860) { setTimeout(() => requestAnimationFrame(fxLoop), 1500); return; }
   requestAnimationFrame(fxLoop);
-  if (document.hidden || !D || !G || now - FX.last < 33) return;          // ~30 frames a second: smooth comets
+  const host = document.querySelector("#smart-host");
+  if (document.hidden || !D || !G || (host && host.classList.contains("tab-hidden")) || now - FX.last < 33) return;          // ~30 frames a second: smooth comets
   FX.last = now;
   const g = G, cv = $("fx"), dpr = Math.min(2, devicePixelRatio || 1), W = g.W, Hh = g.Hs;
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); cv.style.width = W + "px"; cv.style.height = Hh + "px"; }
@@ -1088,10 +1103,11 @@ function layers() {
   if (LAY.liquidity) [["pdh", "PDH", "#c05621"], ["pdl", "PDL", "#c05621"], ["or_hi", "Opening range", "#6b7385"], ["or_lo", "", "#6b7385"]].forEach(([k, t, c]) => { if (lq[k] != null) PL.push(MS.createPriceLine({price: lq[k], color: c, lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: t})); });
 }
 function over() {
-  const cv = $("mo"), w = $("mcw"), dpr = devicePixelRatio || 1, W = w.clientWidth, Hh = w.clientHeight;
-  if (cv.width !== W * dpr || cv.height !== Hh * dpr) { cv.width = W * dpr; cv.height = Hh * dpr; cv.style.width = W + "px"; cv.style.height = Hh + "px"; }
+  if ($("modal").style.display !== "flex") { setTimeout(over, 600); return; }
+  const cv = $("mo"), w = $("mcw"), dpr = Math.min(window.innerWidth <= 860 ? 1.5 : 2, devicePixelRatio || 1), W = w.clientWidth, Hh = w.clientHeight;
+  if (W > 0 && Hh > 0 && (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr))) { cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); cv.style.width = W + "px"; cv.style.height = Hh + "px"; }
   const x = cv.getContext("2d"); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, Hh);
-  if (MD && $("modal").style.display === "flex") {
+  if (MD && MC) {
     const ch = (MD.read || {}).chart || {}, pw = MC.timeScale().width();
     x.save(); x.beginPath(); x.rect(0, 0, pw, Hh - 26); x.clip();
     const zone = (z, fill, stroke, label) => { let a = MC.timeScale().timeToCoordinate(z.time); if (a == null) a = 0; const y1 = MS.priceToCoordinate(z.hi), y2 = MS.priceToCoordinate(z.lo); if (y1 == null || y2 == null) return;

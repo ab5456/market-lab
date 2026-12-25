@@ -177,11 +177,13 @@ table.ag td{padding:2px 4px;text-align:right;font-family:"JetBrains Mono";font-s
 .flow,.hub,.bub .run,.dot,#tpanel .tr.live,#tpanel .st.forming{animation:none!important}
 .bub,.bub circle.b{transition:none!important}
 #modal{backdrop-filter:none!important}
+.svg-scroll{width:100%;height:100%}
 /* ---------- responsive web & mobile layout (keeps desktop identical) ---------- */
 @media (max-width:860px){
   header{flex-wrap:wrap;gap:8px;padding:10px 12px 6px}
   header h1{font-size:18px}
   header .sub{font-size:11.5px}
+  header a.pill{display:none}
   .seg{width:100%;overflow-x:auto}
   .seg button{flex:1;padding:6px 8px;font-size:11.5px;white-space:nowrap}
   .search{width:100%}
@@ -189,16 +191,23 @@ table.ag td{padding:2px 4px;text-align:right;font-family:"JetBrains Mono";font-s
   #results{width:100%;left:0;right:0}
   .crumbs{padding:4px 12px 6px}
   .wrap{padding:0 10px 18px;gap:10px}
-  #view{height:420px;overflow-x:auto;-webkit-overflow-scrolling:touch}
-  #view svg{min-width:640px}
+  #view{height:auto;display:flex;flex-direction:column;overflow:visible}
+  .loading{position:static;min-height:140px;padding:24px 14px;text-align:center;line-height:1.45}
+  .vt{position:static;padding:10px 12px 4px}
+  .vt b{display:block;font-size:13.5px}
+  .vt div{font-size:11px;line-height:1.35}
+  .replay{position:static;margin:4px 10px 8px;flex-wrap:wrap;gap:6px;padding:7px 9px}
+  .replay input{flex:1 1 100%;width:100%;min-width:0}
+  .svg-scroll{width:100%;height:auto;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
+  #view svg{display:block;width:680px;min-width:680px;height:390px}
+  .legend{position:static;padding:8px 12px 10px;line-height:1.5;border-top:1px solid var(--line);font-size:10.5px}
+  .fcard{position:static!important;width:auto!important;margin:6px 10px!important}
   #bottom{height:auto;padding:8px 10px 6px;overflow-x:auto}
-  .replay{position:static;margin:6px 10px;flex-wrap:wrap;gap:6px}
-  .replay input{flex:1;min-width:120px}
   .side{max-height:none;padding:12px}
   .row{grid-template-columns:20px 1fr 64px 52px;font-size:12px}
   .box3{grid-template-columns:repeat(2,1fr)}
-  #modal{padding:0;align-items:stretch}
-  #modal .box{width:100%;max-height:100dvh;height:100dvh;border-radius:0;padding:12px}
+  #modal{padding:0;align-items:stretch;z-index:1200}
+  #modal .box{width:100%;max-height:100dvh;height:100dvh;border-radius:0;padding:12px 12px calc(76px + env(safe-area-inset-bottom,0px))}
   .mg{grid-template-columns:1fr;gap:10px}
   #mcw{height:290px}
   .tctl{margin-left:0;flex-wrap:wrap;width:100%}
@@ -314,7 +323,7 @@ function horizon(fresh) {
   if (fresh || !$("hsvg")) {
     v.innerHTML = `<div class="vt"><b>Sector horizon · ${RL[ST.range]}</b><div>Higher = stronger · above the blue NIFTY line = beating the market · click a sector to open it</div></div>
       ${ST.range === "today" ? `<div class="replay"><button id="play">▶ Replay today</button><span class="muted" id="at">Now · live</span><input type="range" id="slider" min="0" max="375" value="375"></div>` : ""}
-      <svg id="hsvg" class="fade-in" width="100%" height="100%"></svg>
+      <div class="svg-scroll"><svg id="hsvg" class="fade-in" width="100%" height="100%"></svg></div>
       <div class="legend"><i style="background:var(--up)"></i>Up <i style="background:var(--down)"></i>Down &nbsp; Bigger bubble = bigger sector &nbsp; Light trail = where it was 30 minutes ago &nbsp; <span class="badge">RUNNING</span> = 1%+ ahead of NIFTY ${ST.range === "today" ? "today" : RL[ST.range]}</div>`;
     if (ST.range === "today") { $("slider").oninput = slide; $("play").onclick = play; }
   }
@@ -323,7 +332,7 @@ function horizon(fresh) {
 function drawHorizon() {
   const svg = $("hsvg"); if (!svg) return;
   const W = svg.clientWidth, H = svg.clientHeight, {secs, nv} = hValues();
-  const L = 70, R = W - 24, T = 70, B = H - 70;
+  const L = 70, R = W - 24, T = H < 460 ? 34 : 70, B = H < 460 ? H - 52 : H - 70;
   const vals = secs.map(s => s.v).concat([nv || 0, 0]);
   const lo = Math.min(...vals) - .6, hi = Math.max(...vals) + .8;
   const Y = x => T + (hi - x) / (hi - lo) * (B - T);
@@ -507,7 +516,7 @@ function sector(fresh) {
   const card = items => items.map(h => `<div class="fn"><span class="tg ${h.tag[0]}">${h.tag}</span> <span class="muted" style="font-size:11px">${new Date(h.time).toLocaleDateString("en-IN", {timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short"})}</span>
     <div class="t"><a href="${esc(h.link)}" target="_blank" rel="noopener">${esc(h.title)}</a></div><div class="muted" style="font-size:11px;display:flex;justify-content:space-between"><span>${esc(h.source)}</span>${h.since != null ? `<span>${esc(d.name)} since <b class="${cls(h.since)}">${pc(h.since)}</b></span>` : ""}</div></div>`).join("");
   v.innerHTML = `<div class="vt"><b>Inside ${esc(d.name)} · ${d.n} stocks in ${groups.length} groups</b><div>Centre: ${esc(d.index)} index <b class="${cls(d.ix.pct)}">${pc(d.ix.pct)}</b> · the ${d.n} stocks here <b class="${cls(d.middle)}">${pc(d.middle)}</b> (middle stock) · click a stock</div></div>
-    <svg width="100%" height="100%" class="fade-in" id="ssvg">${svg}${nodes}</svg>
+    <div class="svg-scroll"><svg width="100%" height="100%" class="fade-in" id="ssvg">${svg}${nodes}</svg></div>
     ${news.length ? `<div class="fcard" style="left:14px;top:60px;width:250px"><h4>✦ News &amp; results</h4>${card(news)}</div>` : ""}
     ${pol.length ? `<div class="fcard" style="left:14px;bottom:44px;width:250px"><h4 style="color:var(--gold)">⚖ Government &amp; policy</h4>${card(pol)}</div>` : ""}
     <div class="legend"><i style="background:var(--up)"></i>Up <i style="background:var(--down)"></i>Down &nbsp; Bigger dot = bigger move today &nbsp; ◯ Solid ring = above its 50-day average &nbsp; ◌ Dashed = below &nbsp; Moving dots = more shares traded than normal</div>`;

@@ -314,14 +314,18 @@ function render() {
   }
   $("pkBody").innerHTML = html;
   $("pkDisc").textContent = d.disclaimer || "";
-
-  document.querySelectorAll(".pcard").forEach(el => {
-    el.addEventListener("click", () => {
-      const sym = el.dataset.sym;
-      if (window.labShow) window.labShow(sym, "candidate", "5m");
-    });
-  });
 }
+
+$("pkBody").addEventListener("click", e => {
+  const el = e.target && e.target.closest ? e.target.closest(".pcard") : null;
+  if (!el) return;
+  const sym = el.dataset.sym;
+  if (typeof window.labShow === "function") {
+    window.labShow(sym, "candidate", "5m");
+  } else {
+    if (window.mlShowTab) window.mlShowTab("smart");
+  }
+});
 
 async function load() {
   try {

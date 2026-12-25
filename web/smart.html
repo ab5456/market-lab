@@ -280,18 +280,27 @@ button.on{background:#eef2ff;border-color:var(--blue);color:var(--blue)}
 /* ---------- responsive web & mobile layout (keeps desktop identical) ---------- */
 .mob-hint{display:none;font-size:11px;color:var(--muted);padding:4px 12px 0}
 @media (max-width:860px){
-  header{flex-wrap:wrap;gap:8px;padding:10px 12px 8px}
+  header{flex-wrap:wrap;gap:6px;padding:10px 12px 6px}
   header h1{font-size:17px}
   header .sub{display:none}
+  header a[href="#sectormap"]{display:none}
   header a,header button.rp{padding:5px 9px;font-size:11px}
   #rbar{margin:4px 10px 6px;padding:8px 10px;gap:6px}
   #rbar input[type=range]{min-width:100%;order:10}
-  main{padding:4px 0 18px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  main{padding:4px 0 28px;overflow-x:auto;overflow-y:hidden;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
   main > .note{padding:0 12px}
   .mob-hint{display:block}
-  #stage{min-width:960px;height:660px;margin:6px 10px 0}
-  #modal{padding:0;align-items:stretch}
-  #modal .box{width:100%;max-height:100dvh;height:100dvh;border-radius:0;border-left:0;padding:12px}
+  #stage{min-width:920px;height:620px;margin:6px 10px 0;touch-action:pan-x pan-y}
+  #beads{touch-action:pan-x pan-y}
+  /* Stop Android WebView GPU flicker/ghosting from dozens of blurred/animated layers */
+  .tile,.chip,.tile .lab,.tile .vbx,#tip{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .tile.big{animation:none!important}
+  .tile::after{display:none!important}
+  #sm.dark .tile{background:rgba(14,22,34,.92)}
+  #sm.dark .tile.bear{background:rgba(36,14,22,.92)}
+  #sm.dark .chip{background:rgba(14,19,28,.95)}
+  #modal{padding:0;align-items:stretch;z-index:1200}
+  #modal .box{width:100%;max-height:100dvh;height:100dvh;border-radius:0;border-left:0;padding:12px 12px calc(76px + env(safe-area-inset-bottom,0px))}
   .mg{grid-template-columns:1fr;gap:10px}
   #mcw{height:290px}
   .mh h2{font-size:20px}
@@ -1017,24 +1026,41 @@ async function loadChart() {
   $("msub").textContent = s ? `${s.sector} · ${s.side === "bull" ? "BULLISH" : "BEARISH"} #${s.rank} OF ${s.side === "bull" ? D.bull.length : D.bear.length}` : ix ? "INDEX" : "";
   $("mbox").style.borderLeftColor = (s ? s.pct : ix ? ix.pct : 0) >= 0 ? "var(--up)" : "var(--down)";
   $("mlv").innerHTML = '<div class="muted">Loading…</div>';
-  const d = await (await fetch(`/api/sm/chart?sym=${encodeURIComponent(MSYM)}&tf=${MTF}`)).json();
-  if (d.error) { $("mlv").innerHTML = `<div class="down">${esc(d.error)}</div>`; return; }
-  MD = d;
-  if (!MC) {
-    MC = LightweightCharts.createChart($("mc"), {layout: {background: {color: C.chartBg}, textColor: C.muted, fontFamily: "JetBrains Mono", fontSize: 11},
-      grid: {vertLines: {color: C.chartGrid}, horzLines: {color: C.chartGrid}}, timeScale: {timeVisible: true, borderColor: C.chartLine, rightOffset: 6},
-      rightPriceScale: {borderColor: C.chartLine}, crosshair: {mode: 0},
-      localization: {timeFormatter: t => new Date(t * 1000).toLocaleString("en-IN", {timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit"})}});
-    MS = MC.addCandlestickSeries({upColor: C.up, downColor: C.down, borderVisible: false, wickUpColor: C.up, wickDownColor: C.down});
-    MV = MC.addLineSeries({color: "#3b5bdb", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false});
-    new ResizeObserver(() => MC.applyOptions({width: $("mc").clientWidth, height: $("mc").clientHeight})).observe($("mc"));
-    requestAnimationFrame(over);
+  try {
+    const r = await fetch(`/api/sm/chart?sym=${encodeURIComponent(MSYM)}&tf=${MTF}`, {cache: "no-store"});
+    const d = await r.json();
+    if (!r.ok || d.error) { $("mlv").innerHTML = `<div class="down">${esc(d.error || ("HTTP " + r.status))}</div>`; return; }
+    if (!d.candles || !d.candles.length) { $("mlv").innerHTML = '<div class="down">No chart candles available right now.</div>'; return; }
+    MD = d;
+    if (typeof LightweightCharts === "undefined") {
+      $("mlv").innerHTML = '<div class="down">Chart library failed to load. Check internet connection and retry.</div>';
+      return;
+    }
+    const cw = $("mc").clientWidth || Math.max(280, window.innerWidth - 28);
+    const ch = $("mc").clientHeight || 290;
+    if (!MC) {
+      MC = LightweightCharts.createChart($("mc"), {width: cw, height: ch, layout: {background: {color: C.chartBg}, textColor: C.muted, fontFamily: "JetBrains Mono", fontSize: 11},
+        grid: {vertLines: {color: C.chartGrid}, horzLines: {color: C.chartGrid}}, timeScale: {timeVisible: true, borderColor: C.chartLine, rightOffset: 6},
+        rightPriceScale: {borderColor: C.chartLine}, crosshair: {mode: 0},
+        localization: {timeFormatter: t => new Date(t * 1000).toLocaleString("en-IN", {timeZone: "Asia/Kolkata", day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit"})}});
+      MS = MC.addCandlestickSeries({upColor: C.up, downColor: C.down, borderVisible: false, wickUpColor: C.up, wickDownColor: C.down});
+      MV = MC.addLineSeries({color: "#3b5bdb", lineWidth: 1, lineStyle: 2, priceLineVisible: false, lastValueVisible: false});
+      new ResizeObserver(() => {
+        const w = $("mc").clientWidth, h = $("mc").clientHeight;
+        if (w > 0 && h > 0) MC.applyOptions({width: w, height: h});
+      }).observe($("mc"));
+      requestAnimationFrame(over);
+    } else {
+      MC.applyOptions({width: cw, height: ch});
+    }
+    TR = null; SMK = []; MS.setMarkers([]);
+    MS.setData(d.candles.map(({volume, ...c}) => c));
+    MS.priceScale().applyOptions({autoScale: true}); MC.priceScale("right").applyOptions({autoScale: true});
+    const n = d.candles.length; MC.timeScale().setVisibleLogicalRange({from: Math.max(0, n - ({"1m": 220, "5m": 150, "15m": 130, "60m": 120, "1d": 200}[MTF])), to: n + 6});
+    price(d.ltp, d.prev); layers(); levels(); tload(); rload();
+  } catch (e) {
+    $("mlv").innerHTML = `<div class="down">Chart error: ${esc(e.message || e)}</div>`;
   }
-  TR = null; SMK = []; MS.setMarkers([]);
-  MS.setData(d.candles.map(({volume, ...c}) => c));
-  MS.priceScale().applyOptions({autoScale: true}); MC.priceScale("right").applyOptions({autoScale: true});
-  const n = d.candles.length; MC.timeScale().setVisibleLogicalRange({from: Math.max(0, n - ({"1m": 220, "5m": 150, "15m": 130, "60m": 120, "1d": 200}[MTF])), to: n + 6});
-  price(d.ltp, d.prev); layers(); levels(); tload(); rload();
 }
 function price(ltp, prev) { if (ltp == null) return; const p = prev ? (ltp / prev - 1) * 100 : null; $("mprice").innerHTML = `₹${Number(ltp).toLocaleString("en-IN", {minimumFractionDigits: 2})} · <span class="${p >= 0 ? "up" : "down"}">${pc(p)}</span>`; }
 function candleTick(ltp, time, prev) { liveCandle({ltp, time, prev}); }

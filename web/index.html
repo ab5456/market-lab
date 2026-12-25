@@ -50,7 +50,7 @@ html.dark .divider{background:rgba(255,255,255,.08)}
 /* Smart Money, Picks, Options, splash and shell bars draw their own true dark theme; the other parts still use the inverted look */
 html.dark body>*:not(#smart-host):not(#picks-host):not(#options-host):not(#app-splash):not(.divider):not(#top):not(#lpm):not(#screen-nav):not(#bottom-nav){filter:invert(1) hue-rotate(180deg)}
 /* pure black page in dark mode: the inverted parts get a white base, which turns black */
-html.dark .section:not(#smart-host):not(#picks-host):not(#options-host){background:#fff}
+html.dark .section:not(#smart-host):not(#picks-host):not(#options-host){background:#fff;isolation:isolate}
 html.dark #src{background:#000;border-bottom:1px solid rgba(255,255,255,.08)}
 html.dark #disc{background:#050505;border-bottom-color:rgba(255,255,255,.08);color:#c9b26a}
 .section.tab-hidden,.divider.tab-hidden{display:none!important}
@@ -77,18 +77,23 @@ html.dark #screen-nav .ntab:hover{background:rgba(255,255,255,.07);color:#f8fafc
 html.dark #screen-nav .ntab.on{background:#2563eb;color:#fff;border-color:#2563eb}
 html.dark #screen-nav .nav-act{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#e2e8f0}
 /* Fixed mobile bottom tab bar */
-#bottom-nav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:95;
-  background:rgba(255,255,255,.97);border-top:1px solid #d9dee6;
-  padding:6px 2px calc(6px + env(safe-area-inset-bottom,0px));
+#bottom-nav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;
+  background:rgba(255,255,255,.98);border-top:1px solid #d9dee6;
+  padding:5px 2px calc(5px + env(safe-area-inset-bottom,0px));
   grid-template-columns:repeat(7,1fr);gap:1px;font:600 9.5px Inter,system-ui,sans-serif;
-  box-shadow:0 -8px 24px -12px rgba(15,23,42,.22)}
+  box-shadow:0 -8px 24px -12px rgba(15,23,42,.22);
+  transform:translateZ(0);-webkit-transform:translateZ(0);will-change:transform}
 #bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  border:0;background:transparent;color:#64748b;padding:5px 1px;border-radius:8px;cursor:pointer;font:600 9.5px Inter,system-ui,sans-serif}
-#bottom-nav button svg{width:18px;height:18px}
+  min-height:48px;border:0;background:transparent;color:#64748b;padding:4px 1px;border-radius:8px;cursor:pointer;
+  font:600 9.5px Inter,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+#bottom-nav button svg{width:18px;height:18px;pointer-events:none}
+#bottom-nav button span{pointer-events:none}
 #bottom-nav button.on{color:#2563eb;background:rgba(37,99,235,.09)}
-html.dark #bottom-nav{background:rgba(9,12,18,.97);border-top-color:rgba(255,255,255,.1);box-shadow:0 -10px 28px -12px rgba(0,0,0,.85)}
+#bottom-nav button:active{background:rgba(37,99,235,.18)}
+html.dark #bottom-nav{background:rgba(9,12,18,.98);border-top-color:rgba(255,255,255,.1);box-shadow:0 -10px 28px -12px rgba(0,0,0,.85)}
 html.dark #bottom-nav button{color:#8b9bb4}
 html.dark #bottom-nav button.on{color:#60a5fa;background:rgba(59,130,246,.16)}
+#screen-nav .ntab svg{pointer-events:none}
 .fab{position:fixed;bottom:16px;z-index:100;display:flex;align-items:center;gap:7px;font:600 12.5px Inter,system-ui,sans-serif;
   color:#141a26;background:#fff;border:1px solid #d9dee6;border-radius:22px;padding:8px 14px 8px 11px;cursor:pointer;
   box-shadow:0 8px 24px -10px rgba(20,26,38,.45)}
@@ -96,16 +101,18 @@ html.dark #bottom-nav button.on{color:#60a5fa;background:rgba(59,130,246,.16)}
 .fab svg{width:16px;height:16px}
 #theme{right:16px}
 @media (max-width:860px){
-  body{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
-  #src{padding:8px 12px;gap:8px;font-size:12px}
+  body{padding-bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+  #src{padding:8px 12px;gap:6px;font-size:11.5px}
+  #src .lbl{font-size:10px}
+  #src .seg{width:100%;gap:6px}
   #src .ch{padding:6px 10px;font-size:12px;flex:1 1 100%}
-  #src .st{margin-left:0;width:100%;font-size:11.5px;justify-content:space-between}
-  #disc{padding:6px 12px;font-size:11px;line-height:1.35}
-  #screen-nav{padding:7px 10px;gap:5px}
-  #screen-nav .nav-brand,#screen-nav .nav-act,#screen-nav .nav-sp{display:none}
-  #screen-nav .ntab{padding:6px 10px;font-size:12px}
+  #src .ch small{font-size:10.5px}
+  #src .st{margin-left:0;width:100%;font-size:11px;justify-content:space-between}
+  #disc{padding:5px 10px;font-size:10.5px;line-height:1.35}
+  #screen-nav{display:none!important}
   #bottom-nav{display:grid}
   #theme{display:none}
+  .divider{margin:6px 10px}
 }
 /* Live prices source bar: always at the very top, both choices visible */
 #top{position:relative;z-index:60}          /* scrolls away with the page */
@@ -139,7 +146,7 @@ html.dark #bottom-nav button.on{color:#60a5fa;background:rgba(59,130,246,.16)}
 #src .day[hidden]{display:none}
 /* Live prices panel: brokers on the left, one broker's tutorial and form on the right. Has its own light and dark colours. */
 #lpm{--bg:#fff;--bg2:#f6f8fa;--ln:#e1e5ec;--tx:#141a26;--mut:#5b6477;--ac:#2563eb;--acs:#e8efff;--ok:#17603a;--oks:#e7f6ec;--er:#9f1d2c;--ers:#fdecee;
-  position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;background:rgba(5,8,14,.6);padding:24px;font:14px/1.55 Inter,system-ui,sans-serif;color:var(--tx)}
+  position:fixed;inset:0;z-index:1200;display:none;align-items:center;justify-content:center;background:rgba(5,8,14,.6);padding:24px;font:14px/1.55 Inter,system-ui,sans-serif;color:var(--tx)}
 html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1;--mut:#98a1b3;--ac:#3b82f6;--acs:rgba(59,130,246,.16);--ok:#6ee7a0;--oks:rgba(34,197,94,.13);--er:#fda4af;--ers:rgba(244,63,94,.14)}
 #lpm.on{display:flex}
 #lpm *{box-sizing:border-box}
@@ -469,21 +476,31 @@ window.mlShowTab = function(tab, opts) {
     try { history.replaceState(null, "", "#" + t); } catch (e) {}
   }
   if (!opts || !opts.noScroll) {
-    window.scrollTo({top: 0, behavior: "instant"});
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
   }
   requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
 };
 (function initNav() {
-  document.querySelectorAll("#screen-nav .ntab, #bottom-nav button[data-tab]").forEach(b => {
-    b.addEventListener("click", () => window.mlShowTab(b.dataset.tab));
-  });
   const openBrokerModal = () => { const h = document.getElementById("srchow"); if (h) h.click(); };
   const toggleTheme = () => { const th = document.getElementById("theme"); if (th) th.click(); };
-  const nb = document.getElementById("nav-brokers"); if (nb) nb.addEventListener("click", openBrokerModal);
-  const nt = document.getElementById("nav-theme"); if (nt) nt.addEventListener("click", toggleTheme);
-  document.querySelectorAll("#bottom-nav button[data-act]").forEach(b => {
-    b.addEventListener("click", () => b.dataset.act === "brokers" ? openBrokerModal() : toggleTheme());
-  });
+  const handleNavClick = e => {
+    const b = e.target && e.target.closest ? e.target.closest("button") : null;
+    if (!b) return;
+    if (b.dataset.tab) {
+      e.preventDefault();
+      window.mlShowTab(b.dataset.tab);
+    } else if (b.dataset.act === "brokers" || b.id === "nav-brokers") {
+      e.preventDefault();
+      openBrokerModal();
+    } else if (b.dataset.act === "theme" || b.id === "nav-theme") {
+      e.preventDefault();
+      toggleTheme();
+    }
+  };
+  const sn = document.getElementById("screen-nav"); if (sn) sn.addEventListener("click", handleNavClick);
+  const bn = document.getElementById("bottom-nav"); if (bn) bn.addEventListener("click", handleNavClick);
   const hashTab = (location.hash || "").replace("#", "");
   const saved = (() => { try { return sessionStorage.getItem("ml-active-tab"); } catch (e) { return null; } })();
   const initial = ["picks", "options", "smart", "sector", "lab", "all"].includes(hashTab) ? hashTab : (saved || "picks");
@@ -509,8 +526,10 @@ window.mlShowTab = function(tab, opts) {
     if (typeof window.labShow === "function") {
       const _origLabShow = window.labShow;
       window.labShow = (sym, strat, tf) => {
-        window.mlShowTab("smart", {noScroll: true});
-        _origLabShow(sym, strat, tf);
+        window.mlShowTab("smart");
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => _origLabShow(sym, strat, tf));
+        });
       };
     }
     const bootEl = document.getElementById("boot");

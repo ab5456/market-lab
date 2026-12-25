@@ -381,7 +381,20 @@ def run(log=print):
         try:
             today = M.now_ist().date()
             if last["day"] != today:
-                STATE["industry"], STATE["meta"] = industries(), fno_list()
+                try:
+                    ind = industries()
+                except Exception as e:
+                    from sx.universe import FALLBACK_LIST
+                    log(f"NSE industries unavailable ({e}); using built-in list")
+                    ind = {s: v["industry"] for s, v in FALLBACK_LIST.items()}
+                try:
+                    meta = fno_list()
+                except Exception as e:
+                    from sx.universe import FALLBACK_LIST
+                    log(f"NSE F&O list unavailable ({e}); using built-in list ({len(FALLBACK_LIST)} stocks)")
+                    meta = {s: {"name": v["name"], "open": None, "high": None, "low": None, "prev": None, "ltp": None, "value_cr": 0, "ffmc": 0}
+                            for s, v in FALLBACK_LIST.items()}
+                STATE["industry"], STATE["meta"] = ind, meta
                 last.update(day=today, nse=time.time())
                 log(f"{len(STATE['meta'])} F&O stocks; loading daily levels")
                 STATE["daily_idx"] = {}

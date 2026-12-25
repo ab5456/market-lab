@@ -7,3 +7,4 @@ data/
 settings.json
 secrets.json
 .env
+vendor/

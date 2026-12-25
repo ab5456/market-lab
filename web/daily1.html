@@ -168,6 +168,12 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
     <div id="d1Body"><div class="d1-empty">Scanning stocks across Technical, Fundamental &amp; Google News…</div></div>
     <div class="d1-disc" id="d1Disc"></div>
   </div>
+  <div id="scModal" role="dialog" aria-modal="true">
+    <div class="sbox">
+      <div class="shd"><h3 id="scTitle">Score Breakdown</h3><button class="sx" id="scClose" type="button" aria-label="Close">×</button></div>
+      <div class="sbd" id="scBody"></div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -210,10 +216,10 @@ function cardHtml(x) {
         </div>
         <div class="c-sub">${esc(x.sector)} · ${esc(x.setup_type)} · LTP <b class="mono">₹${fmt(x.ltp)}</b> (<span class="${x.from_open>=0?'up':'dn'}">${sg(x.from_open)} open</span>)</div>
       </div>
-      <div class="c-score"><b style="color:${scCol}">${x.score}</b><span>/100 score</span></div>
+      <div class="c-score" data-score="${esc(x.sym)}" role="button" tabindex="0" title="Tap for score breakdown"><b style="color:${scCol}">${x.score}</b><span>/100 details</span></div>
     </div>
 
-    <div class="pillars">
+    <div class="pillars" data-score="${esc(x.sym)}">
       <div class="pil"><div class="ph"><span>Technical</span><b>${x.tech_pts}/50</b></div><div class="pbar t"><i style="width:${(x.tech_pts/50)*100}%"></i></div></div>
       <div class="pil"><div class="ph"><span>Fundmntl</span><b>${x.fund_pts}/25</b></div><div class="pbar f"><i style="width:${(x.fund_pts/25)*100}%"></i></div></div>
       <div class="pil"><div class="ph"><span>News</span><b>${x.news_pts}/25</b></div><div class="pbar n"><i style="width:${(x.news_pts/25)*100}%"></i></div></div>
@@ -247,10 +253,48 @@ function cardHtml(x) {
     ${warnHtml}
     <div class="next-box ${esc(x.status)}"><b>Next Step · ${esc(x.ext_flag)}</b>${esc(x.next_step)}</div>
     <div class="c-foot">
-      <button class="open-btn" data-open="${esc(x.sym)}" type="button">Open 5m Chart &amp; Full NSE Filings →</button>
+      <button class="open-btn" data-open="${esc(x.sym)}" type="button">5m Chart &amp; Filings →</button>
+      <button class="paper-btn" data-paper="${esc(x.sym)}" type="button">+ Paper Trade</button>
     </div>
   </div>`;
 }
+
+function showScoreModal(sym) {
+  const x = (DATA && DATA.items || []).find(i => i.sym === sym);
+  if (!x) return;
+  const bd = x.score_breakdown || {};
+  $("scTitle").textContent = `${x.sym} · ${x.score}/100 Score Breakdown`;
+  const rowHtml = it => {
+    let badge = "";
+    if (it.pts != null) {
+      const p = Number(it.pts);
+      const cls = p > 0 ? "pos" : p < 0 ? "neg" : "";
+      const txt = (p > 0 ? "+" : "") + p + (it.max ? `/${it.max}` : "");
+      badge = `<span class="spts ${cls}">${esc(txt)}</span>`;
+    } else {
+      badge = `<span class="spts">info</span>`;
+    }
+    return `<div class="srow"><div><b>${esc(it.label)}</b><small>${esc(it.detail || "")}</small></div>${badge}</div>`;
+  };
+  const sec = (title, tot, mx, list, note) => `<div class="ssec">
+    <div class="sst"><span>${esc(title)}</span><span class="mono">${tot}/${mx}</span></div>
+    ${note ? `<div class="muted" style="font-size:10.8px">${esc(note)}</div>` : ""}
+    ${(list || []).map(rowHtml).join("")}
+  </div>`;
+  $("scBody").innerHTML = `
+    <div class="muted" style="font-size:11.5px;line-height:1.4">
+      Direction: <b>${esc(x.action)}</b> · Status: <b>${esc(x.status)}</b> · Setup: <b>${esc(x.setup_type)}</b>.
+      Final score = Technical (capped 0–50) + Fundamental (0–25) + News (0–25).
+    </div>
+    ${sec("Technical & Smart Money", bd.tech_total ?? x.tech_pts, 50, bd.tech, "")}
+    ${sec("Fundamental Quality", bd.fund_total ?? x.fund_pts, 25, bd.fund, bd.fund_source === "filings" ? "From cached NSE quarterly filings." : "From live snapshot (open 5m Chart to load full NSE filings).")}
+    ${sec("News & Catalysts", bd.news_total ?? x.news_pts, 25, bd.news, "Latest Google News India headlines (15-min cache).")}
+  `;
+  $("scModal").classList.add("on");
+}
+function closeScoreModal() { $("scModal").classList.remove("on"); }
+$("scClose").addEventListener("click", closeScoreModal);
+$("scModal").addEventListener("click", e => { if (e.target === $("scModal")) closeScoreModal(); });
 
 function render() {
   if (!DATA) return;
@@ -276,7 +320,30 @@ function render() {
   $("d1Disc").textContent = d.disclaimer || "";
 }
 
-$("d1Body").addEventListener("click", e => {
+$("d1Body").addEventListener("click", async e => {
+  const scEl = e.target && e.target.closest ? e.target.closest("[data-score]") : null;
+  if (scEl) { showScoreModal(scEl.dataset.score); return; }
+  const pb = e.target && e.target.closest ? e.target.closest("[data-paper]") : null;
+  if (pb) {
+    const x = (DATA && DATA.items || []).find(i => i.sym === pb.dataset.paper);
+    if (!x) return;
+    const p = x.plan || {};
+    if (window.mlPaperOrder) {
+      pb.disabled = true; pb.textContent = "Placing…";
+      try {
+        await window.mlPaperOrder({
+          kind: "EQUITY", sym: x.sym, side: x.action, qty: p.qty || 1,
+          entry: p.entry, stop: p.stop, target1: p.target1, target2: p.target2,
+          source: "1% Daily", label: `${x.sym} ${x.action} (1% Daily)`,
+        });
+        pb.textContent = "✓ Added";
+        setTimeout(() => { pb.disabled = false; pb.textContent = "+ Paper Trade"; }, 1800);
+      } catch (err) {
+        pb.disabled = false; pb.textContent = "Retry";
+      }
+    }
+    return;
+  }
   const btn = e.target && e.target.closest ? e.target.closest("[data-open]") : null;
   if (!btn) return;
   const sym = btn.dataset.open;

@@ -199,10 +199,13 @@ table.ag td{padding:2px 4px;text-align:right;font-family:"JetBrains Mono";font-s
   .replay{position:static;margin:4px 10px 8px;flex-wrap:wrap;gap:6px;padding:8px 10px}
   .replay input{flex:1 1 100%;width:100%;min-width:0;height:28px;touch-action:pan-x}
   .replay button{min-height:36px}
-  .svg-scroll{width:100%;height:auto;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
-  #view svg{display:block;width:680px;min-width:680px;height:390px}
-  .legend{position:static;padding:8px 12px 10px;line-height:1.5;border-top:1px solid var(--line);font-size:10.5px}
-  .fcard{position:static!important;width:auto!important;margin:6px 10px!important}
+  .svg-scroll{width:100%;height:auto;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff}
+  #view svg{display:block;width:680px;min-width:680px;height:420px}
+  #view svg#stsvg{width:100%;min-width:0;height:280px}
+  #view .close{position:static;align-self:flex-end;margin:6px 10px 0}
+  .peers{position:static!important;width:auto!important;margin:8px 10px!important;justify-content:flex-start}
+  .legend{position:static;padding:8px 12px 10px;line-height:1.5;border-bottom:1px solid var(--line);font-size:10.5px}
+  .fcard{position:static!important;width:auto!important;margin:8px 10px!important}
   #bottom{height:auto;padding:8px 10px 6px;overflow-x:auto}
   .side{max-height:none;padding:12px}
   .row{grid-template-columns:20px 1fr 64px 52px;font-size:12px}
@@ -538,11 +541,14 @@ function hBottom() { lineChart("bottom", "NIFTY 50 and the latest catalysts", "�
 // ================= SECTOR =================
 function sector(fresh) {
   const d = DATA, v = $("view");
-  const W = v.clientWidth, H = v.clientHeight, cx = W * .52, cy = H * .5;
+  const mob = window.innerWidth <= 860;
+  const W = mob ? 680 : (v.clientWidth || 900);
+  const H = mob ? 440 : (v.clientHeight || 690);
+  const cx = mob ? W * .5 : W * .52, cy = H * .5;
   const groups = d.groups, n = groups.length;
   const angles = n === 1 ? [-90] : groups.map((_, i) => -125 + i * (360 / n));
-  const RG = Math.min(W * .21, H * .25);
-  const hasCards = d.news.length > 0, minX = hasCards ? 285 : 30;
+  const RG = Math.min(W * .21, H * .24);
+  const hasCards = !mob && d.news.length > 0, minX = hasCards ? 285 : 34;
   let svg = `<defs><radialGradient id="halo"><stop offset="0" stop-color="${d.ix.pct >= 0 ? "#22a05a" : "#dc3f54"}" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
     `;
   [.55, .9, 1.25].forEach(k => svg += `<circle cx="${cx}" cy="${cy}" r="${RG * k}" fill="none" stroke="#00000009"/>`);
@@ -565,7 +571,7 @@ function sector(fresh) {
       for (let j = i + 1; j < P.length; j++) { const B2 = P[j], dx = B2.x - A.x, dy = B2.y - A.y, dd = Math.hypot(dx, dy) || .1, need = A.r + B2.r + 26;
         if (dd < need) { const k = (need - dd) / dd / 2; A.x -= dx * k; A.y -= dy * k * .6; B2.x += dx * k; B2.y += dy * k * .6; } }
       for (const F of fixed) { const dx = A.x - F.x, dy = A.y - F.y, dd = Math.hypot(dx, dy) || .1, need = A.r + F.r; if (dd < need) { A.x += dx / dd * (need - dd); A.y += dy / dd * (need - dd); } }
-      A.x = Math.max(minX + A.r, Math.min(W - 70, A.x)); A.y = Math.max(58 + A.r, Math.min(H - 40, A.y));
+      A.x = Math.max(minX + A.r, Math.min(W - 70, A.x)); A.y = Math.max(46 + A.r, Math.min(H - 36, A.y));
     }
   }
   G.forEach(({gp, a, gx, gy}, i) => {
@@ -597,11 +603,11 @@ function sector(fresh) {
   const news = d.news.filter(h => h.tag !== "POLICY").slice(0, 3), pol = d.news.filter(h => h.tag === "POLICY").slice(0, 2);
   const card = items => items.map(h => `<div class="fn"><span class="tg ${h.tag[0]}">${h.tag}</span> <span class="muted" style="font-size:11px">${new Date(h.time).toLocaleDateString("en-IN", {timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short"})}</span>
     <div class="t"><a href="${esc(h.link)}" target="_blank" rel="noopener">${esc(h.title)}</a></div><div class="muted" style="font-size:11px;display:flex;justify-content:space-between"><span>${esc(h.source)}</span>${h.since != null ? `<span>${esc(d.name)} since <b class="${cls(h.since)}">${pc(h.since)}</b></span>` : ""}</div></div>`).join("");
-  v.innerHTML = `<div class="vt"><b>Inside ${esc(d.name)} · ${d.n} stocks in ${groups.length} groups</b><div>Centre: ${esc(d.index)} index <b class="${cls(d.ix.pct)}">${pc(d.ix.pct)}</b> · the ${d.n} stocks here <b class="${cls(d.middle)}">${pc(d.middle)}</b> (middle stock) · click a stock</div></div>
-    <div class="svg-scroll"><svg width="100%" height="100%" class="fade-in" id="ssvg">${svg}${nodes}</svg></div>
+  v.innerHTML = `<div class="vt"><b>Inside ${esc(d.name)} · ${d.n} stocks in ${groups.length} groups</b><div>Centre: ${esc(d.index)} index <b class="${cls(d.ix.pct)}">${pc(d.ix.pct)}</b> · the ${d.n} stocks here <b class="${cls(d.middle)}">${pc(d.middle)}</b> (middle stock) · swipe sideways to explore · click a stock</div></div>
+    <div class="svg-scroll"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="fade-in" id="ssvg">${svg}${nodes}</svg></div>
+    <div class="legend"><i style="background:var(--up)"></i>Up <i style="background:var(--down)"></i>Down &nbsp; Bigger dot = bigger move today &nbsp; ◯ Solid ring = above its 50-day average &nbsp; ◌ Dashed = below</div>
     ${news.length ? `<div class="fcard" style="left:14px;top:60px;width:250px"><h4>✦ News &amp; results</h4>${card(news)}</div>` : ""}
-    ${pol.length ? `<div class="fcard" style="left:14px;bottom:44px;width:250px"><h4 style="color:var(--gold)">⚖ Government &amp; policy</h4>${card(pol)}</div>` : ""}
-    <div class="legend"><i style="background:var(--up)"></i>Up <i style="background:var(--down)"></i>Down &nbsp; Bigger dot = bigger move today &nbsp; ◯ Solid ring = above its 50-day average &nbsp; ◌ Dashed = below &nbsp; Moving dots = more shares traded than normal</div>`;
+    ${pol.length ? `<div class="fcard" style="left:14px;bottom:44px;width:250px"><h4 style="color:var(--gold)">⚖ Government &amp; policy</h4>${card(pol)}</div>` : ""}`;
   const all = Object.fromEntries(groups.flatMap(g => g.stocks).map(s => [s.sym, s]));
   v.querySelectorAll(".node[data-sym]").forEach(n => {
     n.onclick = () => go("stock", n.dataset.sym);
@@ -636,8 +642,11 @@ function sSide() {
 
 // ================= STOCK =================
 function stock(fresh) {
-  const d = DATA, r = d.row, v = $("view"), W = v.clientWidth, H = v.clientHeight;
-  const cx = W * .5, cy = H * .3, up = (r.pct || 0) >= 0, c = up ? "#22a05a" : "#dc3f54";
+  const d = DATA, r = d.row, v = $("view");
+  const mob = window.innerWidth <= 860;
+  const W = mob ? 380 : (v.clientWidth || 900);
+  const H = mob ? 280 : (v.clientHeight || 690);
+  const cx = W * .5, cy = mob ? 112 : H * .3, up = (r.pct || 0) >= 0, c = up ? "#22a05a" : "#dc3f54";
   const below = r.high52 && r.ltp ? (1 - r.ltp / r.high52) * 100 : null;
   const peers = d.peers.filter(p => p.sym !== d.sym);
   const lines = d.lines;
@@ -648,9 +657,9 @@ function stock(fresh) {
       <div style="font-size:11px"><span style="color:#2563eb">— ${esc(d.sym)} <b>${pc(lines.m3.stock)}</b></span> &nbsp; ${lines.sector ? `<span style="color:#22a05a">— ${esc(d.sector.name)} <b>${pc(lines.m3.sector)}</b></span>` : ""}<br><span class="muted">— NIFTY 50 <b>${pc(lines.m3.nifty)}</b></span></div>`; }
   v.innerHTML = `<div class="vt"><b>${esc(d.sym)} · up close</b><div>${esc(d.cls.basic || "")} · ${esc(d.sector ? d.sector.name : d.cls.sector || "")} · everything about this one stock</div></div>
     <button class="close" onclick="${d.sector ? `go('sector','${esc(d.sector.name)}')` : "go('horizon')"}">✕</button>
-    <svg width="100%" height="100%" class="fade-in" id="stsvg">
+    <div class="svg-scroll"><svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" class="fade-in" id="stsvg">
       ${[90, 140, 200, 270].map(k => `<circle cx="${cx}" cy="${cy}" r="${k}" fill="none" stroke="#00000008"/>`).join("")}
-      ${[[260, 150], [260, 330], [260, 470], [W - 260, 140], [W - 260, 330], [W - 260, 450]].map(([x, y], i) => `<path d="M${cx} ${cy} C ${(cx + x) / 2} ${cy}, ${(cx + x) / 2} ${y}, ${x} ${y}" fill="none" stroke="#9aa3b2" stroke-width="1"/><path d="M${cx} ${cy} C ${(cx + x) / 2} ${cy}, ${(cx + x) / 2} ${y}, ${x} ${y}" fill="none" stroke="#2563eb" stroke-width="2" class="flow" style="animation-duration:${2 + i * .3}s" opacity=".7"/>`).join("")}
+      ${mob ? "" : [[260, 150], [260, 330], [260, 470], [W - 260, 140], [W - 260, 330], [W - 260, 450]].map(([x, y], i) => `<path d="M${cx} ${cy} C ${(cx + x) / 2} ${cy}, ${(cx + x) / 2} ${y}, ${x} ${y}" fill="none" stroke="#9aa3b2" stroke-width="1"/><path d="M${cx} ${cy} C ${(cx + x) / 2} ${cy}, ${(cx + x) / 2} ${y}, ${x} ${y}" fill="none" stroke="#2563eb" stroke-width="2" class="flow" style="animation-duration:${2 + i * .3}s" opacity=".7"/>`).join("")}
       <g class="hub"><circle cx="${cx}" cy="${cy}" r="58" fill="${c}" stroke="#fff" stroke-width="5"/>
       ${below != null ? `<circle cx="${cx}" cy="${cy}" r="66" fill="none" stroke="#2563eb" stroke-width="3" stroke-dasharray="${2 * Math.PI * 66 * Math.max(.02, 1 - below / 100)} 999" transform="rotate(-90 ${cx} ${cy})"/>` : ""}
       <text x="${cx}" y="${cy - 10}" font-size="${d.sym.length > 9 ? 13 : 18}" font-weight="800" fill="#fff" text-anchor="middle">${esc(d.sym)}</text>
@@ -658,7 +667,7 @@ function stock(fresh) {
       <text x="${cx}" y="${cy + 26}" font-size="11.5" font-weight="700" fill="#fff" text-anchor="middle">${pc(r.pct)} · Today</text></g>
       ${below != null ? `<text x="${cx}" y="${cy + 86}" font-size="10.5" fill="#2563eb" text-anchor="middle">blue ring: ${below.toFixed(1)}% below its 52-week high</text>` : ""}
       <text x="${cx}" y="${cy + 112}" font-size="10.5" font-weight="800" fill="#4b5565" text-anchor="middle" letter-spacing="1">PEERS · ${esc((d.row.group || "").toUpperCase())}</text>
-      <text x="${cx}" y="${cy + 125}" font-size="10" fill="#6b7487" text-anchor="middle">click one to switch</text></svg>
+      <text x="${cx}" y="${cy + 125}" font-size="10" fill="#6b7487" text-anchor="middle">tap a peer below to switch</text></svg></div>
     <div class="peers" style="left:${cx - 320}px;width:640px;top:${cy + 134}px">${peers.slice(0, 11).map(p => `<div class="peer" onclick="go('stock','${esc(p.sym)}')">${esc(p.sym)}<span class="${cls(p.pct)}" data-k="pp:${esc(p.sym)}" data-v="${p.pct}">${pc(p.pct)}</span></div>`).join("")}${peers.length > 11 ? `<div class="peer" style="color:var(--blue)">+${peers.length - 11} more<span class="muted">in Peers</span></div>` : ""}</div>
     <div class="fcard" style="left:14px;top:60px;width:240px"><h4>✦ News &amp; policy <small>naming ${esc(d.sym)}</small></h4>${d.news.slice(0, 2).map(h => `<div class="fn"><span class="tg ${h.tag[0]}">${h.tag}</span> <span class="muted" style="font-size:11px">${new Date(h.time).toLocaleDateString("en-IN", {timeZone: "Asia/Kolkata", weekday: "short", day: "numeric", month: "short"})}</span><div class="t"><a href="${esc(h.link)}" target="_blank" rel="noopener">${esc(h.title)}</a></div><div class="muted" style="font-size:11px">${esc(h.source)}</div></div>`).join("") || '<div class="muted">No headlines in 60 days.</div>'}</div>
     <div class="fcard" style="left:14px;top:270px;width:240px"><h4>Price · last 3 months <small>all start at 100</small></h4>${price || '<div class="muted">History loading…</div>'}</div>

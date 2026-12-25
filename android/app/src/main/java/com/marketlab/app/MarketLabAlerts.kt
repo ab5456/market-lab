@@ -93,6 +93,7 @@ object MarketLabAlerts {
         put("bg", true)
         put("picks", true)
         put("daily1", true)
+        put("opt2", true)
         put("score", 70)
         put("bias", true)
         put("opt", true)
@@ -364,6 +365,40 @@ object MarketLabAlerts {
                             )
                             found++
                             if (found >= 3) break
+                        }
+                    }
+                }
+            }
+        }
+
+        if (cfg.optBoolean("opt2", true)) {
+            val o2 = fetchJson("http://127.0.0.1:$port/api/options/daily2?sym=ALL&capital=25000&risk=1500", timeoutMs = 15_000)
+            val arr = o2?.optJSONArray("items")
+            if (arr != null) {
+                val threshold = minOf(minScore, 68)
+                for (i in 0 until arr.length()) {
+                    val x = arr.optJSONObject(i) ?: continue
+                    val st = x.optString("status")
+                    val sc = x.optInt("score", 0)
+                    if (st == "READY" && sc >= threshold) {
+                        val id = x.optString("id")
+                        val k = "o2:$id"
+                        if (!keys.has(k)) {
+                            keys.put(k, 1)
+                            val contract = x.optString("contract").ifBlank { id }
+                            val entry = x.optString("entry")
+                            val stop = x.optString("stop")
+                            val slPct = x.optString("sl_pct")
+                            val t1 = x.optString("target1")
+                            val srcLabel = if (x.optString("source") == "nse_live") "LIVE NSE" else "Model"
+                            postAlert(
+                                context,
+                                "Options 2%: $contract · $sc/100",
+                                "Entry ₹$entry · SL ₹$stop (-$slPct%) · T1 ₹$t1 (+2% net) · $srcLabel",
+                                "opt2"
+                            )
+                            found++
+                            if (found >= 4) break
                         }
                     }
                 }

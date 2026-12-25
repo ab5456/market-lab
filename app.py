@@ -18,7 +18,9 @@ import pandas as pd
 
 from sm import daily1 as D1
 from sm import feed as F
+from sm import opt2 as O2
 from sm import options as OPT
+from sm import paper as PP
 from sm import picks as PK
 from sm import replay as RP
 from sx import live as L
@@ -494,6 +496,12 @@ class Handler(SimpleHTTPRequestHandler):
             if u.path == "/api/rt/forget":
                 AN.forget_keys(body.get("broker"))
                 return self.send_json({"ok": True, **AN.public_status()})
+            if u.path == "/api/paper/order":
+                return self.send_json(PP.place_order(body))
+            if u.path == "/api/paper/close":
+                return self.send_json(PP.close_trade(str(body.get("id") or "")))
+            if u.path == "/api/paper/reset":
+                return self.send_json(PP.reset_account(float(body.get("capital") or 100000)))
         except ValueError as e:
             return self.send_json({"ok": False, "error": str(e)}, 400)
         except Exception as e:
@@ -521,6 +529,14 @@ class Handler(SimpleHTTPRequestHandler):
                 ))
             if u.path == "/api/options/chain":
                 return self.send_json(OPT.get_chain(q.get("sym", "NIFTY").upper()))
+            if u.path == "/api/options/daily2":
+                return self.send_json(O2.generate(
+                    q.get("sym", "ALL").upper(),
+                    float(q.get("capital", "25000") or 25000),
+                    float(q.get("risk", "1500") or 1500),
+                ))
+            if u.path == "/api/paper/state":
+                return self.send_json(PP.get_state())
             if u.path == "/api/nse/check":
                 def _check_nse():
                     import urllib.request

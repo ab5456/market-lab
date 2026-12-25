@@ -47,8 +47,8 @@ html,body{margin:0;background:#edf0f3;-webkit-tap-highlight-color:transparent;ov
    so green stays green and red stays red. One rule covers every part and every chart. */
 html.dark,html.dark body{background:#000}
 html.dark .divider{background:rgba(255,255,255,.08)}
-/* Smart Money, Picks, Options, splash, alerts and shell bars draw their own true dark theme; the other parts still use the inverted look */
-html.dark body>*:not(#smart-host):not(#picks-host):not(#options-host):not(#app-splash):not(#alertm):not(.divider):not(#top):not(#lpm):not(#screen-nav):not(#bottom-nav){filter:invert(1) hue-rotate(180deg)}
+/* Smart Money, Picks, 1% Daily, Options 2%, Options Chain, Paper, splash, alerts, drawer and shell bars draw their own true dark theme */
+html.dark body>*:not(#smart-host):not(#picks-host):not(#daily1-host):not(#opt2-host):not(#options-host):not(#paper-host):not(#app-splash):not(#alertm):not(#side-drawer):not(#drawer-backdrop):not(.divider):not(#top):not(#lpm):not(#screen-nav):not(#bottom-nav){filter:invert(1) hue-rotate(180deg)}
 /* Local Alerts & NSE Live Check modal */
 #alertm{--bg:#fff;--bg2:#f6f8fa;--ln:#e1e5ec;--tx:#141a26;--mut:#5b6477;--ac:#2563eb;--ok:#16a34a;--okbg:rgba(22,163,74,.12);--er:#dc2626;--erbg:rgba(220,38,38,.12);
   position:fixed;inset:0;z-index:1250;display:none;align-items:center;justify-content:center;background:rgba(5,8,14,.68);padding:16px;font:13.5px/1.45 Inter,system-ui,sans-serif;color:var(--tx)}
@@ -77,7 +77,7 @@ html.dark #alertm{--bg:#0c1018;--bg2:#121824;--ln:rgba(255,255,255,.11);--tx:#f1
 #alertm .alog small{color:var(--mut);display:block;font-size:10.5px}
 body.modal-open{overflow:hidden;touch-action:none}
 /* pure black page in dark mode: the inverted parts get a white base, which turns black */
-html.dark .section:not(#smart-host):not(#picks-host):not(#options-host){background:#fff;isolation:isolate}
+html.dark .section:not(#smart-host):not(#picks-host):not(#daily1-host):not(#opt2-host):not(#options-host):not(#paper-host){background:#fff;isolation:isolate}
 html.dark #src{background:#000;border-bottom:1px solid rgba(255,255,255,.08)}
 html.dark #disc{background:#050505;border-bottom-color:rgba(255,255,255,.08);color:#c9b26a}
 .section.tab-hidden,.divider.tab-hidden{display:none!important}
@@ -103,23 +103,46 @@ html.dark #screen-nav .ntab{color:#94a3b8}
 html.dark #screen-nav .ntab:hover{background:rgba(255,255,255,.07);color:#f8fafc}
 html.dark #screen-nav .ntab.on{background:#2563eb;color:#fff;border-color:#2563eb}
 html.dark #screen-nav .nav-act{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#e2e8f0}
-/* Fixed mobile bottom tab bar */
+/* Fixed mobile bottom tab bar (6 spacious buttons: 5 core screens + Menu drawer) */
 #bottom-nav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;
-  background:rgba(255,255,255,.98);border-top:1px solid #d9dee6;
-  padding:5px 2px calc(5px + env(safe-area-inset-bottom,0px));
-  grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;font:600 8.8px Inter,system-ui,sans-serif;
-  box-shadow:0 -8px 24px -12px rgba(15,23,42,.22);
-  transform:translateZ(0);-webkit-transform:translateZ(0);will-change:transform}
-#bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
-  min-height:48px;border:0;background:transparent;color:#64748b;padding:4px 0;border-radius:8px;cursor:pointer;
-  font:600 8.8px Inter,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;white-space:nowrap;overflow:hidden}
-#bottom-nav button svg{width:17px;height:17px;pointer-events:none}
+  background:#ffffff;border-top:1px solid #d9dee6;
+  padding:5px 4px calc(5px + env(safe-area-inset-bottom,0px));
+  grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;font:600 9.8px Inter,system-ui,sans-serif;
+  box-shadow:0 -8px 24px -12px rgba(15,23,42,.22)}
+#bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:48px;border:0;background:transparent;color:#64748b;padding:4px 2px;border-radius:9px;cursor:pointer;
+  font:600 9.8px Inter,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;white-space:nowrap;overflow:hidden}
+#bottom-nav button svg{width:18px;height:18px;pointer-events:none}
 #bottom-nav button span{pointer-events:none}
 #bottom-nav button.on{color:#2563eb;background:rgba(37,99,235,.09)}
 #bottom-nav button:active{background:rgba(37,99,235,.18)}
-html.dark #bottom-nav{background:rgba(9,12,18,.98);border-top-color:rgba(255,255,255,.1);box-shadow:0 -10px 28px -12px rgba(0,0,0,.85)}
+html.dark #bottom-nav{background:#090c12;border-top-color:rgba(255,255,255,.1);box-shadow:0 -10px 28px -12px rgba(0,0,0,.85)}
 html.dark #bottom-nav button{color:#8b9bb4}
 html.dark #bottom-nav button.on{color:#60a5fa;background:rgba(59,130,246,.16)}
+/* Slide-out Side Menu Drawer (Desktop + Mobile) */
+#drawer-backdrop{position:fixed;inset:0;z-index:1340;background:rgba(4,7,12,.64);display:none}
+#drawer-backdrop.on{display:block}
+#side-drawer{--bg:#fff;--bg2:#f4f6fa;--ln:#e2e8f0;--tx:#0f172a;--mut:#64748b;--ac:#2563eb;--acs:rgba(37,99,235,.1);
+  position:fixed;top:0;bottom:0;left:0;width:min(300px,84vw);z-index:1350;background:var(--bg);color:var(--tx);
+  border-right:1px solid var(--ln);display:flex;flex-direction:column;transform:translateX(-105%);
+  transition:transform .22s ease;box-shadow:20px 0 60px -15px rgba(0,0,0,.55);font:13.5px/1.4 Inter,system-ui,sans-serif;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html.dark #side-drawer{--bg:#090c12;--bg2:#121824;--ln:rgba(255,255,255,.1);--tx:#f1f5f9;--mut:#8b9bb4;--ac:#60a5fa;--acs:rgba(59,130,246,.16)}
+#side-drawer.on{transform:translateX(0)}
+#side-drawer .sd-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--ln)}
+#side-drawer .sd-brand{display:flex;align-items:center;gap:10px;font:800 16px Inter,sans-serif}
+#side-drawer .sd-brand img{width:28px;height:28px;border-radius:7px}
+#side-drawer .sd-x{border:0;background:none;color:var(--mut);font-size:26px;line-height:1;padding:2px 8px;cursor:pointer}
+#side-drawer .sd-bd{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:10px;display:grid;gap:3px;align-content:start}
+#side-drawer .sd-lbl{font:800 10px Inter,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);padding:8px 10px 4px}
+#side-drawer .sd-it{display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;color:var(--tx);
+  border-radius:10px;padding:10px 11px;text-align:left;cursor:pointer;font:700 13px Inter,sans-serif;touch-action:manipulation}
+#side-drawer .sd-it svg{width:18px;height:18px;flex:none;color:var(--mut)}
+#side-drawer .sd-it small{display:block;font-size:10.8px;font-weight:500;color:var(--mut)}
+#side-drawer .sd-it:hover{background:var(--bg2)}
+#side-drawer .sd-it.on{background:var(--acs);color:var(--ac)}
+#side-drawer .sd-it.on svg{color:var(--ac)}
+#side-drawer .sd-sep{height:1px;background:var(--ln);margin:6px 6px}
 #screen-nav .ntab svg{pointer-events:none}
 .fab{position:fixed;bottom:16px;z-index:100;display:flex;align-items:center;gap:7px;font:600 12.5px Inter,system-ui,sans-serif;
   color:#141a26;background:#fff;border:1px solid #d9dee6;border-radius:22px;padding:8px 14px 8px 11px;cursor:pointer;
@@ -273,6 +296,7 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
     <div id="al-bg-note" style="display:none;font-size:11px;color:var(--mut);line-height:1.4">Android 15 limits continuous sync to ~6 hrs/day (covers market hours). Set battery to <b>Unrestricted</b> so the phone doesn't stop alerts.</div>
     <div class="arow"><label for="al-picks">Fresh High-Score Picks<small>Alert on BUY/SELL setups marked FRESH</small></label><input id="al-picks" type="checkbox"></div>
     <div class="arow"><label for="al-d1">1% Daily Trigger Ready Alerts<small>Tech + Fundamental + News ≥1% net setups</small></label><input id="al-d1" type="checkbox"></div>
+    <div class="arow"><label for="al-o2">Options 2% Daily Alerts<small>NIFTY &amp; BANKNIFTY CE/PE ≥2% net setups</small></label><input id="al-o2" type="checkbox"></div>
     <div class="arow"><label for="al-score">Minimum Score Threshold<small>50 to 95 (recommended: 70)</small></label><input id="al-score" type="number" min="50" max="95" step="5" value="70" inputmode="numeric"></div>
     <div class="arow"><label for="al-bias">Market Bias Flip<small>Alert when bias changes (BULLISH / BEARISH / MIXED)</small></label><input id="al-bias" type="checkbox"></div>
     <div class="arow"><label for="al-opt">Options Setup Shift<small>Alert when NIFTY option bias changes (CE / PE)</small></label><input id="al-opt" type="checkbox"></div>
@@ -298,31 +322,63 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
   <button class="ch api" id="ch-api" type="button"><span class="tick"></span><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Your own broker API <span class="bdg b">LIVE</span><small id="apisub">Angel One, Zerodha, Dhan, Groww, Upstox and more</small></span></button>
  </div>
  <button class="day" id="srclogin" type="button" hidden></button>
- <span class="st"><i id="srcdot"></i><span id="srctxt">Free data</span> · <button class="how" id="srcalerts" type="button">Alerts</button> · <button class="how" id="srchow" type="button">How to connect</button></span>
+ <span class="st"><i id="srcdot"></i><span id="srctxt">Free data</span> · <button class="how" id="srcmenu" type="button">Menu</button> · <button class="how" id="srcalerts" type="button">Alerts</button> · <button class="how" id="srchow" type="button">How to connect</button></span>
 </div>
 <div id="disc"><b>Educational software · not investment advice.</b> Everything on this page is computed on your own computer from public data (or your own broker's feed, if you connect it). Patterns and backtests are not recommendations. You are responsible for your own trades.</div>
 </div>
+<div id="drawer-backdrop"></div>
+<aside id="side-drawer" aria-label="All screens menu">
+  <div class="sd-hd">
+    <div class="sd-brand"><img src="/icons/icon-192.png" alt=""><span>Market Lab</span></div>
+    <button class="sd-x" id="sd-close" type="button" aria-label="Close menu">×</button>
+  </div>
+  <div class="sd-bd">
+    <div class="sd-lbl">Scanners &amp; Trading</div>
+    <button class="sd-it" data-tab="picks" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Today's Picks<small>Smart Money intraday setups</small></span></button>
+    <button class="sd-it" data-tab="daily1" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5L5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg><span>1% Daily Scanner<small>Tech + Fundamental + News</small></span></button>
+    <button class="sd-it" data-tab="opt2" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Options 2% Daily<small>NIFTY &amp; BANKNIFTY scalps</small></span></button>
+    <button class="sd-it" data-tab="options" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M4 15l4-4 4 3 4-6 4 2"/><circle cx="16" cy="8" r="1.5"/></svg><span>Option Chain<small>OI, PCR, Max Pain &amp; Greeks</small></span></button>
+    <button class="sd-it" data-tab="paper" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15l3-3 3 2 4-5"/></svg><span>Paper Simulator<small>Practice P&amp;L, auto SL / T1</small></span></button>
+    <div class="sd-lbl">Market Analysis</div>
+    <button class="sd-it" data-tab="smart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg><span>Smart Money<small>Live tape &amp; SMC board</small></span></button>
+    <button class="sd-it" data-tab="sector" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Sector Map<small>Rotation, replay &amp; stocks</small></span></button>
+    <button class="sd-it" data-tab="lab" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg><span>Swing Lab<small>5y backtests &amp; radar</small></span></button>
+    <button class="sd-it" data-tab="all" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>All Screens<small>Scrollable combined view</small></span></button>
+    <div class="sd-sep"></div>
+    <div class="sd-lbl">Tools &amp; Settings</div>
+    <button class="sd-it" data-act="alerts" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>Alerts &amp; NSE Status<small>Background scanner settings</small></span></button>
+    <button class="sd-it" data-act="brokers" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Connect Broker API<small>Zerodha, Angel, Upstox &amp; more</small></span></button>
+    <button class="sd-it" data-act="theme" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Switch Dark / Light<small>Toggle OLED dark mode</small></span></button>
+  </div>
+</aside>
 <nav id="screen-nav" aria-label="Dashboard screens">
+  <button class="nav-act" id="nav-menu" type="button" aria-label="Open menu">☰ Menu</button>
   <span class="nav-brand"><i></i>Market Lab</span>
-  <button class="ntab on" data-tab="picks" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Today's Picks</button>
-  <button class="ntab" data-tab="daily1" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5L5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>1% Daily</button>
-  <button class="ntab" data-tab="options" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M4 15l4-4 4 3 4-6 4 2"/><circle cx="16" cy="8" r="1.5"/></svg>Options F&amp;O</button>
-  <button class="ntab" data-tab="smart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>Smart Money</button>
-  <button class="ntab" data-tab="sector" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Sector Map</button>
-  <button class="ntab" data-tab="lab" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg>Swing Lab</button>
-  <button class="ntab" data-tab="all" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>All Screens</button>
+  <button class="ntab on" data-tab="picks" type="button">Picks</button>
+  <button class="ntab" data-tab="daily1" type="button">1% Daily</button>
+  <button class="ntab" data-tab="opt2" type="button">Options 2%</button>
+  <button class="ntab" data-tab="options" type="button">Chain</button>
+  <button class="ntab" data-tab="paper" type="button">Paper</button>
+  <button class="ntab" data-tab="smart" type="button">Smart Money</button>
+  <button class="ntab" data-tab="sector" type="button">Sectors</button>
+  <button class="ntab" data-tab="lab" type="button">Swing Lab</button>
+  <button class="ntab" data-tab="all" type="button">All</button>
   <span class="nav-sp"></span>
   <button class="nav-act" id="nav-alerts" type="button">Alerts</button>
-  <button class="nav-act" id="nav-install" type="button" hidden>Install App</button>
-  <button class="nav-act" id="nav-brokers" type="button">Brokers (12)</button>
+  <button class="nav-act" id="nav-install" type="button" hidden>Install</button>
+  <button class="nav-act" id="nav-brokers" type="button">Brokers</button>
   <button class="nav-act" id="nav-theme" type="button">Theme</button>
 </nav>
 <div id="boot">Loading the dashboard…</div>
 <div class="section" id="picks-host"></div>
 <div class="divider" id="div-4"></div>
 <div class="section" id="daily1-host"></div>
+<div class="divider" id="div-5"></div>
+<div class="section" id="opt2-host"></div>
 <div class="divider" id="div-0"></div>
 <div class="section" id="options-host"></div>
+<div class="divider" id="div-6"></div>
+<div class="section" id="paper-host"></div>
 <div class="divider" id="div-3"></div>
 <div class="section" id="smart-host"></div>
 <div class="divider" id="div-1"></div>
@@ -332,12 +388,10 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
 <nav id="bottom-nav" aria-label="Mobile navigation">
   <button class="on" data-tab="picks" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Picks</span></button>
   <button data-tab="daily1" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5L5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg><span>1% Day</span></button>
-  <button data-tab="options" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M4 15l4-4 4 3 4-6 4 2"/><circle cx="16" cy="8" r="1.5"/></svg><span>Opts</span></button>
+  <button data-tab="opt2" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Opt 2%</span></button>
+  <button data-tab="paper" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15l3-3 3 2 4-5"/></svg><span>Paper</span></button>
   <button data-tab="smart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg><span>Smart</span></button>
-  <button data-tab="sector" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Sects</span></button>
-  <button data-tab="lab" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg><span>Lab</span></button>
-  <button data-act="brokers" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>API</span></button>
-  <button data-act="theme" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Theme</span></button>
+  <button data-act="menu" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span></button>
 </nav>
 <script>
 async function mount(hostId, url) {
@@ -511,36 +565,45 @@ window.RT = {};
   setInterval(() => { if (m.classList.contains("on") || (S && S.mode !== "free" && S.state !== "live")) refresh(); }, 3000);
   setInterval(refresh, 30000);
 })();
-// ---------- Unified Screen Tab Bar (Web + Mobile) ----------
+// ---------- Unified Screen Tab Bar & Side Menu Drawer (Web + Mobile) ----------
+window.mlCloseDrawer = function() {
+  document.getElementById("side-drawer")?.classList.remove("on");
+  document.getElementById("drawer-backdrop")?.classList.remove("on");
+  document.body.classList.remove("modal-open");
+};
+window.mlOpenDrawer = function() {
+  document.getElementById("alertm")?.classList.remove("on");
+  document.getElementById("lpm")?.classList.remove("on");
+  document.getElementById("side-drawer")?.classList.add("on");
+  document.getElementById("drawer-backdrop")?.classList.add("on");
+  document.body.classList.add("modal-open");
+};
 window.mlShowTab = function(tab, opts) {
   const alm = document.getElementById("alertm"); if (alm) alm.classList.remove("on");
   const lpm = document.getElementById("lpm"); if (lpm) lpm.classList.remove("on");
+  window.mlCloseDrawer();
   document.body.classList.remove("modal-open");
-  const valid = ["picks", "daily1", "options", "smart", "sector", "lab", "all"];
+  const valid = ["picks", "daily1", "opt2", "options", "paper", "smart", "sector", "lab", "all"];
   const t = valid.includes(tab) ? tab : "picks";
-  const pk = document.getElementById("picks-host");
-  const d1 = document.getElementById("daily1-host");
-  const op = document.getElementById("options-host");
-  const sh = document.getElementById("smart-host");
-  const se = document.getElementById("sector-host");
-  const la = document.getElementById("lab-host");
-  const d0 = document.getElementById("div-0");
-  const dv1 = document.getElementById("div-1");
-  const d2 = document.getElementById("div-2");
-  const d3 = document.getElementById("div-3");
-  const d4 = document.getElementById("div-4");
-  if (pk) pk.classList.toggle("tab-hidden", t !== "all" && t !== "picks");
-  if (d1) d1.classList.toggle("tab-hidden", t !== "all" && t !== "daily1");
-  if (op) op.classList.toggle("tab-hidden", t !== "all" && t !== "options");
-  if (sh) sh.classList.toggle("tab-hidden", t !== "all" && t !== "smart");
-  if (se) se.classList.toggle("tab-hidden", t !== "all" && t !== "sector");
-  if (la) la.classList.toggle("tab-hidden", t !== "all" && t !== "lab");
-  if (d0) d0.classList.toggle("tab-hidden", t !== "all");
-  if (dv1) dv1.classList.toggle("tab-hidden", t !== "all");
-  if (d2) d2.classList.toggle("tab-hidden", t !== "all");
-  if (d3) d3.classList.toggle("tab-hidden", t !== "all");
-  if (d4) d4.classList.toggle("tab-hidden", t !== "all");
-  document.querySelectorAll("#screen-nav .ntab, #bottom-nav button[data-tab]").forEach(b => {
+  const hosts = {
+    picks: "picks-host",
+    daily1: "daily1-host",
+    opt2: "opt2-host",
+    options: "options-host",
+    paper: "paper-host",
+    smart: "smart-host",
+    sector: "sector-host",
+    lab: "lab-host",
+  };
+  Object.entries(hosts).forEach(([k, id]) => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("tab-hidden", t !== "all" && t !== k);
+  });
+  ["div-0", "div-1", "div-2", "div-3", "div-4", "div-5", "div-6"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.toggle("tab-hidden", t !== "all");
+  });
+  document.querySelectorAll("#screen-nav .ntab, #bottom-nav button[data-tab], #side-drawer .sd-it[data-tab]").forEach(b => {
     b.classList.toggle("on", b.dataset.tab === t);
   });
   try { sessionStorage.setItem("ml-active-tab", t); } catch (e) {}
@@ -555,14 +618,21 @@ window.mlShowTab = function(tab, opts) {
   requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
 };
 (function initNav() {
-  const openBrokerModal = () => { const h = document.getElementById("srchow"); if (h) h.click(); };
-  const toggleTheme = () => { const th = document.getElementById("theme"); if (th) th.click(); };
+  const openBrokerModal = () => { window.mlCloseDrawer(); const h = document.getElementById("srchow"); if (h) h.click(); };
+  const toggleTheme = () => { window.mlCloseDrawer(); const th = document.getElementById("theme"); if (th) th.click(); };
+  const openAlerts = () => { window.mlCloseDrawer(); if (window.mlOpenAlerts) window.mlOpenAlerts(); };
   const handleNavClick = e => {
     const b = e.target && e.target.closest ? e.target.closest("button") : null;
     if (!b) return;
     if (b.dataset.tab) {
       e.preventDefault();
       window.mlShowTab(b.dataset.tab);
+    } else if (b.dataset.act === "menu" || b.id === "nav-menu" || b.id === "srcmenu") {
+      e.preventDefault();
+      window.mlOpenDrawer();
+    } else if (b.dataset.act === "alerts") {
+      e.preventDefault();
+      openAlerts();
     } else if (b.dataset.act === "brokers" || b.id === "nav-brokers") {
       e.preventDefault();
       openBrokerModal();
@@ -571,11 +641,18 @@ window.mlShowTab = function(tab, opts) {
       toggleTheme();
     }
   };
-  const sn = document.getElementById("screen-nav"); if (sn) sn.addEventListener("click", handleNavClick);
-  const bn = document.getElementById("bottom-nav"); if (bn) bn.addEventListener("click", handleNavClick);
+  document.getElementById("screen-nav")?.addEventListener("click", handleNavClick);
+  document.getElementById("bottom-nav")?.addEventListener("click", handleNavClick);
+  document.getElementById("side-drawer")?.addEventListener("click", handleNavClick);
+  document.getElementById("srcmenu")?.addEventListener("click", window.mlOpenDrawer);
+  document.getElementById("sd-close")?.addEventListener("click", window.mlCloseDrawer);
+  document.getElementById("drawer-backdrop")?.addEventListener("click", window.mlCloseDrawer);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") window.mlCloseDrawer(); });
+
   const hashTab = (location.hash || "").replace("#", "");
   const saved = (() => { try { return sessionStorage.getItem("ml-active-tab"); } catch (e) { return null; } })();
-  const initial = ["picks", "daily1", "options", "smart", "sector", "lab", "all"].includes(hashTab) ? hashTab : (saved || "picks");
+  const valid = ["picks", "daily1", "opt2", "options", "paper", "smart", "sector", "lab", "all"];
+  const initial = valid.includes(hashTab) ? hashTab : (valid.includes(saved) ? saved : "picks");
   window.mlShowTab(initial, {keepHash: true, noScroll: true});
 })();
 (async () => {
@@ -608,10 +685,12 @@ window.mlShowTab = function(tab, opts) {
     if (bootEl) bootEl.remove();
     setSt("Loading Today's Picks…");
     await mount("picks-host", "/picks.html");
-    setSt("Loading 1% Daily Scanner…");
+    setSt("Loading 1% Daily & Options 2%…");
     await mount("daily1-host", "/daily1.html");
-    setSt("Loading Options F&O…");
+    await mount("opt2-host", "/opt2.html");
+    setSt("Loading Options Chain & Paper…");
     await mount("options-host", "/options.html");
+    await mount("paper-host", "/paper.html");
     setSt("Loading Sector Map & Lab…");
     await mount("sector-host", "/sector.html");
     await mount("lab-host", "/lab.html");
@@ -654,7 +733,7 @@ if ("serviceWorker" in navigator) {
   const KEY_CFG = "ml-alerts-cfg";
   const KEY_LOG = "ml-alerts-log";
   const KEY_SEEN = "ml-alerts-seen";
-  const defaults = {on: true, bg: true, picks: true, daily1: true, score: 70, bias: true, opt: true};
+  const defaults = {on: true, bg: true, picks: true, daily1: true, opt2: true, score: 70, bias: true, opt: true};
   const loadJson = (k, fb) => { try { return JSON.parse(localStorage.getItem(k) || "") || fb; } catch (e) { return fb; } };
   const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const isNative = () => !!(window.MLAndroid && typeof window.MLAndroid.notify === "function");
@@ -731,6 +810,7 @@ if ("serviceWorker" in navigator) {
     if ($("al-bg")) $("al-bg").checked = !!cfg.bg;
     $("al-picks").checked = !!cfg.picks;
     if ($("al-d1")) $("al-d1").checked = !!cfg.daily1;
+    if ($("al-o2")) $("al-o2").checked = !!cfg.opt2;
     $("al-score").value = cfg.score;
     $("al-bias").checked = !!cfg.bias;
     $("al-opt").checked = !!cfg.opt;
@@ -743,6 +823,7 @@ if ("serviceWorker" in navigator) {
     if ($("al-bg")) cfg.bg = $("al-bg").checked;
     cfg.picks = $("al-picks").checked;
     if ($("al-d1")) cfg.daily1 = $("al-d1").checked;
+    if ($("al-o2")) cfg.opt2 = $("al-o2").checked;
     cfg.score = Math.max(50, Math.min(95, Number($("al-score").value || 70)));
     cfg.bias = $("al-bias").checked;
     cfg.opt = $("al-opt").checked;
@@ -818,6 +899,23 @@ if ("serviceWorker" in navigator) {
       }
     } catch (e) {}
     try {
+      if (cfg.opt2) {
+        const o2 = await (await fetch("/api/options/daily2?sym=ALL&capital=25000&risk=1500", {cache: "no-store"})).json();
+        for (const x of (o2.items || [])) {
+          if (x.status === "READY" && x.score >= Math.min(cfg.score, 68)) {
+            const k = `o2:${x.id}`;
+            if (!seen.keys[k]) {
+              seen.keys[k] = 1;
+              const srcLabel = x.source === "nse_live" ? "LIVE NSE" : "Model";
+              fire(`Options 2%: ${x.contract || x.id} · ${x.score}/100`, `Entry ₹${x.entry} · SL ₹${x.stop} (-${x.sl_pct}%) · T1 ₹${x.target1} (+2% net) · ${srcLabel}`, "opt2");
+              found++;
+              if (found >= 4) break;
+            }
+          }
+        }
+      }
+    } catch (e) {}
+    try {
       if (cfg.opt) {
         const op = await (await fetch("/api/options/chain?sym=NIFTY", {cache: "no-store"})).json();
         const s0 = (op.setups || [])[0];
@@ -848,7 +946,7 @@ if ("serviceWorker" in navigator) {
   document.getElementById("srcalerts")?.addEventListener("click", window.mlOpenAlerts);
   document.getElementById("nav-alerts")?.addEventListener("click", window.mlOpenAlerts);
   m.addEventListener("click", e => { if (e.target === m || e.target.hasAttribute("data-aclose")) closeAlerts(); });
-  ["al-on", "al-bg", "al-picks", "al-d1", "al-score", "al-bias", "al-opt"].forEach(id => $(id)?.addEventListener("change", saveCfg));
+  ["al-on", "al-bg", "al-picks", "al-d1", "al-o2", "al-score", "al-bias", "al-opt"].forEach(id => $(id)?.addEventListener("change", saveCfg));
   $("al-nse-btn")?.addEventListener("click", checkNse);
   $("al-perm-btn")?.addEventListener("click", async () => {
     if (isNative()) { window.MLAndroid.requestNotificationPermission(); }

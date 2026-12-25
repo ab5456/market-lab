@@ -340,6 +340,78 @@ def _build_plan(pick: dict[str, Any], capital: float, risk_budget: float, avg_ra
     }
 
 
+def _build_breakdown(
+    c: dict[str, Any],
+    avg_range: float,
+    fund: dict[str, Any],
+    nw: dict[str, Any],
+    tech_pts: int,
+    news_conflict: bool,
+) -> dict[str, Any]:
+    """Return transparent point-by-point criteria explaining why this stock got its score."""
+    action = c["action"]
+    fo = float(c.get("from_open") or 0)
+    disp = float(c.get("disp") or 0)
+    st = c.get("struct") or {}
+    ob = c.get("ob") or {}
+    fvg = c.get("fvg") or {}
+
+    tech_items = [
+        {"label": "Smart Money Confluence (Picks Score)", "pts": round(float(c.get("score") or 0) * 0.42, 1), "max": 41, "detail": f"Base Picks score {c.get('score')}/100 · move {fo:+.2f}% open (disp {disp:+.2f})"},
+        {"label": "Structure (BOS / CHoCH)", "pts": None, "max": None, "detail": f"{st.get('type','–')} {st.get('dir','').upper()} at {st.get('time','–')}" if st else "No recent break"},
+        {"label": "Order Block / FVG", "pts": None, "max": None, "detail": (f"OB ₹{ob.get('lo')}–{ob.get('hi')} ({'tested' if ob.get('tested') else 'untested'})" if ob else "No OB") + (f" · FVG {fvg.get('status','')}" if fvg else "")},
+        {"label": "Daily Range Room (≥1.3% needed)", "pts": 7 if avg_range >= 1.8 else (4 if avg_range >= 1.3 else -6), "max": 7, "detail": f"20d avg range {avg_range:.2f}%"},
+        {"label": "50-DMA Trend Alignment", "pts": 3 if ((fund.get("above50") is True and action == "BUY") or (fund.get("above50") is False and action == "SELL")) else 0, "max": 3, "detail": "Above 50-DMA" if fund.get("above50") is True else ("Below 50-DMA" if fund.get("above50") is False else "50-DMA loading")},
+        {"label": "Volume Activity", "pts": 2 if (fund.get("vol_ratio") or 0) >= 1.3 else 0, "max": 2, "detail": f"{fund.get('vol_ratio')}× 60d avg" if fund.get("vol_ratio") is not None else "Normal / pending"},
+        {"label": "Entry Timing Penalty", "pts": -8 if c.get("ext_flag") == "EXTENDED" else (-3 if c.get("ext_flag") == "STRETCHED" else 0), "max": 0, "detail": f"{c.get('ext_flag')} · {c.get('ext_reason') or ''}"},
+    ]
+
+    fund_items = []
+    if fund.get("source") == "filings":
+        fund_items.append({"label": "NSE Quarterly Research Score", "pts": fund["pts"], "max": 25, "detail": f"{fund.get('total')}/100 ({fund.get('grade') or '–'}) scaled ×0.25"})
+        if fund.get("g_pat") is not None:
+            fund_items.append({"label": "Profit Growth (YoY)", "pts": None, "max": None, "detail": f"{fund['g_pat']:+.0f}%"})
+        if fund.get("g_inc") is not None:
+            fund_items.append({"label": "Sales Growth (YoY)", "pts": None, "max": None, "detail": f"{fund['g_inc']:+.0f}%"})
+        if fund.get("pe"):
+            fund_items.append({"label": "Valuation (P/E vs Sector)", "pts": None, "max": None, "detail": f"{fund['pe']}× vs ~{fund.get('sector_pe') or '–'}×"})
+    else:
+        mcap = fund.get("mcap_cr")
+        a50 = fund.get("above50")
+        dlv = fund.get("delivery")
+        pe = fund.get("pe")
+        vr = fund.get("vol_ratio")
+        fund_items = [
+            {"label": "F&O Liquidity Baseline", "pts": 11, "max": 11, "detail": "Liquid NSE F&O stock"},
+            {"label": "Market Cap Size", "pts": 4 if (mcap and mcap >= 50000) else (2 if (mcap and mcap >= 15000) else 0), "max": 4, "detail": f"₹{mcap:,} cr" if mcap else "MCap pending"},
+            {"label": "50-DMA Position", "pts": 4 if a50 is True else (-2 if a50 is False else 0), "max": 4, "detail": "Above 50-DMA" if a50 is True else ("Below 50-DMA" if a50 is False else "Pending")},
+            {"label": "Delivery % Holding", "pts": 3 if (dlv is not None and dlv >= 45) else 0, "max": 3, "detail": f"{dlv:.0f}%" if dlv is not None else "Pending"},
+            {"label": "P/E Valuation Check", "pts": (1 if 5 <= pe <= 45 else (-1 if pe > 80 else 0)) if pe else 0, "max": 1, "detail": f"P/E {pe}×" if pe else "Pending"},
+            {"label": "Volume Confirmation", "pts": 2 if (vr is not None and vr >= 1.2) else 0, "max": 2, "detail": f"{vr}× normal" if vr is not None else "Pending"},
+        ]
+
+    pos_n, neg_n = int(nw.get("pos") or 0), int(nw.get("neg") or 0)
+    sent_adj = (min(10, pos_n * 4) - min(10, neg_n * 5)) if action == "BUY" else (min(10, neg_n * 4) - min(10, pos_n * 5))
+    news_items = [
+        {"label": "Neutral News Baseline", "pts": 12, "max": 12, "detail": "No-news stocks stay neutral"},
+        {"label": f"Headline Alignment ({action})", "pts": sent_adj, "max": 10, "detail": f"{pos_n} positive · {neg_n} negative headline(s) ({nw.get('sentiment')})"},
+        {"label": "Event Risk (Results / Policy)", "pts": -2 if nw.get("event_risk") else 0, "max": 0, "detail": "Results/Policy headline found (extra volatility)" if nw.get("event_risk") else "No immediate event tag"},
+        {"label": "Conflict Status", "pts": None, "max": None, "detail": f"CONFLICT with {action} — downgraded to WATCH" if news_conflict else "No adverse news conflict"},
+    ]
+    return {
+        "tech_total": tech_pts,
+        "tech_max": 50,
+        "tech": tech_items,
+        "fund_total": fund["pts"],
+        "fund_max": 25,
+        "fund_source": fund.get("source"),
+        "fund": fund_items,
+        "news_total": nw["pts"],
+        "news_max": 25,
+        "news": news_items,
+    }
+
+
 def generate(capital: float = 50000.0, risk_budget: float = 500.0, limit: int = 10) -> dict[str, Any]:
     capital = max(5000.0, min(float(capital or 50000.0), 10000000.0))
     risk_budget = max(100.0, min(float(risk_budget or 500.0), 500000.0))
@@ -419,6 +491,8 @@ def generate(capital: float = 50000.0, risk_budget: float = 500.0, limit: int = 
         else:
             next_step = f"Keep on watchlist. Trigger only on clean volume confirmation near {plan['entry_zone']} with SL ₹{plan['stop']:.2f}."
 
+        breakdown = _build_breakdown(c, avg_range, fund, nw, tech_pts, news_conflict)
+
         items.append({
             "sym": sym,
             "name": c.get("name") or sym,
@@ -431,6 +505,7 @@ def generate(capital: float = 50000.0, risk_budget: float = 500.0, limit: int = 
             "tech_pts": tech_pts,
             "fund_pts": fund["pts"],
             "news_pts": nw["pts"],
+            "score_breakdown": breakdown,
             "ltp": plan["ltp"],
             "pct": c["pct"],
             "from_open": c["from_open"],

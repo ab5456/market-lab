@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Options 2% Daily</title>
+<style>
+:root{
+  --bg:#f4f6fa;--card:#ffffff;--card2:#f8fafc;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;
+  --up:#16a34a;--upbg:rgba(22,163,74,.11);--upbd:rgba(22,163,74,.32);
+  --dn:#dc2626;--dnbg:rgba(220,38,38,.10);--dnbd:rgba(220,38,38,.32);
+  --blue:#2563eb;--bluebg:rgba(37,99,235,.10);
+  --warn:#b45309;--warnbg:rgba(245,158,11,.13);--warnbd:rgba(245,158,11,.35);
+  --pur:#7c3aed;
+}
+#o2.dark{
+  --bg:#000000;--card:#0c1018;--card2:#121824;--ink:#f1f5f9;--muted:#8b9bb4;--line:rgba(255,255,255,.10);
+  --up:#22d184;--upbg:rgba(34,209,132,.13);--upbd:rgba(34,209,132,.35);
+  --dn:#ff4d6d;--dnbg:rgba(255,77,109,.13);--dnbd:rgba(255,77,109,.35);
+  --blue:#60a5fa;--bluebg:rgba(59,130,246,.16);
+  --warn:#fbbf24;--warnbg:rgba(251,191,36,.12);--warnbd:rgba(251,191,36,.35);
+  --pur:#a78bfa;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1.45 Inter,system-ui,-apple-system,sans-serif}
+#o2{background:var(--bg);color:var(--ink);min-height:100vh;padding:14px 18px 34px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.up{color:var(--up)}.dn{color:var(--dn)}.muted{color:var(--muted)}
+.o2-wrap{max-width:1440px;margin:0 auto;display:grid;gap:12px}
+.o2-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px}
+.o2-top h1{margin:0;font:800 22px Inter,sans-serif;letter-spacing:-.3px}
+.o2-top h1 span{color:var(--blue)}
+.o2-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.o2-honest{background:var(--warnbg);color:var(--warn);border:1px solid var(--warnbd);border-radius:10px;padding:8px 12px;font-size:11.8px;line-height:1.45}
+
+.o2-sums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sumcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 13px;display:grid;gap:6px}
+.sum-hd{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.sum-kv{display:flex;flex-wrap:wrap;gap:10px;font-size:11.5px;color:var(--muted)}
+.sum-kv b{color:var(--ink);font-family:"JetBrains Mono",monospace}
+
+.o2-ctrl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:9px}
+.o2-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.o2-seg{display:flex;flex-wrap:wrap;gap:6px}
+.o2-btn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:6px 11px;font:700 12px Inter,sans-serif;cursor:pointer;touch-action:manipulation}
+.o2-btn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.o2-in{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.o2-in label{display:inline-flex;align-items:center;gap:5px}
+.o2-in input{width:92px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--card2);color:var(--ink);font:700 12.5px "JetBrains Mono",monospace}
+
+.o2-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:9px;min-width:0}
+.card.CE{border-left:4px solid var(--up)}
+.card.PE{border-left:4px solid var(--dn)}
+.c-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.c-title{font:800 16.5px Inter,sans-serif;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.c-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.badge{font:800 10px Inter,sans-serif;padding:2px 7px;border-radius:999px;white-space:nowrap}
+.badge.CE,.badge.READY,.badge.LIVE{background:var(--upbg);color:var(--up);border:1px solid var(--upbd)}
+.badge.PE,.badge.LATE{background:var(--dnbg);color:var(--dn);border:1px solid var(--dnbd)}
+.badge.WATCH,.badge.MODEL{background:var(--warnbg);color:var(--warn);border:1px solid var(--warnbd)}
+.c-score{cursor:pointer;padding:4px 8px;border-radius:10px;border:1px solid var(--line);background:var(--card2);text-align:right;white-space:nowrap;touch-action:manipulation}
+.c-score b{font:800 18px "JetBrains Mono",monospace;display:block;line-height:1.1}
+.c-score span{font-size:9.5px;color:var(--blue);font-weight:700}
+
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;cursor:pointer}
+.pil{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.pil .ph{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:700}
+.pil .ph b{color:var(--ink);font-family:"JetBrains Mono",monospace}
+.pbar{height:5px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden;margin-top:4px}
+.pbar.t i{display:block;height:100%;background:var(--blue)}
+.pbar.c i{display:block;height:100%;background:var(--pur)}
+.pbar.m i{display:block;height:100%;background:var(--up)}
+
+.lv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lv{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.lv .l{font-size:9.5px;color:var(--muted);text-transform:uppercase}
+.lv .v{font:800 12.5px "JetBrains Mono",monospace;margin-top:1px}
+.lv .s{font-size:10px;color:var(--muted)}
+
+.sz-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;background:var(--card2);border:1px dashed var(--line);border-radius:8px;padding:6px 9px;font-size:11.5px}
+.sz-row b{font-family:"JetBrains Mono",monospace;color:var(--ink)}
+.warn-box{background:var(--warnbg);color:var(--warn);border-radius:7px;padding:5px 8px;font-size:11px;line-height:1.4}
+.next-box{border-radius:8px;padding:7px 10px;font-size:11.5px;line-height:1.4;border:1px solid var(--line);background:var(--card2)}
+.next-box.READY{background:var(--upbg);border-color:var(--upbd)}
+.next-box.LATE{background:var(--dnbg);border-color:var(--dnbd)}
+.next-box.WATCH{background:var(--warnbg);border-color:var(--warnbd)}
+.next-box b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.45px;margin-bottom:2px}
+.c-foot{display:flex;gap:8px}
+.open-btn{flex:1;border:1px solid var(--blue);background:var(--bluebg);color:var(--blue);border-radius:8px;padding:8px 10px;font:700 12px Inter,sans-serif;cursor:pointer;touch-action:manipulation}
+.paper-btn{border:1px solid var(--upbd);background:var(--upbg);color:var(--up);border-radius:8px;padding:8px 11px;font:700 12px Inter,sans-serif;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+
+#o2Modal{position:fixed;inset:0;z-index:1300;display:none;align-items:center;justify-content:center;background:rgba(4,7,12,.74);padding:14px}
+#o2Modal.on{display:flex}
+#o2Modal .sbox{width:min(520px,100%);max-height:86dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px}
+#o2Modal .shd{flex:none;display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line)}
+#o2Modal .shd h3{margin:0;font:800 16px Inter,sans-serif}
+#o2Modal .sx{border:0;background:none;color:var(--muted);font-size:26px;cursor:pointer}
+#o2Modal .sbd{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:13px 15px 18px;display:grid;gap:11px}
+#o2Modal .ssec{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;display:grid;gap:7px}
+#o2Modal .sst{display:flex;justify-content:space-between;font:800 12px Inter,sans-serif;text-transform:uppercase}
+#o2Modal .srow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:12px;border-top:1px solid var(--line);padding-top:6px}
+#o2Modal .srow:first-of-type{border-top:0;padding-top:0}
+#o2Modal .srow small{display:block;color:var(--muted);font-size:10.8px}
+#o2Modal .spts{font:800 11.5px "JetBrains Mono",monospace;white-space:nowrap;padding:2px 7px;border-radius:6px;background:var(--card);border:1px solid var(--line)}
+#o2Modal .spts.pos{color:var(--up);background:var(--upbg);border-color:var(--upbd)}
+#o2Modal .spts.neg{color:var(--dn);background:var(--dnbg);border-color:var(--dnbd)}
+
+.o2-empty{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--muted)}
+.o2-disc{font-size:11px;color:var(--muted);text-align:center;padding:6px 10px 4px;line-height:1.45}
+
+@media (max-width:980px){.o2-grid,.o2-sums{grid-template-columns:1fr}}
+@media (max-width:640px){
+  #o2{padding:10px 10px 26px}
+  .o2-top h1{font-size:19px}
+  .lv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+</style>
+</head>
+<body>
+<div id="o2">
+  <div class="o2-wrap">
+    <div class="o2-top">
+      <div>
+        <h1>OPTIONS <span>2% DAILY</span> SCANNER</h1>
+        <div class="o2-sub">NIFTY &amp; BANKNIFTY CE/PE scalp setups · +2.0% net target, Greeks, OI Walls &amp; Macro News</div>
+      </div>
+      <div class="muted mono" style="font-size:11.5px" id="o2Time">Scanning…</div>
+    </div>
+
+    <div class="o2-honest">
+      <b>Honest Option Rule:</b> Target 1 is <b>+2.0% NET</b> after ~₹55/lot est. round-trip F&amp;O charges.
+      Options have theta decay and sharp reversals — <b>2% daily is NOT guaranteed</b>. Always trade defined risk &amp; confirm live premiums with your broker.
+    </div>
+
+    <div class="o2-sums" id="o2Sums"></div>
+
+    <div class="o2-ctrl">
+      <div class="o2-row">
+        <div class="o2-seg">
+          <button class="o2-btn on" data-sym="ALL" type="button">Both Indices</button>
+          <button class="o2-btn" data-sym="NIFTY" type="button">NIFTY (65)</button>
+          <button class="o2-btn" data-sym="BANKNIFTY" type="button">BANKNIFTY (30)</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="o2-btn" id="o2Alerts" type="button">Alerts</button>
+          <button class="o2-btn" id="o2Refresh" type="button">↻ Scan Now</button>
+        </div>
+      </div>
+      <div class="o2-in">
+        <label>Option Capital ₹ <input id="o2Cap" type="number" min="5000" step="5000" value="25000" inputmode="numeric"></label>
+        <label>Max Risk/Trade ₹ <input id="o2Risk" type="number" min="300" step="200" value="1500" inputmode="numeric"></label>
+      </div>
+    </div>
+
+    <div id="o2Body"><div class="o2-empty">Scanning NIFTY &amp; BANKNIFTY ATM/near strikes…</div></div>
+    <div class="o2-disc" id="o2Disc"></div>
+  </div>
+  <div id="o2Modal" role="dialog" aria-modal="true">
+    <div class="sbox">
+      <div class="shd"><h3 id="o2MTitle">Score Breakdown</h3><button class="sx" id="o2MClose" type="button">×</button></div>
+      <div class="sbd" id="o2MBody"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = n => n == null ? "–" : Number(n).toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const fmt0 = n => n == null ? "–" : Number(n).toLocaleString("en-IN", {maximumFractionDigits: 0});
+const sg = v => v == null ? "–" : (v > 0 ? "+" : "") + Number(v).toFixed(2) + "%";
+
+let SYM = "ALL";
+let DATA = null;
+
+function syncTheme() {
+  const root = $("o2");
+  if (root) root.classList.toggle("dark", document.documentElement.classList.contains("dark"));
+}
+syncTheme();
+new MutationObserver(syncTheme).observe(document.documentElement, {attributes: true, attributeFilter: ["class"]});
+
+function capVal() { return Math.max(5000, Number($("o2Cap").value || 25000)); }
+function riskVal() { return Math.max(300, Number($("o2Risk").value || 1500)); }
+
+function cardHtml(x) {
+  const g = x.greeks || {};
+  const scCol = x.score >= 70 ? "var(--up)" : x.score >= 55 ? "var(--warn)" : "var(--dn)";
+  const warnHtml = (x.cautions || []).length ? `<div class="warn-box">${x.cautions.map(c => "• " + esc(c)).join("<br>")}</div>` : "";
+  return `<div class="card ${esc(x.opt_type)}">
+    <div class="c-head">
+      <div>
+        <div class="c-title">${esc(x.contract)}
+          <span class="badge ${esc(x.opt_type)}">${esc(x.action)}</span>
+          <span class="badge ${esc(x.status)}">${x.status === "READY" ? "TRIGGER READY" : esc(x.status)}</span>
+          <span class="badge ${x.source==='nse_live'?'LIVE':'MODEL'}">${x.source==='nse_live'?'LIVE NSE':'MODEL'}</span>
+        </div>
+        <div class="c-sub">${esc(x.moneyness)} · Exp ${esc(x.expiry)} (${x.dte} DTE) · Lot ${x.lot_size} · Δ ${g.delta} · Θ ₹${g.theta}/d · IV ${g.iv}%</div>
+      </div>
+      <div class="c-score" data-score="${esc(x.id)}"><b style="color:${scCol}">${x.score}</b><span>/100 details</span></div>
+    </div>
+
+    <div class="pillars" data-score="${esc(x.id)}">
+      <div class="pil"><div class="ph"><span>Structure</span><b>${x.tech_pts}/40</b></div><div class="pbar t"><i style="width:${(x.tech_pts/40)*100}%"></i></div></div>
+      <div class="pil"><div class="ph"><span>Greeks/OI</span><b>${x.chain_pts}/35</b></div><div class="pbar c"><i style="width:${(x.chain_pts/35)*100}%"></i></div></div>
+      <div class="pil"><div class="ph"><span>Macro/Time</span><b>${x.macro_pts}/25</b></div><div class="pbar m"><i style="width:${(x.macro_pts/25)*100}%"></i></div></div>
+    </div>
+
+    <div class="lv-grid">
+      <div class="lv"><div class="l">Entry LTP</div><div class="v">₹${fmt(x.entry)}</div><div class="s">~${x.idx_pts_needed} idx pts</div></div>
+      <div class="lv"><div class="l">Stop-Loss</div><div class="v dn">₹${fmt(x.stop)}</div><div class="s">-${x.sl_pct}% prem</div></div>
+      <div class="lv"><div class="l">T1 (+2% net)</div><div class="v up">₹${fmt(x.target1)}</div><div class="s">+${x.t1_gross_pct}% gross</div></div>
+      <div class="lv"><div class="l">T2 (Runner)</div><div class="v up">₹${fmt(x.target2)}</div><div class="s">+${x.t2_gross_pct}% gross</div></div>
+    </div>
+
+    <div class="sz-row">
+      <span>${x.lots} lot (${x.qty} qty): <b>₹${fmt0(x.cap_used)}</b></span>
+      <span>T1 Net: <b class="up">+₹${fmt0(x.net_profit_t1)}</b></span>
+      <span>SL Loss: <b class="dn">-₹${fmt0(x.max_loss_sl)}</b></span>
+      <span>Charges ≈ <b>₹${fmt0(x.est_charges)}</b> (${x.charge_pct}%)</span>
+      <span>${esc(x.buildup)}</span>
+    </div>
+
+    ${warnHtml}
+    <div class="next-box ${esc(x.status)}"><b>Next Step · ${esc(x.ext_flag)}</b>${esc(x.next_step)}</div>
+    <div class="c-foot">
+      <button class="open-btn" data-open="${esc(x.sym)}" type="button">${esc(x.sym)} 5m Chart →</button>
+      <button class="paper-btn" data-paper="${esc(x.id)}" type="button">+ Paper Trade</button>
+    </div>
+  </div>`;
+}
+
+function showModal(id) {
+  const x = (DATA && DATA.items || []).find(i => i.id === id);
+  if (!x) return;
+  const bd = x.score_breakdown || {};
+  $("o2MTitle").textContent = `${x.contract} · ${x.score}/100 Breakdown`;
+  const row = it => {
+    const p = Number(it.pts || 0);
+    const cls = p > 0 ? "pos" : p < 0 ? "neg" : "";
+    return `<div class="srow"><div><b>${esc(it.label)}</b><small>${esc(it.detail)}</small></div><span class="spts ${cls}">${p>0?'+':''}${p}${it.max?`/${it.max}`:''}</span></div>`;
+  };
+  const sec = (t, tot, mx, list) => `<div class="ssec"><div class="sst"><span>${esc(t)}</span><span class="mono">${tot}/${mx}</span></div>${(list||[]).map(row).join("")}</div>`;
+  $("o2MBody").innerHTML = sec("Structure & Spot", bd.tech_total ?? x.tech_pts, 40, bd.tech)
+    + sec("Option Chain & Greeks", bd.chain_total ?? x.chain_pts, 35, bd.chain)
+    + sec("Macro News & Timing", bd.macro_total ?? x.macro_pts, 25, bd.macro);
+  $("o2Modal").classList.add("on");
+}
+$("o2MClose").addEventListener("click", () => $("o2Modal").classList.remove("on"));
+$("o2Modal").addEventListener("click", e => { if (e.target === $("o2Modal")) $("o2Modal").classList.remove("on"); });
+
+function render() {
+  if (!DATA) return;
+  const d = DATA;
+  $("o2Time").textContent = d.ist_time || "";
+  $("o2Sums").innerHTML = Object.entries(d.summaries || {}).map(([s, v]) => `
+    <div class="sumcard">
+      <div class="sum-hd"><b>${esc(s)} · <span class="mono">${fmt(v.spot)}</span></b><span class="badge ${v.source==='nse_live'?'LIVE':'MODEL'}">${v.source==='nse_live'?'LIVE NSE':'MODEL / BS'}</span></div>
+      <div class="sum-kv">
+        <span>Chg <b class="${v.spot_pct>=0?'up':'dn'}">${sg(v.spot_pct)}</b></span>
+        <span>Open <b class="${v.from_open>=0?'up':'dn'}">${sg(v.from_open)}</b></span>
+        <span>PCR <b>${v.pcr}</b></span>
+        <span>VIX <b>${v.vix}</b></span>
+        <span>CW <b class="dn">${fmt0(v.call_wall)}</b></span>
+        <span>PW <b class="up">${fmt0(v.put_wall)}</b></span>
+      </div>
+      ${v.source !== 'nse_live' && v.nse_error ? `<div class="muted" style="font-size:10.5px">NSE: ${esc(v.nse_error)}</div>` : ""}
+    </div>`).join("");
+  const list = d.items || [];
+  $("o2Body").innerHTML = list.length ? `<div class="o2-grid">${list.map(cardHtml).join("")}</div>` : `<div class="o2-empty">No option setups found right now.</div>`;
+  $("o2Disc").textContent = d.disclaimer || "";
+}
+
+$("o2Body").addEventListener("click", async e => {
+  const sc = e.target.closest("[data-score]");
+  if (sc) { showModal(sc.dataset.score); return; }
+  const pb = e.target.closest("[data-paper]");
+  if (pb) {
+    const x = (DATA && DATA.items || []).find(i => i.id === pb.dataset.paper);
+    if (!x || !window.mlPaperOrder) return;
+    pb.disabled = true; pb.textContent = "Placing…";
+    try {
+      await window.mlPaperOrder({
+        kind: "OPTION", sym: x.sym, strike: x.strike, opt_type: x.opt_type,
+        side: "BUY", qty: x.qty, entry: x.entry, stop: x.stop, target1: x.target1, target2: x.target2,
+        source: "Options 2%", label: `${x.contract} (${x.lots}L)`,
+      });
+      pb.textContent = "✓ Added";
+      setTimeout(() => { pb.disabled = false; pb.textContent = "+ Paper Trade"; }, 1800);
+    } catch (err) { pb.disabled = false; pb.textContent = "Retry"; }
+    return;
+  }
+  const ob = e.target.closest("[data-open]");
+  if (ob && window.labShow) window.labShow(ob.dataset.open, "candidate", "5m");
+});
+
+async function load() {
+  $("o2Refresh").textContent = "Scanning…";
+  try {
+    const r = await fetch(`/api/options/daily2?sym=${SYM}&capital=${capVal()}&risk=${riskVal()}`, {cache: "no-store"});
+    DATA = await r.json();
+    render();
+  } catch (e) {
+    $("o2Body").innerHTML = `<div class="o2-empty">Failed to scan (${esc(e.message)}).</div>`;
+  } finally { $("o2Refresh").textContent = "↻ Scan Now"; }
+}
+
+document.querySelectorAll("[data-sym]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-sym]").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); SYM = b.dataset.sym; load();
+}));
+let tm = null;
+["o2Cap", "o2Risk"].forEach(id => $(id).addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(load, 400); }));
+$("o2Refresh").addEventListener("click", load);
+$("o2Alerts").addEventListener("click", () => { if (window.mlOpenAlerts) window.mlOpenAlerts(); });
+
+load();
+setInterval(() => { const el = $("o2"); if (!el || el.offsetParent === null) return; load(); }, 45000);
+</script>
+</body>
+</html>

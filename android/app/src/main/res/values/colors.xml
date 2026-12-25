@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ml_bg">#FF06090E</color>
+    <color name="ml_surface">#FF0C1018</color>
+    <color name="ml_accent_green">#FF22D184</color>
+    <color name="ml_accent_blue">#FF3B82F6</color>
+    <color name="ml_text">#FFF1F5F9</color>
+    <color name="ml_muted">#FF94A3B8</color>
+</resources>

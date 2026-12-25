@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06090e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Market Lab">
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png">
 <title>Market Lab</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,17 +20,35 @@
 try { if (localStorage.getItem("ml-theme") !== "light") document.documentElement.classList.add("dark"); } catch (e) {}   // dark unless the user chose light
 </script>
 <style>
-html,body{margin:0;background:#edf0f3}
+html,body{margin:0;background:#edf0f3;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
 .section{display:block}
 .divider{height:1px;background:#d9dee6;margin:8px 22px 6px}
 #disc{background:#fff7e0;border-bottom:1px solid #f1d58a;color:#6b4e00;font:12px Inter,system-ui,sans-serif;padding:7px 22px;text-align:center}
 #boot{font:13px Inter,system-ui,sans-serif;color:#6b7487;padding:40px;text-align:center}
+/* Native-feeling app launch splash screen (always OLED dark with logo + animated progress bar) */
+#app-splash{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 42%,rgba(37,99,235,.16),transparent 52%),#06090e;
+  color:#f1f5f9;font-family:Inter,system-ui,sans-serif;transition:opacity .42s ease,visibility .42s ease}
+#app-splash.done{opacity:0;visibility:hidden;pointer-events:none}
+#app-splash .sp-logo{width:116px;height:116px;border-radius:28px;object-fit:cover;
+  box-shadow:0 20px 60px -15px rgba(34,209,132,.35),0 0 0 1px rgba(255,255,255,.08);
+  animation:spPulse 1.9s ease-in-out infinite}
+#app-splash .sp-title{margin-top:20px;font:700 30px "Barlow Condensed",Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:#f8fafc}
+#app-splash .sp-title span{color:#22d184}
+#app-splash .sp-tag{margin-top:5px;font:600 10.5px Inter,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:#64748b}
+#app-splash .sp-bar{width:168px;height:3px;border-radius:999px;background:rgba(255,255,255,.09);overflow:hidden;margin-top:26px}
+#app-splash .sp-bar i{display:block;height:100%;width:45%;border-radius:999px;
+  background:linear-gradient(90deg,#3b82f6,#22d184);animation:spSlide 1.15s ease-in-out infinite}
+#app-splash .sp-st{margin-top:12px;font:500 11.5px "JetBrains Mono",monospace;color:#94a3b8}
+#app-splash .sp-foot{position:absolute;bottom:calc(24px + env(safe-area-inset-bottom,0px));font:500 10.5px Inter,sans-serif;color:#475569;letter-spacing:.04em}
+@keyframes spPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes spSlide{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
 /* Dark mode flips the whole page, charts included: invert the lightness, then turn the hues back,
    so green stays green and red stays red. One rule covers every part and every chart. */
 html.dark,html.dark body{background:#000}
 html.dark .divider{background:rgba(255,255,255,.08)}
-/* Smart Money, Picks, Options and shell bars draw their own true dark theme; the other parts still use the inverted look */
-html.dark body>*:not(#smart-host):not(#picks-host):not(#options-host):not(.divider):not(#top):not(#lpm):not(#screen-nav):not(#bottom-nav){filter:invert(1) hue-rotate(180deg)}
+/* Smart Money, Picks, Options, splash and shell bars draw their own true dark theme; the other parts still use the inverted look */
+html.dark body>*:not(#smart-host):not(#picks-host):not(#options-host):not(#app-splash):not(.divider):not(#top):not(#lpm):not(#screen-nav):not(#bottom-nav){filter:invert(1) hue-rotate(180deg)}
 /* pure black page in dark mode: the inverted parts get a white base, which turns black */
 html.dark .section:not(#smart-host):not(#picks-host):not(#options-host){background:#fff}
 html.dark #src{background:#000;border-bottom:1px solid rgba(255,255,255,.08)}
@@ -179,6 +205,14 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
 </style>
 </head>
 <body>
+<div id="app-splash" aria-label="Loading Market Lab">
+  <img class="sp-logo" src="/icons/icon-512.png" alt="Market Lab">
+  <div class="sp-title">MARKET <span>LAB</span></div>
+  <div class="sp-tag">NSE · F&amp;O Options · Smart Money</div>
+  <div class="sp-bar"><i></i></div>
+  <div class="sp-st" id="sp-st">Initializing engine…</div>
+  <div class="sp-foot">Runs locally · Educational tool only</div>
+</div>
 <!-- Each part keeps its own styles and code inside its own shadow root, so the two never clash
      and more parts can be added below the same way. -->
 <button class="fab" id="theme" type="button" aria-label="Switch dark mode"></button>
@@ -210,6 +244,7 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
   <button class="ntab" data-tab="lab" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg>Swing Lab</button>
   <button class="ntab" data-tab="all" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>All Screens</button>
   <span class="nav-sp"></span>
+  <button class="nav-act" id="nav-install" type="button" hidden>Install App</button>
   <button class="nav-act" id="nav-brokers" type="button">Brokers (12)</button>
   <button class="nav-act" id="nav-theme" type="button">Theme</button>
 </nav>
@@ -455,21 +490,68 @@ window.mlShowTab = function(tab, opts) {
   window.mlShowTab(initial, {keepHash: true, noScroll: true});
 })();
 (async () => {
-  await mount("smart-host", "/smart.html");
-  if (typeof window.labShow === "function") {
-    const _origLabShow = window.labShow;
-    window.labShow = (sym, strat, tf) => {
-      window.mlShowTab("smart", {noScroll: true});
-      _origLabShow(sym, strat, tf);
-    };
+  const splash = document.getElementById("app-splash");
+  const spSt = document.getElementById("sp-st");
+  const setSt = t => { if (spSt) spSt.textContent = t; };
+  let closed = false;
+  const hideSplash = () => {
+    if (closed) return;
+    closed = true;
+    if (splash) {
+      splash.classList.add("done");
+      setTimeout(() => splash.remove(), 500);
+    }
+  };
+  setTimeout(hideSplash, 4500); // safety fallback so splash never blocks
+  try {
+    setSt("Loading Smart Money…");
+    await mount("smart-host", "/smart.html");
+    if (typeof window.labShow === "function") {
+      const _origLabShow = window.labShow;
+      window.labShow = (sym, strat, tf) => {
+        window.mlShowTab("smart", {noScroll: true});
+        _origLabShow(sym, strat, tf);
+      };
+    }
+    const bootEl = document.getElementById("boot");
+    if (bootEl) bootEl.remove();
+    setSt("Loading Today's Picks…");
+    await mount("picks-host", "/picks.html");
+    setSt("Loading Options F&O…");
+    await mount("options-host", "/options.html");
+    setSt("Loading Sector Map & Lab…");
+    await mount("sector-host", "/sector.html");
+    await mount("lab-host", "/lab.html");
+  } finally {
+    setSt("Ready");
+    setTimeout(hideSplash, 260);
+    requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
   }
-  const bootEl = document.getElementById("boot");
-  if (bootEl) bootEl.remove();
-  await mount("picks-host", "/picks.html");
-  await mount("options-host", "/options.html");
-  await mount("sector-host", "/sector.html");
-  await mount("lab-host", "/lab.html");
-  requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
+})();
+// ---------- PWA Service Worker + Install Prompt ----------
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}
+(function pwaInstall() {
+  const btn = document.getElementById("nav-install");
+  let deferred = null;
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferred = e;
+    if (btn) btn.hidden = false;
+  });
+  if (btn) {
+    btn.addEventListener("click", async () => {
+      if (!deferred) return;
+      deferred.prompt();
+      await deferred.userChoice.catch(() => {});
+      deferred = null;
+      btn.hidden = true;
+    });
+  }
+  window.addEventListener("appinstalled", () => { if (btn) btn.hidden = true; });
 })();
 </script>
 </body>

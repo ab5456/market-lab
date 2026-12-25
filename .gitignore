@@ -8,3 +8,13 @@ settings.json
 secrets.json
 .env
 vendor/
+# Android build outputs & generated source copies
+android/.gradle/
+android/build/
+android/app/build/
+android/app/src/main/python_gen/
+android/app/src/main/assets_gen/
+android/local.properties
+*.apk
+*.aab
+

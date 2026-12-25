@@ -102,6 +102,18 @@ tasks.named("preBuild") {
     dependsOn(syncMarketLab, syncMarketLabAssets)
 }
 
+tasks.configureEach {
+    if (name.contains("PythonSources", ignoreCase = true) || name.contains("PythonRequirements", ignoreCase = true)) {
+        dependsOn(syncMarketLab)
+    }
+    if (name.startsWith("merge") && name.endsWith("Assets")) {
+        dependsOn(syncMarketLabAssets)
+    }
+    if (name.startsWith("generate") && name.endsWith("Assets")) {
+        dependsOn(syncMarketLabAssets)
+    }
+}
+
 dependencies {
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")

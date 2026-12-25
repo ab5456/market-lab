@@ -16,6 +16,7 @@ from urllib.parse import parse_qs, urlparse
 import numpy as np
 import pandas as pd
 
+from sm import daily1 as D1
 from sm import feed as F
 from sm import options as OPT
 from sm import picks as PK
@@ -512,6 +513,12 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(F.quote(q.get("sym", "NIFTY").upper()))
             if u.path == "/api/sm/picks":
                 return self.send_json(PK.generate(float(q.get("risk", "1000") or 1000), int(q.get("limit", "12") or 12)))
+            if u.path == "/api/sm/daily1":
+                return self.send_json(D1.generate(
+                    float(q.get("capital", "50000") or 50000),
+                    float(q.get("risk", "500") or 500),
+                    int(q.get("limit", "10") or 10),
+                ))
             if u.path == "/api/options/chain":
                 return self.send_json(OPT.get_chain(q.get("sym", "NIFTY").upper()))
             if u.path == "/api/nse/check":

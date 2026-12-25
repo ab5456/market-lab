@@ -107,13 +107,13 @@ html.dark #screen-nav .nav-act{background:rgba(255,255,255,.06);border-color:rgb
 #bottom-nav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:999;
   background:rgba(255,255,255,.98);border-top:1px solid #d9dee6;
   padding:5px 2px calc(5px + env(safe-area-inset-bottom,0px));
-  grid-template-columns:repeat(7,1fr);gap:1px;font:600 9.5px Inter,system-ui,sans-serif;
+  grid-template-columns:repeat(8,minmax(0,1fr));gap:1px;font:600 8.8px Inter,system-ui,sans-serif;
   box-shadow:0 -8px 24px -12px rgba(15,23,42,.22);
   transform:translateZ(0);-webkit-transform:translateZ(0);will-change:transform}
-#bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  min-height:48px;border:0;background:transparent;color:#64748b;padding:4px 1px;border-radius:8px;cursor:pointer;
-  font:600 9.5px Inter,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-#bottom-nav button svg{width:18px;height:18px;pointer-events:none}
+#bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:48px;border:0;background:transparent;color:#64748b;padding:4px 0;border-radius:8px;cursor:pointer;
+  font:600 8.8px Inter,system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none;white-space:nowrap;overflow:hidden}
+#bottom-nav button svg{width:17px;height:17px;pointer-events:none}
 #bottom-nav button span{pointer-events:none}
 #bottom-nav button.on{color:#2563eb;background:rgba(37,99,235,.09)}
 #bottom-nav button:active{background:rgba(37,99,235,.18)}
@@ -272,6 +272,7 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
     <div class="arow" id="al-bg-row"><label for="al-bg">Background Scanner (When Closed)<small id="al-bg-st">Scans every 2 min in market hours &amp; 15m backup when minimized or swiped away</small></label><input id="al-bg" type="checkbox"></div>
     <div id="al-bg-note" style="display:none;font-size:11px;color:var(--mut);line-height:1.4">Android 15 limits continuous sync to ~6 hrs/day (covers market hours). Set battery to <b>Unrestricted</b> so the phone doesn't stop alerts.</div>
     <div class="arow"><label for="al-picks">Fresh High-Score Picks<small>Alert on BUY/SELL setups marked FRESH</small></label><input id="al-picks" type="checkbox"></div>
+    <div class="arow"><label for="al-d1">1% Daily Trigger Ready Alerts<small>Tech + Fundamental + News ≥1% net setups</small></label><input id="al-d1" type="checkbox"></div>
     <div class="arow"><label for="al-score">Minimum Score Threshold<small>50 to 95 (recommended: 70)</small></label><input id="al-score" type="number" min="50" max="95" step="5" value="70" inputmode="numeric"></div>
     <div class="arow"><label for="al-bias">Market Bias Flip<small>Alert when bias changes (BULLISH / BEARISH / MIXED)</small></label><input id="al-bias" type="checkbox"></div>
     <div class="arow"><label for="al-opt">Options Setup Shift<small>Alert when NIFTY option bias changes (CE / PE)</small></label><input id="al-opt" type="checkbox"></div>
@@ -304,6 +305,7 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
 <nav id="screen-nav" aria-label="Dashboard screens">
   <span class="nav-brand"><i></i>Market Lab</span>
   <button class="ntab on" data-tab="picks" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Today's Picks</button>
+  <button class="ntab" data-tab="daily1" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5L5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg>1% Daily</button>
   <button class="ntab" data-tab="options" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M4 15l4-4 4 3 4-6 4 2"/><circle cx="16" cy="8" r="1.5"/></svg>Options F&amp;O</button>
   <button class="ntab" data-tab="smart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>Smart Money</button>
   <button class="ntab" data-tab="sector" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Sector Map</button>
@@ -317,6 +319,8 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
 </nav>
 <div id="boot">Loading the dashboard…</div>
 <div class="section" id="picks-host"></div>
+<div class="divider" id="div-4"></div>
+<div class="section" id="daily1-host"></div>
 <div class="divider" id="div-0"></div>
 <div class="section" id="options-host"></div>
 <div class="divider" id="div-3"></div>
@@ -327,11 +331,12 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
 <div class="section" id="lab-host"></div>
 <nav id="bottom-nav" aria-label="Mobile navigation">
   <button class="on" data-tab="picks" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Picks</span></button>
-  <button data-tab="options" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M4 15l4-4 4 3 4-6 4 2"/><circle cx="16" cy="8" r="1.5"/></svg><span>Options</span></button>
+  <button data-tab="daily1" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5L5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg><span>1% Day</span></button>
+  <button data-tab="options" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M4 15l4-4 4 3 4-6 4 2"/><circle cx="16" cy="8" r="1.5"/></svg><span>Opts</span></button>
   <button data-tab="smart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg><span>Smart</span></button>
-  <button data-tab="sector" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Sectors</span></button>
+  <button data-tab="sector" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Sects</span></button>
   <button data-tab="lab" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg><span>Lab</span></button>
-  <button data-act="brokers" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Brokers</span></button>
+  <button data-act="brokers" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>API</span></button>
   <button data-act="theme" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Theme</span></button>
 </nav>
 <script>
@@ -511,26 +516,30 @@ window.mlShowTab = function(tab, opts) {
   const alm = document.getElementById("alertm"); if (alm) alm.classList.remove("on");
   const lpm = document.getElementById("lpm"); if (lpm) lpm.classList.remove("on");
   document.body.classList.remove("modal-open");
-  const valid = ["picks", "options", "smart", "sector", "lab", "all"];
+  const valid = ["picks", "daily1", "options", "smart", "sector", "lab", "all"];
   const t = valid.includes(tab) ? tab : "picks";
   const pk = document.getElementById("picks-host");
+  const d1 = document.getElementById("daily1-host");
   const op = document.getElementById("options-host");
   const sh = document.getElementById("smart-host");
   const se = document.getElementById("sector-host");
   const la = document.getElementById("lab-host");
   const d0 = document.getElementById("div-0");
-  const d1 = document.getElementById("div-1");
+  const dv1 = document.getElementById("div-1");
   const d2 = document.getElementById("div-2");
   const d3 = document.getElementById("div-3");
+  const d4 = document.getElementById("div-4");
   if (pk) pk.classList.toggle("tab-hidden", t !== "all" && t !== "picks");
+  if (d1) d1.classList.toggle("tab-hidden", t !== "all" && t !== "daily1");
   if (op) op.classList.toggle("tab-hidden", t !== "all" && t !== "options");
   if (sh) sh.classList.toggle("tab-hidden", t !== "all" && t !== "smart");
   if (se) se.classList.toggle("tab-hidden", t !== "all" && t !== "sector");
   if (la) la.classList.toggle("tab-hidden", t !== "all" && t !== "lab");
   if (d0) d0.classList.toggle("tab-hidden", t !== "all");
-  if (d1) d1.classList.toggle("tab-hidden", t !== "all");
+  if (dv1) dv1.classList.toggle("tab-hidden", t !== "all");
   if (d2) d2.classList.toggle("tab-hidden", t !== "all");
   if (d3) d3.classList.toggle("tab-hidden", t !== "all");
+  if (d4) d4.classList.toggle("tab-hidden", t !== "all");
   document.querySelectorAll("#screen-nav .ntab, #bottom-nav button[data-tab]").forEach(b => {
     b.classList.toggle("on", b.dataset.tab === t);
   });
@@ -566,7 +575,7 @@ window.mlShowTab = function(tab, opts) {
   const bn = document.getElementById("bottom-nav"); if (bn) bn.addEventListener("click", handleNavClick);
   const hashTab = (location.hash || "").replace("#", "");
   const saved = (() => { try { return sessionStorage.getItem("ml-active-tab"); } catch (e) { return null; } })();
-  const initial = ["picks", "options", "smart", "sector", "lab", "all"].includes(hashTab) ? hashTab : (saved || "picks");
+  const initial = ["picks", "daily1", "options", "smart", "sector", "lab", "all"].includes(hashTab) ? hashTab : (saved || "picks");
   window.mlShowTab(initial, {keepHash: true, noScroll: true});
 })();
 (async () => {
@@ -599,6 +608,8 @@ window.mlShowTab = function(tab, opts) {
     if (bootEl) bootEl.remove();
     setSt("Loading Today's Picks…");
     await mount("picks-host", "/picks.html");
+    setSt("Loading 1% Daily Scanner…");
+    await mount("daily1-host", "/daily1.html");
     setSt("Loading Options F&O…");
     await mount("options-host", "/options.html");
     setSt("Loading Sector Map & Lab…");
@@ -643,7 +654,7 @@ if ("serviceWorker" in navigator) {
   const KEY_CFG = "ml-alerts-cfg";
   const KEY_LOG = "ml-alerts-log";
   const KEY_SEEN = "ml-alerts-seen";
-  const defaults = {on: true, bg: true, picks: true, score: 70, bias: true, opt: true};
+  const defaults = {on: true, bg: true, picks: true, daily1: true, score: 70, bias: true, opt: true};
   const loadJson = (k, fb) => { try { return JSON.parse(localStorage.getItem(k) || "") || fb; } catch (e) { return fb; } };
   const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const isNative = () => !!(window.MLAndroid && typeof window.MLAndroid.notify === "function");
@@ -719,6 +730,7 @@ if ("serviceWorker" in navigator) {
     $("al-on").checked = !!cfg.on;
     if ($("al-bg")) $("al-bg").checked = !!cfg.bg;
     $("al-picks").checked = !!cfg.picks;
+    if ($("al-d1")) $("al-d1").checked = !!cfg.daily1;
     $("al-score").value = cfg.score;
     $("al-bias").checked = !!cfg.bias;
     $("al-opt").checked = !!cfg.opt;
@@ -730,6 +742,7 @@ if ("serviceWorker" in navigator) {
     cfg.on = $("al-on").checked;
     if ($("al-bg")) cfg.bg = $("al-bg").checked;
     cfg.picks = $("al-picks").checked;
+    if ($("al-d1")) cfg.daily1 = $("al-d1").checked;
     cfg.score = Math.max(50, Math.min(95, Number($("al-score").value || 70)));
     cfg.bias = $("al-bias").checked;
     cfg.opt = $("al-opt").checked;
@@ -788,6 +801,23 @@ if ("serviceWorker" in navigator) {
       }
     } catch (e) {}
     try {
+      if (cfg.daily1) {
+        const d1 = await (await fetch("/api/sm/daily1?capital=50000&risk=500&limit=6", {cache: "no-store"})).json();
+        for (const x of (d1.items || [])) {
+          if (x.status === "READY" && x.score >= Math.min(cfg.score, 68)) {
+            const k = `d1:${x.sym}:${x.action}`;
+            if (!seen.keys[k]) {
+              seen.keys[k] = 1;
+              const p = x.plan || {}, nw = x.news || {};
+              fire(`1% Daily ${x.action}: ${x.sym} · ${x.score}/100`, `Entry ₹${p.entry} · SL ₹${p.stop} (-${p.sl_pct}%) · T1 ₹${p.target1} (+1% net) · News: ${nw.sentiment || "NEUTRAL"}`, "daily1");
+              found++;
+              if (found >= 3) break;
+            }
+          }
+        }
+      }
+    } catch (e) {}
+    try {
       if (cfg.opt) {
         const op = await (await fetch("/api/options/chain?sym=NIFTY", {cache: "no-store"})).json();
         const s0 = (op.setups || [])[0];
@@ -818,7 +848,7 @@ if ("serviceWorker" in navigator) {
   document.getElementById("srcalerts")?.addEventListener("click", window.mlOpenAlerts);
   document.getElementById("nav-alerts")?.addEventListener("click", window.mlOpenAlerts);
   m.addEventListener("click", e => { if (e.target === m || e.target.hasAttribute("data-aclose")) closeAlerts(); });
-  ["al-on", "al-bg", "al-picks", "al-score", "al-bias", "al-opt"].forEach(id => $(id)?.addEventListener("change", saveCfg));
+  ["al-on", "al-bg", "al-picks", "al-d1", "al-score", "al-bias", "al-opt"].forEach(id => $(id)?.addEventListener("change", saveCfg));
   $("al-nse-btn")?.addEventListener("click", checkNse);
   $("al-perm-btn")?.addEventListener("click", async () => {
     if (isNative()) { window.MLAndroid.requestNotificationPermission(); }

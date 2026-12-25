@@ -92,6 +92,7 @@ object MarketLabAlerts {
         put("on", true)
         put("bg", true)
         put("picks", true)
+        put("daily1", true)
         put("score", 70)
         put("bias", true)
         put("opt", true)
@@ -327,6 +328,42 @@ object MarketLabAlerts {
                                 found++
                                 if (found >= 2) break@outer
                             }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (cfg.optBoolean("daily1", true)) {
+            val d1 = fetchJson("http://127.0.0.1:$port/api/sm/daily1?capital=50000&risk=500&limit=6", timeoutMs = 15_000)
+            val arr = d1?.optJSONArray("items")
+            if (arr != null) {
+                val threshold = minOf(minScore, 68)
+                for (i in 0 until arr.length()) {
+                    val x = arr.optJSONObject(i) ?: continue
+                    val st = x.optString("status")
+                    val sc = x.optInt("score", 0)
+                    if (st == "READY" && sc >= threshold) {
+                        val sym = x.optString("sym")
+                        val act = x.optString("action")
+                        val k = "d1:$sym:$act"
+                        if (!keys.has(k)) {
+                            keys.put(k, 1)
+                            val p = x.optJSONObject("plan")
+                            val nw = x.optJSONObject("news")
+                            val entry = p?.optString("entry").orEmpty()
+                            val stop = p?.optString("stop").orEmpty()
+                            val slPct = p?.optString("sl_pct").orEmpty()
+                            val t1 = p?.optString("target1").orEmpty()
+                            val sent = nw?.optString("sentiment", "NEUTRAL") ?: "NEUTRAL"
+                            postAlert(
+                                context,
+                                "1% Daily $act: $sym · $sc/100",
+                                "Entry ₹$entry · SL ₹$stop (-$slPct%) · T1 ₹$t1 (+1% net) · News: $sent",
+                                "daily1"
+                            )
+                            found++
+                            if (found >= 3) break
                         }
                     }
                 }

@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1% Daily Scanner</title>
+<style>
+:root{
+  --bg:#f4f6fa;--card:#ffffff;--card2:#f8fafc;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;
+  --up:#16a34a;--upbg:rgba(22,163,74,.11);--upbd:rgba(22,163,74,.32);
+  --dn:#dc2626;--dnbg:rgba(220,38,38,.10);--dnbd:rgba(220,38,38,.32);
+  --blue:#2563eb;--bluebg:rgba(37,99,235,.10);
+  --warn:#b45309;--warnbg:rgba(245,158,11,.13);--warnbd:rgba(245,158,11,.35);
+  --pur:#7c3aed;--purbg:rgba(124,58,237,.10);
+}
+#d1.dark{
+  --bg:#000000;--card:#0c1018;--card2:#121824;--ink:#f1f5f9;--muted:#8b9bb4;--line:rgba(255,255,255,.10);
+  --up:#22d184;--upbg:rgba(34,209,132,.13);--upbd:rgba(34,209,132,.35);
+  --dn:#ff4d6d;--dnbg:rgba(255,77,109,.13);--dnbd:rgba(255,77,109,.35);
+  --blue:#60a5fa;--bluebg:rgba(59,130,246,.16);
+  --warn:#fbbf24;--warnbg:rgba(251,191,36,.12);--warnbd:rgba(251,191,36,.35);
+  --pur:#a78bfa;--purbg:rgba(167,139,250,.14);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1.45 Inter,system-ui,-apple-system,sans-serif}
+#d1{background:var(--bg);color:var(--ink);min-height:100vh;padding:14px 18px 34px}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.up{color:var(--up)}.dn{color:var(--dn)}.muted{color:var(--muted)}
+.d1-wrap{max-width:1440px;margin:0 auto;display:grid;gap:12px}
+
+.d1-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px}
+.d1-top h1{margin:0;font:800 22px Inter,system-ui,sans-serif;letter-spacing:-.3px}
+.d1-top h1 span{color:var(--up)}
+.d1-sub{font-size:12px;color:var(--muted);margin-top:3px}
+
+.d1-honest{background:var(--warnbg);color:var(--warn);border:1px solid var(--warnbd);border-radius:10px;padding:8px 12px;font-size:11.8px;line-height:1.45}
+.d1-honest b{font-weight:800}
+
+.d1-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.kpi .l{font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+.kpi .v{font:800 15.5px "JetBrains Mono",monospace;margin-top:2px}
+.kpi .s{font-size:11px;color:var(--muted);margin-top:1px}
+
+.d1-ctrl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:9px}
+.d1-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.d1-pills{display:flex;flex-wrap:wrap;gap:6px}
+.d1-pill{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:6px 11px;font:700 12px Inter,sans-serif;cursor:pointer;touch-action:manipulation}
+.d1-pill.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.d1-pill.ready.on{background:var(--up);border-color:var(--up);color:#052e16}
+.d1-pill.sell.on{background:var(--dn);border-color:var(--dn);color:#fff}
+.d1-inputs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
+.d1-inputs label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.d1-inputs input{width:92px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--card2);color:var(--ink);font:700 12.5px "JetBrains Mono",monospace}
+.d1-btn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:7px;padding:6px 11px;font:700 12px Inter,sans-serif;cursor:pointer;touch-action:manipulation}
+.d1-btn:hover{border-color:var(--blue)}
+
+.d1-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:9px;min-width:0}
+.card.BUY{border-left:4px solid var(--up)}
+.card.SELL{border-left:4px solid var(--dn)}
+.c-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.c-sym{font:800 17px Inter,sans-serif;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.c-sub{font-size:11.5px;color:var(--muted);margin-top:1px}
+.badge{font:800 10px Inter,sans-serif;padding:2px 7px;border-radius:999px;letter-spacing:.3px;white-space:nowrap}
+.badge.BUY{background:var(--upbg);color:var(--up);border:1px solid var(--upbd)}
+.badge.SELL{background:var(--dnbg);color:var(--dn);border:1px solid var(--dnbd)}
+.badge.READY{background:var(--upbg);color:var(--up);border:1px solid var(--upbd)}
+.badge.WATCH{background:var(--warnbg);color:var(--warn);border:1px solid var(--warnbd)}
+.badge.LATE{background:var(--dnbg);color:var(--dn);border:1px solid var(--dnbd)}
+.badge.LIVE{background:var(--bluebg);color:var(--blue)}
+.c-score{text-align:right;white-space:nowrap}
+.c-score b{font:800 18px "JetBrains Mono",monospace;display:block;line-height:1.1}
+.c-score span{font-size:10px;color:var(--muted);text-transform:uppercase}
+
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pil{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.pil .ph{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:700}
+.pil .ph b{color:var(--ink);font-family:"JetBrains Mono",monospace}
+.pbar{height:5px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden;margin-top:4px}
+.pbar i{display:block;height:100%;border-radius:999px}
+.pbar.t i{background:var(--blue)}.pbar.f i{background:var(--pur)}.pbar.n i{background:var(--up)}
+
+.lv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.lv{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.lv .l{font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.lv .v{font:800 12.5px "JetBrains Mono",monospace;margin-top:1px}
+.lv .s{font-size:10px;color:var(--muted)}
+
+.sz-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;background:var(--card2);border:1px dashed var(--line);border-radius:8px;padding:6px 9px;font-size:11.5px}
+.sz-row b{font-family:"JetBrains Mono",monospace;color:var(--ink)}
+
+.block{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11.5px;display:grid;gap:4px}
+.block-h{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10.5px;text-transform:uppercase;letter-spacing:.35px;color:var(--muted);font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:10.8px;padding:2px 7px;border-radius:6px;background:var(--card);border:1px solid var(--line);color:var(--ink)}
+.news-item{display:flex;gap:6px;align-items:flex-start;line-height:1.35;border-top:1px solid var(--line);padding-top:4px}
+.news-item:first-of-type{border-top:0;padding-top:0}
+.sent{font:800 9.5px Inter,sans-serif;padding:1px 5px;border-radius:4px;flex:none;margin-top:2px}
+.sent.POS{background:var(--upbg);color:var(--up)}.sent.NEG{background:var(--dnbg);color:var(--dn)}.sent.NEU{background:var(--bluebg);color:var(--blue)}
+.news-item a{color:var(--ink);text-decoration:none;font-weight:600}
+.news-item a:hover{color:var(--blue);text-decoration:underline}
+
+.warn-box{background:var(--warnbg);color:var(--warn);border-radius:7px;padding:5px 8px;font-size:11px;line-height:1.4}
+.next-box{border-radius:8px;padding:7px 10px;font-size:11.5px;line-height:1.4;border:1px solid var(--line);background:var(--card2)}
+.next-box.READY{background:var(--upbg);border-color:var(--upbd)}
+.next-box.LATE{background:var(--dnbg);border-color:var(--dnbd)}
+.next-box.WATCH{background:var(--warnbg);border-color:var(--warnbd)}
+.next-box b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.45px;margin-bottom:2px}
+.next-box.READY b{color:var(--up)}.next-box.LATE b{color:var(--dn)}.next-box.WATCH b{color:var(--warn)}
+
+.c-foot{display:flex;gap:8px;align-items:center}
+.open-btn{flex:1;border:1px solid var(--blue);background:var(--bluebg);color:var(--blue);border-radius:8px;padding:8px 10px;font:700 12.5px Inter,sans-serif;cursor:pointer;touch-action:manipulation}
+.open-btn:active{opacity:.85}
+
+.d1-empty{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--muted)}
+.d1-disc{font-size:11px;color:var(--muted);text-align:center;padding:6px 10px 4px;line-height:1.45}
+
+@media (max-width:980px){.d1-grid{grid-template-columns:1fr}}
+@media (max-width:640px){
+  #d1{padding:10px 10px 26px}
+  .d1-top h1{font-size:19px}
+  .d1-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .d1-inputs input{width:84px}
+}
+</style>
+</head>
+<body>
+<div id="d1">
+  <div class="d1-wrap">
+    <div class="d1-top">
+      <div>
+        <h1><span>1% DAILY</span> SCANNER</h1>
+        <div class="d1-sub">Technical (SMC) + Fundamental + News combined · Entry, SL, +1.0% Net Target &amp; Alerts</div>
+      </div>
+      <div class="muted mono" style="font-size:11.5px" id="d1Time">Scanning…</div>
+    </div>
+
+    <div class="d1-honest">
+      <b>Realistic Target Rule:</b> Target 1 is set to <b>+1.08% gross ≈ +1.00% net</b> after ~0.08% est. intraday charges.
+      No scanner can guarantee 1% daily profit — take only <b>TRIGGER READY</b> setups, always place Stop-Loss, and cap daily risk.
+    </div>
+
+    <div class="d1-kpis" id="d1Kpis"></div>
+
+    <div class="d1-ctrl">
+      <div class="d1-row">
+        <div class="d1-pills">
+          <button class="d1-pill on" data-f="all" type="button">All</button>
+          <button class="d1-pill ready" data-f="READY" type="button">Trigger Ready</button>
+          <button class="d1-pill" data-f="BUY" type="button">BUY</button>
+          <button class="d1-pill sell" data-f="SELL" type="button">SELL</button>
+          <button class="d1-pill" data-f="FRESH" type="button">Fresh Only</button>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="d1-btn" id="d1Alerts" type="button">Alerts</button>
+          <button class="d1-btn" id="d1Refresh" type="button">↻ Scan Now</button>
+        </div>
+      </div>
+      <div class="d1-inputs">
+        <label>Capital ₹ <input id="d1Cap" type="number" min="5000" step="5000" value="50000" inputmode="numeric"></label>
+        <label>Max Risk/Trade ₹ <input id="d1Risk" type="number" min="100" step="100" value="500" inputmode="numeric"></label>
+        <span class="muted" style="font-size:11px">Qty auto-sized to both capital (1× cash) &amp; max risk</span>
+      </div>
+    </div>
+
+    <div id="d1Body"><div class="d1-empty">Scanning stocks across Technical, Fundamental &amp; Google News…</div></div>
+    <div class="d1-disc" id="d1Disc"></div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = n => n == null ? "–" : Number(n).toLocaleString("en-IN", {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const fmt0 = n => n == null ? "–" : Number(n).toLocaleString("en-IN", {maximumFractionDigits: 0});
+const sg = v => v == null ? "–" : (v > 0 ? "+" : "") + Number(v).toFixed(2) + "%";
+
+let FILTER = "all";
+let DATA = null;
+
+function syncTheme() {
+  const root = $("d1");
+  if (root) root.classList.toggle("dark", document.documentElement.classList.contains("dark"));
+}
+syncTheme();
+new MutationObserver(syncTheme).observe(document.documentElement, {attributes: true, attributeFilter: ["class"]});
+
+function capVal() { return Math.max(5000, Number($("d1Cap").value || 50000)); }
+function riskVal() { return Math.max(100, Number($("d1Risk").value || 500)); }
+
+function cardHtml(x) {
+  const p = x.plan || {}, f = x.fundamental || {}, nw = x.news || {};
+  const scCol = x.score >= 72 ? "var(--up)" : x.score >= 56 ? "var(--warn)" : "var(--dn)";
+  const fundChips = (f.notes || []).map(n => `<span class="chip">${esc(n)}</span>`).join("") || `<span class="chip">${esc(f.label || "Snapshot pending")}</span>`;
+  const newsHtml = (nw.items || []).length
+    ? nw.items.map(n => `<div class="news-item"><span class="sent ${esc(n.sent)}">${esc(n.sent)}</span><div><a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(n.title)}</a><div class="muted" style="font-size:10px">${esc(n.tag)} · ${esc(n.source)}</div></div></div>`).join("")
+    : `<div class="muted" style="font-size:11px">No recent stock-specific news found (neutral score applied).</div>`;
+  const warnHtml = (x.cautions || []).length
+    ? `<div class="warn-box">${x.cautions.map(c => "• " + esc(c)).join("<br>")}</div>`
+    : "";
+  return `<div class="card ${esc(x.action)}" data-sym="${esc(x.sym)}">
+    <div class="c-head">
+      <div>
+        <div class="c-sym">${esc(x.sym)}
+          <span class="badge ${esc(x.action)}">${esc(x.action)}</span>
+          <span class="badge ${esc(x.status)}">${x.status === "READY" ? "TRIGGER READY" : esc(x.status)}</span>
+          ${x.live ? '<span class="badge LIVE">LIVE</span>' : ""}
+        </div>
+        <div class="c-sub">${esc(x.sector)} · ${esc(x.setup_type)} · LTP <b class="mono">₹${fmt(x.ltp)}</b> (<span class="${x.from_open>=0?'up':'dn'}">${sg(x.from_open)} open</span>)</div>
+      </div>
+      <div class="c-score"><b style="color:${scCol}">${x.score}</b><span>/100 score</span></div>
+    </div>
+
+    <div class="pillars">
+      <div class="pil"><div class="ph"><span>Technical</span><b>${x.tech_pts}/50</b></div><div class="pbar t"><i style="width:${(x.tech_pts/50)*100}%"></i></div></div>
+      <div class="pil"><div class="ph"><span>Fundmntl</span><b>${x.fund_pts}/25</b></div><div class="pbar f"><i style="width:${(x.fund_pts/25)*100}%"></i></div></div>
+      <div class="pil"><div class="ph"><span>News</span><b>${x.news_pts}/25</b></div><div class="pbar n"><i style="width:${(x.news_pts/25)*100}%"></i></div></div>
+    </div>
+
+    <div class="lv-grid">
+      <div class="lv"><div class="l">Entry</div><div class="v">₹${fmt(p.entry)}</div><div class="s">${esc(p.entry_zone)}</div></div>
+      <div class="lv"><div class="l">Stop-Loss</div><div class="v dn">₹${fmt(p.stop)}</div><div class="s">-${p.sl_pct}% risk</div></div>
+      <div class="lv"><div class="l">T1 (+1% net)</div><div class="v up">₹${fmt(p.target1)}</div><div class="s">+${p.t1_gross_pct}% gross</div></div>
+      <div class="lv"><div class="l">T2 (Runner)</div><div class="v up">₹${fmt(p.target2)}</div><div class="s">+${p.t2_net_pct}% net</div></div>
+    </div>
+
+    <div class="sz-row">
+      <span>Qty: <b>${p.qty}</b> (₹${fmt0(p.cap_used)})</span>
+      <span>T1 Net: <b class="up">+₹${fmt0(p.net_profit_t1)}</b></span>
+      <span>SL Loss: <b class="dn">-₹${fmt0(p.max_loss_sl)}</b></span>
+      <span>Charges ≈ <b>₹${fmt0(p.est_charges)}</b> · R:R <b>${esc(p.rr_net)}</b></span>
+      <span>Avg Day Range: <b>${p.avg_range_pct}%</b></span>
+    </div>
+
+    <div class="block">
+      <div class="block-h"><span>Fundamental Check</span><span>${esc(f.source === "filings" ? f.label : "Basic snapshot")}</span></div>
+      <div class="chips">${fundChips}</div>
+    </div>
+
+    <div class="block">
+      <div class="block-h"><span>News &amp; Catalyst (${esc(nw.sentiment || "NEUTRAL")})</span><span>${nw.event_risk ? "Event risk" : "Normal"}</span></div>
+      ${newsHtml}
+    </div>
+
+    ${warnHtml}
+    <div class="next-box ${esc(x.status)}"><b>Next Step · ${esc(x.ext_flag)}</b>${esc(x.next_step)}</div>
+    <div class="c-foot">
+      <button class="open-btn" data-open="${esc(x.sym)}" type="button">Open 5m Chart &amp; Full NSE Filings →</button>
+    </div>
+  </div>`;
+}
+
+function render() {
+  if (!DATA) return;
+  const d = DATA;
+  $("d1Time").textContent = `${d.ist_time || ""} · ${d.market || ""}`;
+  const nf = d.nifty || {};
+  $("d1Kpis").innerHTML = `
+    <div class="kpi"><div class="l">Market Bias</div><div class="v ${d.bias==='BULLISH'?'up':d.bias==='BEARISH'?'dn':''}">${esc(d.bias || "–")}</div><div class="s">NIFTY ${sg(nf.from_open)} open</div></div>
+    <div class="kpi"><div class="l">Trigger Ready</div><div class="v up">${d.ready_count || 0}</div><div class="s">${d.buy_count || 0} BUY · ${d.sell_count || 0} SELL shortlisted</div></div>
+    <div class="kpi"><div class="l">Avg Day Range</div><div class="v">${d.avg_range_pct || 0}%</div><div class="s">Need ≥1.3% for 1% net</div></div>
+    <div class="kpi"><div class="l">Feed / Costs</div><div class="v">${d.live_feed ? "LIVE" : "DELAYED"}</div><div class="s">Est. ~${d.cost_pct}% round-trip</div></div>
+  `;
+
+  let list = d.items || [];
+  if (FILTER === "READY") list = list.filter(x => x.status === "READY");
+  else if (FILTER === "BUY") list = list.filter(x => x.action === "BUY");
+  else if (FILTER === "SELL") list = list.filter(x => x.action === "SELL");
+  else if (FILTER === "FRESH") list = list.filter(x => x.ext_flag === "FRESH");
+
+  $("d1Body").innerHTML = list.length
+    ? `<div class="d1-grid">${list.map(cardHtml).join("")}</div>`
+    : `<div class="d1-empty">No setups match <b>${esc(FILTER)}</b> right now. Try switching to <b>All</b> or check back during market hours (9:15–15:30 IST).</div>`;
+  $("d1Disc").textContent = d.disclaimer || "";
+}
+
+$("d1Body").addEventListener("click", e => {
+  const btn = e.target && e.target.closest ? e.target.closest("[data-open]") : null;
+  if (!btn) return;
+  const sym = btn.dataset.open;
+  if (typeof window.labShow === "function") window.labShow(sym, "candidate", "5m");
+  else if (window.mlShowTab) window.mlShowTab("smart");
+});
+
+async function load() {
+  $("d1Refresh").textContent = "Scanning…";
+  try {
+    const r = await fetch(`/api/sm/daily1?capital=${capVal()}&risk=${riskVal()}&limit=10`, {cache: "no-store"});
+    DATA = await r.json();
+    render();
+  } catch (e) {
+    $("d1Body").innerHTML = `<div class="d1-empty">Failed to scan (${esc(e.message)}). Tap <b>Scan Now</b> to retry.</div>`;
+  } finally {
+    $("d1Refresh").textContent = "↻ Scan Now";
+  }
+}
+
+document.querySelectorAll(".d1-pill").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".d1-pill").forEach(x => x.classList.remove("on"));
+  b.classList.add("on");
+  FILTER = b.dataset.f;
+  render();
+}));
+
+let tm = null;
+["d1Cap", "d1Risk"].forEach(id => $(id).addEventListener("input", () => {
+  clearTimeout(tm);
+  tm = setTimeout(load, 400);
+}));
+$("d1Refresh").addEventListener("click", load);
+$("d1Alerts").addEventListener("click", () => { if (window.mlOpenAlerts) window.mlOpenAlerts(); });
+
+load();
+setInterval(() => {
+  const el = $("d1");
+  if (!el || el.offsetParent === null) return;
+  load();
+}, 45000);
+</script>
+</body>
+</html>

@@ -97,6 +97,18 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
 
 .pc-why{margin:0;padding-left:16px;font-size:11.5px;color:var(--ink);display:grid;gap:2px}
 .pc-warn{background:var(--warnbg);color:var(--warn);border-radius:7px;padding:5px 8px;font-size:11px}
+.ext-badge{display:inline-flex;align-items:center;gap:4px;font:700 10.5px Inter,sans-serif;padding:2px 7px;border-radius:999px;letter-spacing:.25px}
+.ext-badge.EXTENDED{background:var(--dnbg);color:var(--dn);border:1px solid var(--dnbd)}
+.ext-badge.STRETCHED{background:var(--warnbg);color:var(--warn);border:1px solid rgba(245,158,11,.35)}
+.ext-badge.FRESH{background:var(--upbg);color:var(--up);border:1px solid var(--upbd)}
+.next-box{border-radius:8px;padding:7px 10px;font-size:11.5px;line-height:1.4;border:1px solid var(--line);background:var(--card2)}
+.next-box b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.45px;margin-bottom:2px}
+.next-box.EXTENDED{background:var(--dnbg);border-color:var(--dnbd);color:var(--ink)}
+.next-box.EXTENDED b{color:var(--dn)}
+.next-box.STRETCHED{background:var(--warnbg);border-color:rgba(245,158,11,.35);color:var(--ink)}
+.next-box.STRETCHED b{color:var(--warn)}
+.next-box.FRESH{background:var(--upbg);border-color:var(--upbd);color:var(--ink)}
+.next-box.FRESH b{color:var(--up)}
 .pc-foot{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--blue);font-weight:600;padding-top:2px}
 
 .pk-empty{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--muted)}
@@ -144,6 +156,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
         <button class="pk-pill on" data-f="all" type="button">All Picks</button>
         <button class="pk-pill buy" data-f="BUY" type="button">BUY Only</button>
         <button class="pk-pill sell" data-f="SELL" type="button">SELL Only</button>
+        <button class="pk-pill" data-f="fresh" type="button">Fresh Only</button>
         <button class="pk-pill" data-f="high" type="button">High Score (70+)</button>
       </div>
       <div class="pk-risk">
@@ -193,6 +206,7 @@ function cardHtml(p) {
             <span class="pc-act ${p.action}">${p.action}</span>
             <span>${esc(p.sym)}</span>
             <span class="pc-tag">${esc(p.sector)}</span>
+            ${p.ext_flag ? `<span class="ext-badge ${esc(p.ext_flag)}">${p.ext_flag === "EXTENDED" ? "⚠ " : p.ext_flag === "FRESH" ? "✓ " : "◐ "}${esc(p.ext_label)}</span>` : ""}
           </div>
           <div class="pc-name">${esc(p.name)} · ${esc(p.setup_type)}</div>
         </div>
@@ -231,6 +245,7 @@ function cardHtml(p) {
         <span>T2 Profit: <b class="up">+₹${fmt0(p.reward_t2)}</b></span>
       </div>
 
+      ${p.next_step ? `<div class="next-box ${esc(p.ext_flag || "FRESH")}"><b>Next Step · ${esc(p.ext_label || "Timing")}</b>${esc(p.next_step)}</div>` : ""}
       ${(p.reasons && p.reasons.length) ? `<ul class="pc-why">${p.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
       ${(p.cautions && p.cautions.length) ? `<div class="pc-warn">⚠ ${p.cautions.map(esc).join(" · ")}</div>` : ""}
 
@@ -249,7 +264,7 @@ function render() {
   b.textContent = `${d.bias} BIAS`;
   b.className = `pk-bias ${d.bias}`;
   $("pkBiasNote").textContent = d.bias_note;
-  $("pkCounts").textContent = `${d.buy_total} BUY · ${d.sell_total} SELL · ${d.breadth.skipped_choppy} choppy skipped`;
+  $("pkCounts").textContent = `${d.buy_total} BUY · ${d.sell_total} SELL · ${d.fresh_count ?? 0} fresh · ${d.extended_count ?? 0} extended · ${d.breadth.skipped_choppy} choppy`;
 
   const delaySec = d.index_delay_sec || 0;
   const stale = $("pkStale");
@@ -276,6 +291,10 @@ function render() {
   let sells = d.sell_picks || [];
   if (FILTER === "BUY") sells = [];
   if (FILTER === "SELL") buys = [];
+  if (FILTER === "fresh") {
+    buys = buys.filter(x => x.ext_flag === "FRESH");
+    sells = sells.filter(x => x.ext_flag === "FRESH");
+  }
   if (FILTER === "high") {
     buys = buys.filter(x => x.score >= 70);
     sells = sells.filter(x => x.score >= 70);

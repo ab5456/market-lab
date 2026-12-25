@@ -232,6 +232,39 @@ def _score_stock(
     est_capital = round(qty * entry, 0)
     confidence = "High" if score >= 70 else "Medium" if score >= 54 else "Watch"
 
+    # Extended / late-move timing flag + actionable next step
+    abs_fo = abs(fo)
+    ob_dist = abs(float(ref_ob.get("dist_pct") or 0)) if ref_ob else None
+    ob_zone_txt = f"₹{float(ref_ob['lo']):.2f}–{float(ref_ob['hi']):.2f}" if ref_ob else f"₹{entry_low:.2f}–{entry_high:.2f}"
+    if abs_fo >= 2.5 or abs_disp >= 1.2:
+        ext_flag = "EXTENDED"
+        ext_label = "Extended · Late Move"
+        ext_reason = f"Already moved {fo:+.2f}% from open (disp {disp:+.2f})"
+        next_step = (
+            f"Do NOT chase at market. Wait for a pullback into {ob_zone_txt} with rejection confirmation, "
+            f"or skip and pick a Fresh setup."
+        )
+        cautions.insert(0, f"Extended move ({fo:+.2f}% from open) — strong trend, but late entry risk")
+    elif abs_fo >= 1.8 or abs_disp >= 0.85 or (ob_dist is not None and ob_dist >= 1.0):
+        ext_flag = "STRETCHED"
+        ext_label = "Getting Stretched"
+        if ob_dist is not None and ob_dist >= 1.0:
+            ext_reason = f"Price is {ob_dist:.2f}% away from OB zone ({fo:+.2f}% from open)"
+        else:
+            ext_reason = f"Already moved {fo:+.2f}% from open (disp {disp:+.2f})"
+        next_step = (
+            f"Prefer a limit/pullback entry near {ob_zone_txt} instead of market price. "
+            f"Consider half size and respect SL ₹{stop:.2f}."
+        )
+    else:
+        ext_flag = "FRESH"
+        ext_label = "Fresh Timing"
+        ext_reason = f"Reasonable move from open ({fo:+.2f}%, disp {disp:+.2f})"
+        next_step = (
+            f"Early/healthy timing. Open the 5m chart, confirm {'bullish' if action == 'BUY' else 'bearish'} "
+            f"hold near {ob_zone_txt}, then place SL ₹{stop:.2f} before entry."
+        )
+
     return {
         "sym": r["sym"],
         "name": r.get("name") or r["sym"],
@@ -240,6 +273,10 @@ def _score_stock(
         "setup_type": setup_type,
         "score": int(score),
         "confidence": confidence,
+        "ext_flag": ext_flag,
+        "ext_label": ext_label,
+        "ext_reason": ext_reason,
+        "next_step": next_step,
         "ltp": round(ltp, 2),
         "pct": round(pct, 2),
         "from_open": round(fo, 2),
@@ -263,7 +300,7 @@ def _score_stock(
         "ob": ob,
         "fvg": fvg,
         "reasons": reasons[:5],
-        "cautions": cautions[:2],
+        "cautions": cautions[:3],
         "src": r.get("src") or "yahoo",
     }
 
@@ -314,6 +351,7 @@ def generate(risk_budget: float = 1000.0, limit: int = 12) -> dict[str, Any]:
         bias = "MIXED"
         bias_note = "Mixed/choppy tape — favour high-score setups only with strict SL."
 
+    all_scored = buys + sells
     return {
         "time": snap.get("time"),
         "ist_time": M.now_ist().strftime("%d %b %Y, %H:%M IST"),
@@ -329,6 +367,9 @@ def generate(risk_budget: float = 1000.0, limit: int = 12) -> dict[str, Any]:
         "sell_picks": sells[:limit],
         "buy_total": len(buys),
         "sell_total": len(sells),
+        "extended_count": sum(1 for x in all_scored if x["ext_flag"] == "EXTENDED"),
+        "stretched_count": sum(1 for x in all_scored if x["ext_flag"] == "STRETCHED"),
+        "fresh_count": sum(1 for x in all_scored if x["ext_flag"] == "FRESH"),
         "disclaimer": (
             "Educational rule-based technical scanner using current system data (Yahoo Finance delayed "
             "or connected broker feed). NOT SEBI-registered investment advice or guaranteed calls. "

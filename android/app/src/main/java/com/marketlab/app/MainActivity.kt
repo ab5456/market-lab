@@ -2,15 +2,12 @@ package com.marketlab.app
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.app.PendingIntent
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.content.res.AssetManager
 import android.graphics.Color
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
@@ -25,22 +22,10 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.app.NotificationCompat
-import androidx.core.app.NotificationManagerCompat
-import androidx.core.content.ContextCompat
-import androidx.core.content.pm.PackageInfoCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
-import com.chaquo.python.Python
-import com.chaquo.python.android.AndroidPlatform
-import java.io.File
-import java.io.FileOutputStream
-import java.net.HttpURLConnection
-import java.net.ServerSocket
-import java.net.URL
 import java.util.concurrent.Executors
-import java.util.concurrent.atomic.AtomicInteger
 
 class MainActivity : AppCompatActivity() {
 
@@ -51,7 +36,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var retryBtn: Button
 
     private val executor = Executors.newSingleThreadExecutor()
-    private val notifId = AtomicInteger(1000)
     private var localPort = 8810
     private var loaded = false
     private var pendingTab: String = "picks"
@@ -59,6 +43,9 @@ class MainActivity : AppCompatActivity() {
     private val notifPermLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
     ) { granted ->
+        if (granted) {
+            MarketLabAlerts.syncBackground(this, startServiceNow = true)
+        }
         runOnUiThread {
             webView.evaluateJavascript(
                 "window.dispatchEvent(new CustomEvent('ml-notif-perm',{detail:${granted}}));",
@@ -91,7 +78,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         intent?.getStringExtra("open_tab")?.takeIf { it.isNotBlank() }?.let { pendingTab = it }
-        createNotificationChannel()
+        MarketLabAlerts.createChannels(this)
         requestNotifPermIfNeeded(silent = true)
 
         webView = findViewById(R.id.webview)
@@ -140,72 +127,35 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
-                CHANNEL_ID,
-                "Market Lab Alerts",
-                NotificationManager.IMPORTANCE_HIGH
-            ).apply {
-                description = "Trade picks, market bias flips, and option setup alerts"
-                enableVibration(true)
-                enableLights(true)
-                lightColor = Color.parseColor("#22D184")
-            }
-            val nm = getSystemService(NotificationManager::class.java)
-            nm?.createNotificationChannel(channel)
-        }
-    }
-
-    private fun hasNotifPermission(): Boolean {
-        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
-        } else {
-            NotificationManagerCompat.from(this).areNotificationsEnabled()
+    override fun onResume() {
+        super.onResume()
+        if (loaded) {
+            webView.evaluateJavascript(
+                "window.dispatchEvent(new CustomEvent('ml-alerts-refresh'));",
+                null
+            )
         }
     }
 
     private fun requestNotifPermIfNeeded(silent: Boolean = false) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !hasNotifPermission()) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !MarketLabAlerts.hasPermission(this)) {
             if (!silent || !shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)) {
                 notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
             }
         }
     }
 
-    private fun postLocalNotification(title: String, body: String, tab: String) {
-        if (!hasNotifPermission()) {
-            requestNotifPermIfNeeded(silent = false)
-            return
-        }
-        val cleanTab = tab.filter { it.isLetterOrDigit() }.ifBlank { "picks" }
-        val openIntent = Intent(this, MainActivity::class.java).apply {
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-            putExtra("open_tab", cleanTab)
-        }
-        val pi = PendingIntent.getActivity(
-            this,
-            cleanTab.hashCode(),
-            openIntent,
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-        )
-        val n = NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_stat_marketlab)
-            .setColor(Color.parseColor("#22D184"))
-            .setContentTitle(title.take(100))
-            .setContentText(body.take(240))
-            .setStyle(NotificationCompat.BigTextStyle().bigText(body.take(400)))
-            .setPriority(NotificationCompat.PRIORITY_HIGH)
-            .setAutoCancel(true)
-            .setContentIntent(pi)
-            .build()
+    private fun openAppBatterySettings() {
         try {
-            NotificationManagerCompat.from(this).notify(notifId.incrementAndGet(), n)
-        } catch (_: SecurityException) {
-            // Permission revoked meanwhile
+            val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.fromParts("package", packageName, null)
+            }
+            startActivity(intent)
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+            } catch (_: Exception) {
+            }
         }
     }
 
@@ -214,7 +164,7 @@ class MainActivity : AppCompatActivity() {
         fun isAndroidApp(): Boolean = true
 
         @JavascriptInterface
-        fun hasNotificationPermission(): Boolean = hasNotifPermission()
+        fun hasNotificationPermission(): Boolean = MarketLabAlerts.hasPermission(this@MainActivity)
 
         @JavascriptInterface
         fun requestNotificationPermission() {
@@ -223,7 +173,45 @@ class MainActivity : AppCompatActivity() {
 
         @JavascriptInterface
         fun notify(title: String, body: String, tab: String) {
-            runOnUiThread { postLocalNotification(title, body, tab) }
+            runOnUiThread {
+                if (!MarketLabAlerts.hasPermission(this@MainActivity)) {
+                    requestNotifPermIfNeeded(silent = false)
+                }
+                MarketLabAlerts.postAlert(this@MainActivity, title, body, tab)
+            }
+        }
+
+        @JavascriptInterface
+        fun setAlertConfig(json: String) {
+            MarketLabAlerts.saveConfig(this@MainActivity, json)
+        }
+
+        @JavascriptInterface
+        fun getAlertConfig(): String = MarketLabAlerts.getConfig(this@MainActivity).toString()
+
+        @JavascriptInterface
+        fun getAlertLog(): String = MarketLabAlerts.getLogJson(this@MainActivity)
+
+        @JavascriptInterface
+        fun clearAlertLog() {
+            MarketLabAlerts.clearLog(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun isBackgroundRunning(): Boolean = MarketLabAlerts.isBackgroundRunning
+
+        @JavascriptInterface
+        fun runNativeScan(): Int {
+            return if (MarketLabEngine.ready) {
+                MarketLabAlerts.runScan(this@MainActivity, localPort, manual = true)
+            } else {
+                0
+            }
+        }
+
+        @JavascriptInterface
+        fun openBatterySettings() {
+            runOnUiThread { openAppBatterySettings() }
         }
     }
 
@@ -288,91 +276,15 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun pickPort(): Int {
-        return try {
-            ServerSocket(8810).use { it.localPort }
-        } catch (_: Exception) {
-            ServerSocket(0).use { it.localPort }
-        }
-    }
-
-    private fun copyAssetsIfNeeded(assetRoot: String, destDir: File) {
-        val stamp = File(destDir, ".ml_version")
-        val current = PackageInfoCompat.getLongVersionCode(packageManager.getPackageInfo(packageName, 0)).toString()
-        if (stamp.exists() && stamp.readText().trim() == current) return
-        if (destDir.exists()) destDir.deleteRecursively()
-        destDir.mkdirs()
-        copyAssetRecursive(assets, assetRoot, destDir)
-        stamp.writeText(current)
-    }
-
-    private fun copyAssetRecursive(am: AssetManager, path: String, dest: File) {
-        val children = am.list(path) ?: return
-        if (children.isEmpty()) {
-            dest.parentFile?.mkdirs()
-            am.open(path).use { input ->
-                FileOutputStream(dest).use { output -> input.copyTo(output) }
-            }
-        } else {
-            dest.mkdirs()
-            for (child in children) {
-                copyAssetRecursive(am, "$path/$child", File(dest, child))
-            }
-        }
-    }
-
-    private fun waitUntilReady(port: Int, pyEntry: com.chaquo.python.PyObject): Boolean {
-        val deadline = System.currentTimeMillis() + 60_000L
-        while (System.currentTimeMillis() < deadline) {
-            val st = pyEntry.callAttr("get_status").toString()
-            if (st == "error") {
-                val err = pyEntry.callAttr("get_error").toString().take(420)
-                throw IllegalStateException("Engine failed:\n$err")
-            }
-            try {
-                val conn = (URL("http://127.0.0.1:$port/api/status").openConnection() as HttpURLConnection).apply {
-                    connectTimeout = 800
-                    readTimeout = 800
-                    requestMethod = "GET"
-                }
-                val code = conn.responseCode
-                conn.disconnect()
-                if (code in 200..499) return true
-            } catch (_: Exception) {
-                // Server is still warming up
-            }
-            Thread.sleep(280)
-        }
-        return false
-    }
-
     private fun bootEngine() {
         executor.execute {
             try {
-                setStatus("Preparing Market Lab assets…")
-                val webDir = File(filesDir, "web")
-                val seedDir = File(filesDir, "seed_data")
-                val dataDir = File(filesDir, "data").apply { mkdirs() }
-                copyAssetsIfNeeded("web", webDir)
-                copyAssetsIfNeeded("seed_data", seedDir)
-
-                setStatus("Starting embedded Python 3.13…")
-                if (!Python.isStarted()) {
-                    Python.start(AndroidPlatform(this))
+                localPort = MarketLabEngine.ensureStarted(applicationContext) { msg ->
+                    setStatus(msg)
                 }
-                val py = Python.getInstance()
-                val entry = py.getModule("android_entry")
-
-                localPort = pickPort()
-                setStatus("Launching NSE & Options engine…")
-                entry.callAttr("start", dataDir.absolutePath, webDir.absolutePath, seedDir.absolutePath, localPort)
-
-                val ok = waitUntilReady(localPort, entry)
-                if (!ok) {
-                    showError("Local server timed out while starting. Tap Retry.")
-                    return@execute
+                runOnUiThread {
+                    MarketLabAlerts.syncBackground(this@MainActivity, startServiceNow = true)
                 }
-
                 val targetTab = pendingTab.filter { it.isLetterOrDigit() }.ifBlank { "picks" }
                 setStatus("Opening dashboard…")
                 runOnUiThread {
@@ -387,9 +299,5 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         executor.shutdownNow()
         super.onDestroy()
-    }
-
-    companion object {
-        private const val CHANNEL_ID = "market_lab_alerts"
     }
 }

@@ -35,6 +35,7 @@ def start(data_dir: str, web_dir: str, seed_dir: str = "", port: int = 8810) -> 
     os.environ["ML_WEB_DIR"] = web_dir
     os.environ["PORT"] = str(port)
     os.environ["TZ"] = "Asia/Kolkata"
+    os.environ["ML_ANDROID"] = "1"
 
     try:
         _seed_data(Path(data_dir), Path(seed_dir) if seed_dir else Path(data_dir) / "_none")
@@ -61,3 +62,7 @@ def get_status() -> str:
 
 def get_error() -> str:
     return _STATE["error"]
+
+
+def get_port() -> int:
+    return int(_STATE["port"])

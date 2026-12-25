@@ -133,6 +133,95 @@ def record():
     (DAYS / f"{M.now_ist().date()}.json").write_text(json.dumps(d))
 
 
+_REPLAY_CACHE = {"key": None, "val": ([], {"source": "none", "date": "", "label": "No replay yet"})}
+
+
+def replay_snaps():
+    """Return (snaps, meta) for Sector Horizon replay.
+    Uses live recorded NSE snapshots when available (>=3 snaps), else builds 5-minute
+    snapshots from the latest session in Yahoo's 1-day intraday spark series."""
+    day_snaps = S["day"].get("snaps") or []
+    if len(day_snaps) >= 3:
+        today_str = M.now_ist().date().isoformat()
+        return day_snaps, {"source": "live", "date": today_str, "label": "Now · live"}
+
+    with LOCK:
+        nifty_sp = S["spark"].get("^NSEI")
+        spark_copy = dict(S["spark"])
+
+    if not nifty_sp or nifty_sp.get("closes") is None or len(nifty_sp["closes"]) < 2:
+        if day_snaps:
+            return day_snaps, {"source": "live", "date": M.now_ist().date().isoformat(), "label": "Now · live"}
+        return [], {"source": "none", "date": "", "label": "No intraday snaps yet"}
+
+    n_cl = nifty_sp["closes"].dropna()
+    last_ts = int(n_cl.index[-1].timestamp()) if len(n_cl) else 0
+    ckey = (len(spark_copy), last_ts)
+    if _REPLAY_CACHE["key"] == ckey:
+        return _REPLAY_CACHE["val"]
+
+    mins, dates = M.session_minutes(n_cl.index)
+    last_date = dates[-1]
+    n_prev = nifty_sp.get("prev")
+    if not n_prev:
+        return day_snaps, {"source": "none", "date": "", "label": "No intraday snaps yet"}
+
+    # Build 5-minute buckets for NIFTY and every sector index Yahoo carries
+    def _bucket(sp):
+        cl = sp.get("closes")
+        pv = sp.get("prev")
+        if cl is None or not pv:
+            return {}
+        cl = cl.dropna()
+        if cl.empty:
+            return {}
+        ms, ds = M.session_minutes(cl.index)
+        out = {}
+        for t, v, m, d in zip(cl.index, cl.values, ms, ds):
+            if d != last_date or not (0 <= int(m) <= 375):
+                continue
+            b = int(m) // 5 * 5
+            out[b] = round((float(v) / float(pv) - 1.0) * 100.0, 2)
+        return out
+
+    nifty_b = _bucket(nifty_sp)
+    sec_b = {}
+    for sec in U.SECTORS:
+        ys = U.YAHOO.get(sec["index"])
+        if ys and ys in spark_copy:
+            b = _bucket(spark_copy[ys])
+            if b:
+                sec_b[sec["name"]] = b
+
+    all_ms = sorted(set(nifty_b.keys()))
+    snaps = []
+    last_sec = {}
+    for m in all_ms:
+        cur = {}
+        for sname, mp in sec_b.items():
+            if m in mp:
+                last_sec[sname] = mp[m]
+            if sname in last_sec:
+                cur[sname] = last_sec[sname]
+        snaps.append({"m": m, "nifty": nifty_b.get(m), "sec": cur})
+
+    if len(snaps) < 2:
+        res = (day_snaps, {"source": "none", "date": "", "label": "No intraday snaps yet"})
+    else:
+        is_today = (last_date == M.now_ist().date())
+        if is_today and M.is_open():
+            label = "Now · live"
+            src = "live"
+        else:
+            label = f"Close · {last_date.strftime('%d %b')}"
+            src = "session"
+        res = (snaps, {"source": src, "date": last_date.isoformat(), "label": label})
+
+    _REPLAY_CACHE["key"] = ckey
+    _REPLAY_CACHE["val"] = res
+    return res
+
+
 def run(log=print):
     last = {"idx": 0, "watch": 0, "members": 0, "fast": 0, "day": None}
     while True:
@@ -143,6 +232,15 @@ def run(log=print):
                 S["day"] = json.loads(p.read_text()) if p.exists() else {"snaps": []}
                 last["day"] = today
             live = M.is_open()
+            # Fetch Yahoo spark early so Horizon & Replay populate right away on startup
+            if time.time() > S["slow_until"] and (live or time.time() - last["fast"] > 300):
+                ys = list(dict.fromkeys(U.YAHOO.values()))
+                if time.time() < S["focus_until"]:
+                    ys += [s + ".NS" for s in S["focus"]]
+                got = spark(ys)
+                with LOCK:
+                    S["spark"].update(got)
+                last["fast"] = time.time()
             if time.time() - last["idx"] >= (15 if live else 300):
                 S["indices"] = all_indices() or S["indices"]
                 last["idx"] = time.time()
@@ -159,14 +257,6 @@ def run(log=print):
                     time.sleep(0.3)
                 S["members"] = mem or S["members"]
                 last["members"] = time.time()
-            if time.time() > S["slow_until"] and (live or time.time() - last["fast"] > 300):
-                ys = list(dict.fromkeys(U.YAHOO.values()))
-                if time.time() < S["focus_until"]:
-                    ys += [s + ".NS" for s in S["focus"]]
-                got = spark(ys)
-                with LOCK:
-                    S["spark"].update(got)
-                last["fast"] = time.time()
             record()
             S["time"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         except Exception as e:

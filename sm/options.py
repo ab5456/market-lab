@@ -10,12 +10,16 @@ OI, IV, and lot sizes with your broker before placing any trade.
 """
 from __future__ import annotations
 
+import gzip
 import http.cookiejar
 import json
 import math
+import os
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
+import zlib
 from datetime import datetime
 from typing import Any
 
@@ -84,33 +88,109 @@ def _fetch_yahoo_quote(yahoo_sym: str) -> dict[str, float | None]:
     }
 
 
-def _try_nse_chain(symbol: str) -> dict[str, Any] | None:
-    """Attempt live NSE Option Chain (cookie warmup + API). Returns None if blocked."""
+def _http_get_decoded(opener: urllib.request.OpenerDirector, url: str, headers: dict[str, str], timeout: float) -> tuple[int, bytes]:
+    req = urllib.request.Request(url, headers=headers)
+    with opener.open(req, timeout=timeout) as resp:
+        data = resp.read()
+        enc = (resp.headers.get("Content-Encoding") or "").lower()
+        if "gzip" in enc:
+            data = gzip.decompress(data)
+        elif "deflate" in enc:
+            try:
+                data = zlib.decompress(data)
+            except zlib.error:
+                data = zlib.decompress(data, -zlib.MAX_WBITS)
+        return resp.status, data
+
+
+def _try_nse_chain(symbol: str) -> tuple[dict[str, Any] | None, str]:
+    """Attempt live NSE Option Chain (cookie warmup + v3 API, then legacy fallback).
+    Returns (payload_or_none, error_reason)."""
+    jar = http.cookiejar.CookieJar()
+    opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    base_headers = {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept-Language": "en-IN,en;q=0.9,en-US;q=0.8",
+        "Accept-Encoding": "gzip, deflate",
+    }
+    html_headers = {
+        **base_headers,
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    }
+    api_headers = {
+        **base_headers,
+        "Accept": "application/json,text/plain,*/*",
+        "Referer": "https://www.nseindia.com/option-chain",
+    }
+    errors: list[str] = []
+
     try:
-        jar = http.cookiejar.CookieJar()
-        opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
-        headers = {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36",
-            "Accept": "application/json,text/plain,*/*",
-            "Accept-Language": "en-US,en;q=0.9",
-        }
-        req1 = urllib.request.Request("https://www.nseindia.com/option-chain", headers=headers)
-        with opener.open(req1, timeout=6) as _:
-            pass
-        req2 = urllib.request.Request(
-            f"https://www.nseindia.com/api/option-chain-indices?symbol={symbol}",
-            headers={**headers, "Referer": "https://www.nseindia.com/option-chain"},
-        )
-        with opener.open(req2, timeout=8) as resp:
-            raw = json.loads(resp.read())
+        _http_get_decoded(opener, "https://www.nseindia.com/option-chain", html_headers, timeout=7)
+    except Exception as e:
+        errors.append(f"warmup: {str(e)[:40]}")
+
+    # 1. Try current NSE Option Chain v3 API (contract-info -> option-chain-v3)
+    try:
+        info_url = f"https://www.nseindia.com/api/option-chain-contract-info?symbol={urllib.parse.quote(symbol)}"
+        _, info_bytes = _http_get_decoded(opener, info_url, api_headers, timeout=7)
+        info = json.loads(info_bytes.decode("utf-8", errors="replace"))
+        expiries = info.get("expiryDates") or []
+        if expiries:
+            expiry = expiries[0]
+            v3_url = (
+                f"https://www.nseindia.com/api/option-chain-v3?type=Indices"
+                f"&symbol={urllib.parse.quote(symbol)}&expiry={urllib.parse.quote(expiry)}"
+            )
+            _, v3_bytes = _http_get_decoded(opener, v3_url, api_headers, timeout=9)
+            raw = json.loads(v3_bytes.decode("utf-8", errors="replace"))
+            records = raw.get("records") or {}
+            data = records.get("data") or []
+            spot = float(records.get("underlyingValue") or 0)
+            if data and spot > 0:
+                records.setdefault("expiryDates", expiries)
+                return {"records": records, "expiry": expiry, "spot": spot, "endpoint": "v3"}, ""
+            errors.append("v3: empty records")
+        else:
+            errors.append("v3: no expiryDates")
+    except urllib.error.HTTPError as e:
+        errors.append(f"v3: HTTP {e.code}")
+    except Exception as e:
+        errors.append(f"v3: {str(e)[:40]}")
+
+    # 2. Legacy option-chain-indices endpoint fallback
+    try:
+        leg_url = f"https://www.nseindia.com/api/option-chain-indices?symbol={urllib.parse.quote(symbol)}"
+        _, leg_bytes = _http_get_decoded(opener, leg_url, api_headers, timeout=8)
+        raw = json.loads(leg_bytes.decode("utf-8", errors="replace"))
         records = raw.get("records") or {}
         data = records.get("data") or []
         expiries = records.get("expiryDates") or []
-        if not data or not expiries:
-            return None
-        return {"records": records, "expiry": expiries[0], "spot": float(records.get("underlyingValue") or 0)}
-    except Exception:
-        return None
+        spot = float(records.get("underlyingValue") or 0)
+        if data and expiries and spot > 0:
+            return {"records": records, "expiry": expiries[0], "spot": spot, "endpoint": "legacy"}, ""
+        errors.append("legacy: empty records")
+    except urllib.error.HTTPError as e:
+        errors.append(f"legacy: HTTP {e.code}")
+    except Exception as e:
+        errors.append(f"legacy: {str(e)[:40]}")
+
+    return None, "; ".join(errors[-2:]) if errors else "unavailable"
+
+
+def probe_nse(symbol: str = "NIFTY") -> dict[str, Any]:
+    """Quick connectivity check used by /api/nse/check."""
+    data, err = _try_nse_chain(symbol)
+    if data:
+        return {
+            "option_chain": True,
+            "oc_status": 200,
+            "oc_endpoint": data.get("endpoint") or "v3",
+            "oc_expiry": data.get("expiry"),
+        }
+    return {
+        "option_chain": False,
+        "oc_error": err or "blocked",
+    }
 
 
 def _compute_max_pain(rows: list[dict[str, Any]]) -> int:
@@ -150,7 +230,8 @@ def _build_from_nse(symbol: str, nse: dict[str, Any], vix: float, sm_idx: dict[s
     t_years = dte / 365.0
     by_strike: dict[int, dict[str, Any]] = {}
     for item in nse["records"]["data"]:
-        if item.get("expiryDate") != expiry_str:
+        item_exp = item.get("expiryDate") or expiry_str
+        if item_exp != expiry_str:
             continue
         k = int(item.get("strikePrice") or 0)
         if abs(k - atm) > step * 10:
@@ -490,13 +571,14 @@ def get_chain(symbol: str = "NIFTY") -> dict[str, Any]:
     except Exception:
         vix, vix_pct = 13.5, 0.0
 
-    # Try live NSE Option Chain first
+    # Try live NSE Option Chain first (v3 API, then legacy fallback)
     delay_sec = sm_idx.get("delay")
     from_open = float(sm_idx.get("from_open") or 0)
-    nse = _try_nse_chain(sym)
+    nse, nse_err = _try_nse_chain(sym)
     if nse and nse.get("spot"):
         source = "nse_live"
-        source_label = "LIVE NSE OPTION CHAIN"
+        ep = nse.get("endpoint") or "v3"
+        source_label = f"LIVE NSE OPTION CHAIN ({ep.upper()})"
         rows, spot, expiry_iso, dte = _build_from_nse(sym, nse, vix, sm_idx)
         prev_close = float(sm_idx.get("prev") or spot)
         spot_pct = float(sm_idx.get("pct") or 0)
@@ -537,11 +619,39 @@ def get_chain(symbol: str = "NIFTY") -> dict[str, Any]:
         setup_ctx["from_open"] = from_open
     setups = _build_setups(sym, spot, vix, dte, cfg["lot_size"], atm, step, rows, pcr, call_wall, put_wall, setup_ctx)
 
+    is_android = os.environ.get("ML_ANDROID") == "1" or "com.marketlab.app" in str(M.DATA)
+    is_cloud_run = bool(os.environ.get("K_SERVICE"))
+    if source == "nse_live":
+        disclaimer = (
+            f"Live exchange OI, LTP & IV fetched directly from NSE Option Chain API ({nse.get('endpoint') or 'v3'}). "
+            "Educational only — NOT SEBI-registered advice."
+        )
+    elif is_android:
+        disclaimer = (
+            f"Live NSE Option Chain could not be loaded right now ({nse_err or 'blocked/unavailable'}), "
+            "so OI/LTP/Greeks above are Black-Scholes estimates derived from real Spot + real India VIX. "
+            "NSE may return errors on holidays, closed hours, or mobile network restrictions. "
+            "Educational only — NOT SEBI-registered advice."
+        )
+    elif is_cloud_run:
+        disclaimer = (
+            f"On Cloud Run (GCP IPs), NSE blocks direct option-chain requests ({nse_err or 'HTTP 403'}), "
+            "so OI/LTP/Greeks above are Black-Scholes estimates derived from real Spot + real India VIX. "
+            "Educational only — NOT SEBI-registered advice."
+        )
+    else:
+        disclaimer = (
+            f"Live NSE Option Chain unavailable right now ({nse_err or 'unavailable'}), "
+            "so OI/LTP/Greeks above are Black-Scholes estimates derived from real Spot + real India VIX. "
+            "Educational only — NOT SEBI-registered advice."
+        )
+
     out = {
         "symbol": sym,
         "label": cfg["label"],
         "source": source,
         "source_label": source_label,
+        "nse_error": nse_err if source == "model" else "",
         "ist_time": M.now_ist().strftime("%d %b %Y, %H:%M IST"),
         "spot": round(spot, 2),
         "prev_close": round(prev_close, 2),
@@ -567,13 +677,7 @@ def get_chain(symbol: str = "NIFTY") -> dict[str, Any]:
         "structure": (sm_idx.get("read") or {}).get("struct"),
         "setups": setups,
         "chain": rows,
-        "disclaimer": (
-            "On Cloud Run (GCP IPs), NSE blocks direct option-chain requests (HTTP 403), so OI/LTP/Greeks "
-            "above are Black-Scholes estimates derived from real Spot + real India VIX. Run Market Lab locally "
-            "on your PC to fetch live NSE exchange OI automatically. Educational only — NOT SEBI-registered advice."
-            if source == "model"
-            else "Live data fetched directly from NSE Option Chain API. Educational only — NOT SEBI-registered advice."
-        ),
+        "disclaimer": disclaimer,
     }
     _CACHE[sym] = (time.time(), out)
     return out

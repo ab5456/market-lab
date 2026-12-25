@@ -178,13 +178,13 @@ def rel_chart(a, b, items):
 
 def horizon(rng):
     rk, vals = ranks_now(rng)
-    first = L.S["day"]["snaps"][0]["sec"] if L.S["day"]["snaps"] else {}
-    rk_open = {k: i + 1 for i, k in enumerate(sorted(first, key=lambda k: -first[k]))} if first else {}
-    snaps = L.S["day"]["snaps"]
+    snaps, replay_meta = L.replay_snaps() if rng == "today" else ([], {"source": "none", "date": "", "label": ""})
+    first = snaps[0]["sec"] if snaps else {}
+    rk_open = {k: i + 1 for i, k in enumerate(sorted(first, key=lambda k: -(first[k] if first[k] is not None else -1e9)))} if first else {}
     secs = []
     for sec in U.SECTORS:
         mem = sec_members(sec)
-        size = sum((L.S["stocks"].get(s) or {}).get("ffmc", 0) for s in mem)
+        size = sum(((L.S["stocks"].get(s) or {}).get("ffmc") or 0) for s in mem)
         ix = L.index_value(sec["index"])
         v = vals.get(sec["name"])
         trail = None
@@ -219,7 +219,8 @@ def horizon(rng):
         chart = {"dates": dates, "a": [r2(x) for x in c], "pins": pins(mk + news, dates)}
     return {"range": rng, "nifty": {"v": r2(nifty_move(rng)), "last": L.index_value("NIFTY 50").get("last")}, "sectors": secs, "groups": U.GROUPS,
             "climb": climb, "themes": themes() if rng == "today" else [], "news": news[:14], "chart": chart,
-            "snaps": [{"m": s["m"], "nifty": s["nifty"]} for s in snaps]}
+            "snaps": [{"m": s["m"], "nifty": s["nifty"]} for s in snaps],
+            "replay_source": replay_meta["source"], "replay_date": replay_meta["date"], "replay_label": replay_meta["label"]}
 
 
 def stock_row(s, c=None):
@@ -235,6 +236,11 @@ def stock_row(s, c=None):
             "vol_ratio": r2(vr), "high52": r2(c.get("high52") or st.get("high52")), "dma50": r2(st.get("dma50"))}
 
 
+def _safe_med(vals):
+    clean = [x for x in vals if x is not None and not (isinstance(x, float) and np.isnan(x))]
+    return r2(np.median(clean)) if clean else None
+
+
 def sector_view(name, rng):
     sec = next((x for x in U.SECTORS if x["name"].lower() == name.lower()), None)
     if not sec:
@@ -246,18 +252,18 @@ def sector_view(name, rng):
     groups = {}
     for r in rows:
         groups.setdefault(r["group"], []).append(r)
-    glist = [{"name": g, "n": len(v), "mid": r2(np.median([r["pct"] for r in v if r["pct"] is not None])), "above50": sum(r["above50"] for r in v),
+    glist = [{"name": g, "n": len(v), "mid": _safe_med([r["pct"] for r in v]), "above50": sum(1 for r in v if r["above50"]),
               "stocks": sorted(v, key=lambda r: -(r["mcap"] or 0))} for g, v in groups.items()]
-    glist.sort(key=lambda g: -sum(r["mcap"] or 0 for r in g["stocks"]))
+    glist.sort(key=lambda g: -sum((r["mcap"] or 0) for r in g["stocks"]))
     if len(glist) > 6:     # small groups fold into one
         rest = [r for g in glist[5:] for r in g["stocks"]]
-        glist = glist[:5] + [{"name": "Other index members", "n": len(rest), "mid": r2(np.median([r["pct"] for r in rest])),
-                              "above50": sum(r["above50"] for r in rest), "stocks": rest}]
+        glist = glist[:5] + [{"name": "Other index members", "n": len(rest), "mid": _safe_med([r["pct"] for r in rest]),
+                              "above50": sum(1 for r in rest if r["above50"]), "stocks": rest}]
     ix = L.index_value(sec["index"])
     rk, vals = ranks_now("today")
     snaps = L.S["day"]["snaps"]
     first = snaps[0]["sec"] if snaps else {}
-    rk_open = sorted(first, key=lambda k: -first[k]).index(sec["name"]) + 1 if sec["name"] in first else None
+    rk_open = sorted(first, key=lambda k: -(first[k] if first[k] is not None else -1e9)).index(sec["name"]) + 1 if sec["name"] in first else None
     # stocks the sector index holds that NSE's classification files under another sector
     ix_mem = set((L.S["members"].get(sec["index"]) or {}).keys())
     own = set(U.members(sec))
@@ -276,7 +282,7 @@ def sector_view(name, rng):
     news = N.sector(sec["name"])
     for h in news:
         h["since"] = since(sec["name"], h["time"])
-    mid = r2(np.median([r["pct"] for r in rows if r["pct"] is not None])) if rows else None
+    mid = _safe_med([r["pct"] for r in rows])
     nifty_pe = (L.S["indices"].get("NIFTY 50") or {}).get("pe")
     return {"name": sec["name"], "index": sec["index"], "group": sec["group"],
             "ix": {"last": ix.get("last"), "pct": ix.get("pct"), "w1": r2(sector_move(sec, "w1")), "m1": r2(sector_move(sec, "m1")),
@@ -284,8 +290,8 @@ def sector_view(name, rng):
             "nifty": {"pct": r2(nifty_move("today")), "w1": r2(nifty_move("w1")), "m1": r2(nifty_move("m1")), "m3": r2(nifty_move("m3")), "pe": nifty_pe},
             "rank": rk.get(sec["name"]), "rank_open": rk_open, "n": len(rows), "middle": mid, "groups": glist, "others": others[:14],
             "rank_hist": rank_history(sec["name"]),
-            "inside": {"above50": sum(r["above50"] for r in rows), "above50_wk": wk_above, "rose_week": sum((r["w1"] or 0) > 0 for r in rows),
-                       "near_high": sum(r["near_high"] for r in rows), "busy": sum((r["vol_ratio"] or 0) > 1.5 for r in rows), "n": len(rows)},
+            "inside": {"above50": sum(1 for r in rows if r["above50"]), "above50_wk": wk_above, "rose_week": sum(1 for r in rows if (r["w1"] or 0) > 0),
+                       "near_high": sum(1 for r in rows if r["near_high"]), "busy": sum(1 for r in rows if (r["vol_ratio"] or 0) > 1.5), "n": len(rows)},
             "movers": sorted([r for r in rows if r["w1"] is not None], key=lambda r: -r["w1"])[:6],
             "laggards": sorted([r for r in rows if r["w1"] is not None], key=lambda r: r["w1"])[:4],
             "news": news[:10], "chart": rel_chart(ser, nifty_hist(), news)}
@@ -510,26 +516,17 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(OPT.get_chain(q.get("sym", "NIFTY").upper()))
             if u.path == "/api/nse/check":
                 def _check_nse():
-                    import http.cookiejar, urllib.request
-                    res = {"option_chain": False, "nifty500_csv": False, "detail": ""}
-                    hdrs = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126.0 Safari/537.36", "Accept": "application/json,text/plain,*/*"}
-                    try:
-                        jar = http.cookiejar.CookieJar()
-                        op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
-                        with op.open(urllib.request.Request("https://www.nseindia.com/option-chain", headers=hdrs), timeout=6) as _:
-                            pass
-                        with op.open(urllib.request.Request("https://www.nseindia.com/api/option-chain-indices?symbol=NIFTY", headers={**hdrs, "Referer": "https://www.nseindia.com/option-chain"}), timeout=8) as r:
-                            res["option_chain"] = (r.status == 200)
-                            res["oc_status"] = r.status
-                    except Exception as e:
-                        res["oc_error"] = str(e)[:80]
+                    import urllib.request
+                    res = OPT.probe_nse("NIFTY")
+                    hdrs = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36", "Accept": "text/csv,text/plain,*/*"}
                     try:
                         with urllib.request.urlopen(urllib.request.Request("https://nsearchives.nseindia.com/content/indices/ind_nifty500list.csv", headers=hdrs), timeout=6) as r2:
                             res["nifty500_csv"] = (r2.status == 200)
                             res["csv_status"] = r2.status
                     except Exception as e:
+                        res["nifty500_csv"] = False
                         res["csv_error"] = str(e)[:80]
-                    res["ok"] = res["option_chain"] or res["nifty500_csv"]
+                    res["ok"] = bool(res.get("option_chain") or res.get("nifty500_csv"))
                     return res
                 return self.send_json(cached("nse_check", 45, _check_nse))
             # Smart Money replay: any saved past session, minute by minute

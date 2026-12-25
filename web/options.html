@@ -199,7 +199,8 @@ function render() {
   const srcEl = $("opSrc");
   srcEl.className = "op-src " + (d.source === "nse_live" ? "live" : "model");
   const delayTxt = d.delay_sec && d.delay_sec > 1800 ? ` · Spot data ~${Math.round(d.delay_sec / 3600)}h old (holiday/closed)` : "";
-  srcEl.innerHTML = `<span><strong>${esc(d.source_label)}</strong>${delayTxt}</span><span>Expiry: <strong>${esc(d.expiry)}</strong> (${d.dte} DTE) · Lot: <strong>${d.lot_size}</strong></span>`;
+  const errTxt = d.source === "model" && d.nse_error ? ` · NSE: ${esc(d.nse_error)}` : "";
+  srcEl.innerHTML = `<span><strong>${esc(d.source_label)}</strong>${errTxt}${delayTxt}</span><span>Expiry: <strong>${esc(d.expiry)}</strong> (${d.dte} DTE) · Lot: <strong>${d.lot_size}</strong></span>`;
 
   const stTxt = d.structure ? `${d.structure.type} ${d.structure.dir.toUpperCase()}` : "Neutral";
   $("opKpis").innerHTML = `

@@ -55,11 +55,11 @@ html.dark body>*:not(#smart-host):not(#picks-host):not(#options-host):not(#app-s
 html.dark #alertm{--bg:#0c1018;--bg2:#121824;--ln:rgba(255,255,255,.11);--tx:#f1f5f9;--mut:#94a3b8;--ac:#3b82f6;--ok:#22d184;--okbg:rgba(34,209,132,.14);--er:#ff4d6d;--erbg:rgba(255,77,109,.14)}
 #alertm.on{display:flex}
 #alertm *{box-sizing:border-box}
-#alertm .abox{width:min(480px,100%);max-height:90vh;overflow:auto;background:var(--bg);border:1px solid var(--ln);border-radius:16px;box-shadow:0 30px 90px -20px rgba(0,0,0,.75)}
-#alertm .ahd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--ln)}
+#alertm .abox{width:min(480px,100%);max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--bg);border:1px solid var(--ln);border-radius:16px;box-shadow:0 30px 90px -20px rgba(0,0,0,.75)}
+#alertm .ahd{flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--ln);background:var(--bg)}
 #alertm .ahd h2{margin:0;font-size:16.5px;font-weight:800}
-#alertm .ax{border:0;background:none;color:var(--mut);font-size:24px;line-height:1;padding:2px 8px;cursor:pointer;border-radius:8px}
-#alertm .abd{padding:14px 16px;display:grid;gap:12px}
+#alertm .ax{border:0;background:none;color:var(--mut);font-size:26px;line-height:1;padding:4px 10px;cursor:pointer;border-radius:8px;touch-action:manipulation}
+#alertm .abd{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:14px 16px 20px;display:grid;gap:12px}
 #alertm .acard{background:var(--bg2);border:1px solid var(--ln);border-radius:12px;padding:11px 12px;display:grid;gap:8px}
 #alertm .arow{display:flex;align-items:center;justify-content:space-between;gap:10px}
 #alertm .arow label{font-weight:600;font-size:13px;cursor:pointer;flex:1}
@@ -69,12 +69,13 @@ html.dark #alertm{--bg:#0c1018;--bg2:#121824;--ln:rgba(255,255,255,.11);--tx:#f1
 #alertm .abtn{border:1px solid var(--ln);background:var(--bg);color:var(--tx);border-radius:9px;padding:8px 12px;font:700 12.5px Inter,sans-serif;cursor:pointer;touch-action:manipulation}
 #alertm .abtn.p{background:#2563eb;border-color:#2563eb;color:#fff}
 #alertm .abtn.g{background:#16a34a;border-color:#16a34a;color:#fff}
-#alertm .abdg{font:700 10.5px Inter,sans-serif;padding:2px 8px;border-radius:999px}
+#alertm .abdg{font:700 10.5px Inter,sans-serif;padding:2px 8px;border-radius:999px;white-space:nowrap}
 #alertm .abdg.ok{background:var(--okbg);color:var(--ok)}
 #alertm .abdg.er{background:var(--erbg);color:var(--er)}
-#alertm .alog{max-height:150px;overflow:auto;display:grid;gap:6px;font-size:11.5px}
+#alertm .alog{display:grid;gap:6px;font-size:11.5px}
 #alertm .alog div{padding:6px 8px;background:var(--bg);border:1px solid var(--ln);border-radius:8px}
 #alertm .alog small{color:var(--mut);display:block;font-size:10.5px}
+body.modal-open{overflow:hidden;touch-action:none}
 /* pure black page in dark mode: the inverted parts get a white base, which turns black */
 html.dark .section:not(#smart-host):not(#picks-host):not(#options-host){background:#fff;isolation:isolate}
 html.dark #src{background:#000;border-bottom:1px solid rgba(255,255,255,.08)}
@@ -267,7 +268,9 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
     <div class="arow"><label>Phone Notification Permission<small id="al-perm-txt">Checking…</small></label><button class="abtn g" id="al-perm-btn" type="button">Enable</button></div>
    </div>
    <div class="acard">
-    <div class="arow"><label for="al-on">Local Alerts Enabled<small>Checks every 60s while app is open / in recent apps</small></label><input id="al-on" type="checkbox"></div>
+    <div class="arow"><label for="al-on">Local Alerts Enabled<small>Master switch for stock &amp; option alerts</small></label><input id="al-on" type="checkbox"></div>
+    <div class="arow" id="al-bg-row"><label for="al-bg">Background Scanner (When Closed)<small id="al-bg-st">Scans every 2 min in market hours &amp; 15m backup when minimized or swiped away</small></label><input id="al-bg" type="checkbox"></div>
+    <div id="al-bg-note" style="display:none;font-size:11px;color:var(--mut);line-height:1.4">Android 15 limits continuous sync to ~6 hrs/day (covers market hours). Set battery to <b>Unrestricted</b> so the phone doesn't stop alerts.</div>
     <div class="arow"><label for="al-picks">Fresh High-Score Picks<small>Alert on BUY/SELL setups marked FRESH</small></label><input id="al-picks" type="checkbox"></div>
     <div class="arow"><label for="al-score">Minimum Score Threshold<small>50 to 95 (recommended: 70)</small></label><input id="al-score" type="number" min="50" max="95" step="5" value="70" inputmode="numeric"></div>
     <div class="arow"><label for="al-bias">Market Bias Flip<small>Alert when bias changes (BULLISH / BEARISH / MIXED)</small></label><input id="al-bias" type="checkbox"></div>
@@ -275,6 +278,7 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">
      <button class="abtn p" id="al-test" type="button" style="flex:1">Send Test Alert</button>
      <button class="abtn" id="al-check" type="button">Scan Now</button>
+     <button class="abtn" id="al-batt-btn" type="button" style="display:none;width:100%">Open App Battery Settings (Allow Background)</button>
     </div>
    </div>
    <div class="acard">
@@ -639,14 +643,18 @@ if ("serviceWorker" in navigator) {
   const KEY_CFG = "ml-alerts-cfg";
   const KEY_LOG = "ml-alerts-log";
   const KEY_SEEN = "ml-alerts-seen";
-  const defaults = {on: true, picks: true, score: 70, bias: true, opt: true};
+  const defaults = {on: true, bg: true, picks: true, score: 70, bias: true, opt: true};
   const loadJson = (k, fb) => { try { return JSON.parse(localStorage.getItem(k) || "") || fb; } catch (e) { return fb; } };
   const saveJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+  const isNative = () => !!(window.MLAndroid && typeof window.MLAndroid.notify === "function");
+  const hasBgBridge = () => isNative() && typeof window.MLAndroid.setAlertConfig === "function";
   let cfg = {...defaults, ...loadJson(KEY_CFG, {})};
+  if (hasBgBridge()) {
+    try { cfg = {...defaults, ...JSON.parse(window.MLAndroid.getAlertConfig() || "{}")}; } catch (e) {}
+  }
   let log = loadJson(KEY_LOG, []);
   let seen = loadJson(KEY_SEEN, {day: "", keys: {}, lastBias: "", lastBiasAt: 0, lastOpt: "", lastOptAt: 0});
 
-  const isNative = () => !!(window.MLAndroid && typeof window.MLAndroid.notify === "function");
   const hasPerm = () => {
     if (isNative()) { try { return !!window.MLAndroid.hasNotificationPermission(); } catch (e) { return false; } }
     return "Notification" in window && Notification.permission === "granted";
@@ -657,14 +665,17 @@ if ("serviceWorker" in navigator) {
 
   function fire(title, body, tab) {
     const t = tab || "picks";
-    log.unshift({title, body, tab: t, time: istClock()});
-    log = log.slice(0, 12);
-    saveJson(KEY_LOG, log);
-    renderLog();
     if (isNative()) {
       try { window.MLAndroid.notify(title, body, t); } catch (e) {}
-    } else if ("Notification" in window && Notification.permission === "granted") {
-      try { new Notification(title, {body, icon: "/icons/icon-192.png"}); } catch (e) {}
+      setTimeout(renderLog, 250);
+    } else {
+      log.unshift({title, body, tab: t, time: istClock()});
+      log = log.slice(0, 12);
+      saveJson(KEY_LOG, log);
+      renderLog();
+      if ("Notification" in window && Notification.permission === "granted") {
+        try { new Notification(title, {body, icon: "/icons/icon-192.png"}); } catch (e) {}
+      }
     }
   }
 
@@ -673,11 +684,32 @@ if ("serviceWorker" in navigator) {
     const txt = $("al-perm-txt"), btn = $("al-perm-btn");
     if (txt) txt.textContent = ok ? (isNative() ? "Enabled (native Android notifications)" : "Enabled (browser notifications)") : "Not allowed yet — tap Enable";
     if (btn) btn.style.display = ok ? "none" : "";
+    const bgRow = $("al-bg-row"), bgNote = $("al-bg-note"), battBtn = $("al-batt-btn"), bgSt = $("al-bg-st");
+    if (hasBgBridge()) {
+      if (bgRow) bgRow.style.display = "";
+      if (bgNote) bgNote.style.display = "";
+      if (battBtn) battBtn.style.display = "";
+      let running = false;
+      try { running = !!window.MLAndroid.isBackgroundRunning(); } catch (e) {}
+      if (bgSt) bgSt.textContent = (cfg.bg && cfg.on && ok)
+        ? (running ? "ACTIVE · scanning even when minimized or closed (2 min market hrs, 15m backup)" : "Scheduled · starts after permission/next refresh")
+        : "Off · alerts only work while app is open";
+    } else {
+      if (bgRow) bgRow.style.display = "none";
+      if (bgNote) bgNote.style.display = "none";
+      if (battBtn) battBtn.style.display = "none";
+    }
   }
 
   function renderLog() {
     const el = $("al-log");
     if (!el) return;
+    if (hasBgBridge()) {
+      try {
+        const nativeLog = JSON.parse(window.MLAndroid.getAlertLog() || "[]");
+        if (Array.isArray(nativeLog)) log = nativeLog;
+      } catch (e) {}
+    }
     el.innerHTML = log.length
       ? log.map(x => `<div><b>${esc(x.title)}</b><br>${esc(x.body)}<small>${esc(x.time)} IST · tab #${esc(x.tab)}</small></div>`).join("")
       : '<div style="color:var(--mut)">No alerts triggered yet.</div>';
@@ -685,6 +717,7 @@ if ("serviceWorker" in navigator) {
 
   function syncInputs() {
     $("al-on").checked = !!cfg.on;
+    if ($("al-bg")) $("al-bg").checked = !!cfg.bg;
     $("al-picks").checked = !!cfg.picks;
     $("al-score").value = cfg.score;
     $("al-bias").checked = !!cfg.bias;
@@ -695,11 +728,16 @@ if ("serviceWorker" in navigator) {
 
   function saveCfg() {
     cfg.on = $("al-on").checked;
+    if ($("al-bg")) cfg.bg = $("al-bg").checked;
     cfg.picks = $("al-picks").checked;
     cfg.score = Math.max(50, Math.min(95, Number($("al-score").value || 70)));
     cfg.bias = $("al-bias").checked;
     cfg.opt = $("al-opt").checked;
     saveJson(KEY_CFG, cfg);
+    if (hasBgBridge()) {
+      try { window.MLAndroid.setAlertConfig(JSON.stringify(cfg)); } catch (e) {}
+    }
+    setTimeout(syncPerm, 250);
   }
 
   async function checkNse() {
@@ -708,8 +746,9 @@ if ("serviceWorker" in navigator) {
     el.textContent = "Checking NSE Option Chain & Nifty 500 directly from this device…";
     try {
       const d = await (await fetch("/api/nse/check", {cache: "no-store"})).json();
-      const oc = d.option_chain ? '<span class="abdg ok">LIVE 200</span>' : `<span class="abdg er">BLOCKED${d.oc_error ? " · " + esc(d.oc_error.slice(0, 28)) : ""}</span>`;
-      const csv = d.nifty500_csv ? '<span class="abdg ok">LIVE 200</span>' : `<span class="abdg er">BLOCKED${d.csv_error ? " · " + esc(d.csv_error.slice(0, 28)) : ""}</span>`;
+      const ep = d.oc_endpoint ? " " + esc(d.oc_endpoint.toUpperCase()) : "";
+      const oc = d.option_chain ? `<span class="abdg ok">LIVE 200${ep}</span>` : `<span class="abdg er">FAIL${d.oc_error ? " · " + esc(d.oc_error.slice(0, 32)) : ""}</span>`;
+      const csv = d.nifty500_csv ? '<span class="abdg ok">LIVE 200</span>' : `<span class="abdg er">FAIL${d.csv_error ? " · " + esc(d.csv_error.slice(0, 28)) : ""}</span>`;
       el.innerHTML = `<div style="display:grid;gap:6px"><div class="arow"><span>NSE Option Chain</span>${oc}</div><div class="arow"><span>NSE Nifty 500 List</span>${csv}</div></div>`;
     } catch (e) {
       el.textContent = "Check failed: " + e.message;
@@ -718,6 +757,7 @@ if ("serviceWorker" in navigator) {
 
   async function scan(manual) {
     if (!cfg.on && !manual) return;
+    if (!manual && hasBgBridge() && cfg.bg && hasPerm()) return; // native service handles automated scans
     const today = istDay(), now = Date.now(), cooldown = 15 * 60 * 1000;
     if (seen.day !== today) seen = {day: today, keys: {}, lastBias: "", lastBiasAt: 0, lastOpt: "", lastOptAt: 0};
     let found = 0;
@@ -778,22 +818,34 @@ if ("serviceWorker" in navigator) {
   document.getElementById("srcalerts")?.addEventListener("click", window.mlOpenAlerts);
   document.getElementById("nav-alerts")?.addEventListener("click", window.mlOpenAlerts);
   m.addEventListener("click", e => { if (e.target === m || e.target.hasAttribute("data-aclose")) closeAlerts(); });
-  ["al-on", "al-picks", "al-score", "al-bias", "al-opt"].forEach(id => $(id)?.addEventListener("change", saveCfg));
+  ["al-on", "al-bg", "al-picks", "al-score", "al-bias", "al-opt"].forEach(id => $(id)?.addEventListener("change", saveCfg));
   $("al-nse-btn")?.addEventListener("click", checkNse);
   $("al-perm-btn")?.addEventListener("click", async () => {
     if (isNative()) { window.MLAndroid.requestNotificationPermission(); }
     else if ("Notification" in window) { await Notification.requestPermission().catch(() => {}); }
     setTimeout(syncPerm, 400);
   });
+  $("al-batt-btn")?.addEventListener("click", () => {
+    if (hasBgBridge()) { try { window.MLAndroid.openBatterySettings(); } catch (e) {} }
+  });
   $("al-test")?.addEventListener("click", () => {
     fire("Market Lab Test Alert", "Local phone notifications are working! You'll get alerts for fresh picks & option shifts.", "picks");
   });
   $("al-check")?.addEventListener("click", () => scan(true));
-  $("al-clear")?.addEventListener("click", () => { log = []; seen.keys = {}; saveJson(KEY_LOG, log); saveJson(KEY_SEEN, seen); renderLog(); });
+  $("al-clear")?.addEventListener("click", () => {
+    log = [];
+    seen.keys = {};
+    saveJson(KEY_LOG, log);
+    saveJson(KEY_SEEN, seen);
+    if (hasBgBridge()) { try { window.MLAndroid.clearAlertLog(); } catch (e) {} }
+    renderLog();
+  });
   window.addEventListener("ml-notif-perm", syncPerm);
+  window.addEventListener("ml-alerts-refresh", () => { syncPerm(); renderLog(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeAlerts(); });
 
   syncInputs();
+  if (hasBgBridge()) { try { window.MLAndroid.setAlertConfig(JSON.stringify(cfg)); } catch (e) {} }
   setTimeout(() => scan(false), 30000);
   setInterval(() => scan(false), 60000);
 })();

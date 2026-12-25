@@ -196,8 +196,9 @@ table.ag td{padding:2px 4px;text-align:right;font-family:"JetBrains Mono";font-s
   .vt{position:static;padding:10px 12px 4px}
   .vt b{display:block;font-size:13.5px}
   .vt div{font-size:11px;line-height:1.35}
-  .replay{position:static;margin:4px 10px 8px;flex-wrap:wrap;gap:6px;padding:7px 9px}
-  .replay input{flex:1 1 100%;width:100%;min-width:0}
+  .replay{position:static;margin:4px 10px 8px;flex-wrap:wrap;gap:6px;padding:8px 10px}
+  .replay input{flex:1 1 100%;width:100%;min-width:0;height:28px;touch-action:pan-x}
+  .replay button{min-height:36px}
   .svg-scroll{width:100%;height:auto;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y}
   #view svg{display:block;width:680px;min-width:680px;height:390px}
   .legend{position:static;padding:8px 12px 10px;line-height:1.5;border-top:1px solid var(--line);font-size:10.5px}
@@ -251,11 +252,15 @@ let ST = {view: "horizon", range: "today", sector: null, stock: null}, DATA = nu
 
 // ---------- routing: #/ , #/sector/Energy , #/stock/RELIANCE ----------
 function go(view, arg) {
+  hideTip();
+  if (PLAY) { clearInterval(PLAY); PLAY = null; }
   if (view === "horizon") location.hash = "#/";
   else location.hash = `#/${view}/${encodeURIComponent(arg)}`;
 }
 addEventListener("hashchange", route);
 function route() {
+  hideTip();
+  if (PLAY) { clearInterval(PLAY); PLAY = null; }
   const [, v, a] = location.hash.split("/");
   ST.view = v === "sector" ? "sector" : v === "stock" ? "stock" : "horizon";
   ST.sector = v === "sector" ? decodeURIComponent(a) : ST.view === "stock" ? ST.sector : null;
@@ -303,7 +308,8 @@ function flash() {
     if (k in SEEN && SEEN[k] !== v) { el.classList.remove("flash-up", "flash-down"); void el.offsetWidth; el.classList.add(v > SEEN[k] ? "flash-up" : "flash-down"); } SEEN[k] = v; });
 }
 const tip = $("tip");
-function showTip(html, e) { tip.innerHTML = html; tip.style.display = "block"; tip.style.left = Math.min(innerWidth - 240, e.clientX + 16) + "px"; tip.style.top = Math.min(innerHeight - 180, e.clientY + 12) + "px"; }
+const CAN_HOVER = !(window.matchMedia && window.matchMedia("(hover: none)").matches);
+function showTip(html, e) { if (!CAN_HOVER) return; tip.innerHTML = html; tip.style.display = "block"; tip.style.left = Math.min(innerWidth - 240, e.clientX + 16) + "px"; tip.style.top = Math.min(innerHeight - 180, e.clientY + 12) + "px"; }
 function hideTip() { tip.style.display = "none"; }
 
 // ================= HORIZON =================
@@ -318,20 +324,61 @@ function hValues() {
   }
   return {secs: secs.filter(s => s.v != null), nv};
 }
+function replayBtnLabel() {
+  if (!DATA || !DATA.snaps || DATA.snaps.length < 2) return "▶ Replay (loading…)";
+  if (DATA.replay_source === "session" && DATA.replay_date) {
+    const dt = new Date(DATA.replay_date + "T00:00:00+05:30");
+    return "▶ Replay " + dt.toLocaleDateString("en-IN", {timeZone: "Asia/Kolkata", day: "numeric", month: "short"});
+  }
+  return "▶ Replay today";
+}
+function replayIdleLabel() {
+  if (!DATA || !DATA.snaps || DATA.snaps.length < 2) return "Builds during market hours (9:15–15:30 IST)";
+  return DATA.replay_label || "Now · live";
+}
+function syncReplayUI() {
+  const sl = $("slider"), btn = $("play"), at = $("at");
+  if (!sl || !btn || !at) return;
+  const s = (DATA && DATA.snaps) || [];
+  const ok = s.length >= 2;
+  btn.disabled = !ok;
+  btn.style.opacity = ok ? "1" : "0.55";
+  sl.disabled = !ok;
+  if (!PLAY) btn.textContent = replayBtnLabel();
+  if (ok) {
+    sl.min = s[0].m;
+    sl.max = s.at(-1).m;
+    if (AT == null) sl.value = s.at(-1).m;
+    else sl.value = Math.max(s[0].m, Math.min(s.at(-1).m, AT));
+  } else {
+    sl.min = 0; sl.max = 375; sl.value = 375;
+  }
+  if (AT == null) at.textContent = replayIdleLabel();
+  else {
+    const hv = hValues();
+    at.textContent = "At " + hm(AT) + " IST" + (hv.nv != null ? ` · NIFTY ${pc(hv.nv)}` : "");
+  }
+}
 function horizon(fresh) {
   const v = $("view");
   if (fresh || !$("hsvg")) {
     v.innerHTML = `<div class="vt"><b>Sector horizon · ${RL[ST.range]}</b><div>Higher = stronger · above the blue NIFTY line = beating the market · click a sector to open it</div></div>
-      ${ST.range === "today" ? `<div class="replay"><button id="play">▶ Replay today</button><span class="muted" id="at">Now · live</span><input type="range" id="slider" min="0" max="375" value="375"></div>` : ""}
+      ${ST.range === "today" ? `<div class="replay"><button id="play" type="button">▶ Replay today</button><span class="muted" id="at" style="font-size:11.5px;font-weight:600">Now · live</span><input type="range" id="slider" min="0" max="375" step="5" value="375"></div>` : ""}
       <div class="svg-scroll"><svg id="hsvg" class="fade-in" width="100%" height="100%"></svg></div>
       <div class="legend"><i style="background:var(--up)"></i>Up <i style="background:var(--down)"></i>Down &nbsp; Bigger bubble = bigger sector &nbsp; Light trail = where it was 30 minutes ago &nbsp; <span class="badge">RUNNING</span> = 1%+ ahead of NIFTY ${ST.range === "today" ? "today" : RL[ST.range]}</div>`;
-    if (ST.range === "today") { $("slider").oninput = slide; $("play").onclick = play; }
+    if (ST.range === "today") {
+      $("slider").oninput = slide;
+      $("slider").onchange = slide;
+      $("play").onclick = play;
+    }
   }
-  drawHorizon(); hSide(); hBottom();
+  if (ST.range === "today") syncReplayUI();
+  const hv = hValues();
+  drawHorizon(hv); hSide(hv); hBottom();
 }
-function drawHorizon() {
+function drawHorizon(hvArg) {
   const svg = $("hsvg"); if (!svg) return;
-  const W = svg.clientWidth, H = svg.clientHeight, {secs, nv} = hValues();
+  const W = svg.clientWidth || 680, H = svg.clientHeight || 390, {secs, nv} = hvArg || hValues();
   const L = 70, R = W - 24, T = H < 460 ? 34 : 70, B = H < 460 ? H - 52 : H - 70;
   const vals = secs.map(s => s.v).concat([nv || 0, 0]);
   const lo = Math.min(...vals) - .6, hi = Math.max(...vals) + .8;
@@ -381,38 +428,72 @@ function drawHorizon() {
   const keep = svg.querySelector("#bubs");
   if (keep && svg.dataset.range === ST.range) {
     svg.querySelector("#static").innerHTML = g; svg.querySelector("#tails").innerHTML = tails;
-    // move existing bubbles (CSS transitions glide them), add new ones
+    const seen = new Set(secs.map(s => s.name));
+    [...keep.children].forEach(el => { if (!seen.has(el.dataset.s)) el.remove(); });
     const tmp = document.createElementNS("http://www.w3.org/2000/svg", "g"); tmp.innerHTML = bubs;
     [...tmp.children].forEach(n => { const old = keep.querySelector(`[data-s="${CSS.escape(n.dataset.s)}"]`); if (old) { old.style.transform = n.style.transform; old.innerHTML = n.innerHTML; } else keep.appendChild(n); });
   } else { svg.dataset.range = ST.range; svg.innerHTML = `<g id="static">${g}</g><g id="tails">${tails}</g><g id="bubs">${bubs}</g>`; }
   svg.querySelectorAll(".bub").forEach(b => {
-    b.onclick = () => go("sector", b.dataset.s);
-    b.onmousemove = e => { const s = DATA.sectors.find(x => x.name === b.dataset.s); if (!s) return;
-      showTip(`<b>${esc(s.name)}</b> <span class="muted">${esc(s.index)}</span><table><tr><td>${RL[ST.range]}</td><td class="${cls(s.v)}">${pc(s.v)}</td></tr><tr><td>Rank</td><td>#${s.rank} of 20</td></tr><tr><td>Stocks inside</td><td>${s.n}</td></tr>${s.rank_open ? `<tr><td>At the open</td><td>#${s.rank_open}</td></tr>` : ""}</table><div class="muted" style="margin-top:4px">Click to open</div>`, e); };
+    b.onclick = () => { hideTip(); go("sector", b.dataset.s); };
+    b.onmousemove = e => { if (!CAN_HOVER) return; const s = secs.find(x => x.name === b.dataset.s) || DATA.sectors.find(x => x.name === b.dataset.s); if (!s) return;
+      showTip(`<b>${esc(s.name)}</b> <span class="muted">${esc(s.index)}</span><table><tr><td>${AT != null ? "At " + hm(AT) : RL[ST.range]}</td><td class="${cls(s.v)}">${pc(s.v)}</td></tr><tr><td>Rank</td><td>#${s.rank} of 20</td></tr><tr><td>Stocks inside</td><td>${s.n}</td></tr>${s.rank_open ? `<tr><td>At the open</td><td>#${s.rank_open}</td></tr>` : ""}</table><div class="muted" style="margin-top:4px">Click to open</div>`, e); };
     b.onmouseleave = hideTip;
   });
 }
-function nowMin() { const s = DATA.snaps; return s.length ? s.at(-1).m : 0; }
-function slide() { const v = +$("slider").value; AT = v >= nowMin() ? null : v; $("at").textContent = AT == null ? "Now · live" : "At " + hm(AT); drawHorizon(); }
+function minMin() { const s = (DATA && DATA.snaps) || []; return s.length ? s[0].m : 0; }
+function nowMin() { const s = (DATA && DATA.snaps) || []; return s.length ? s.at(-1).m : 0; }
+function slide() {
+  const s = (DATA && DATA.snaps) || [];
+  if (s.length < 2) { AT = null; syncReplayUI(); return; }
+  const v = +$("slider").value;
+  AT = v >= nowMin() ? null : Math.max(minMin(), v);
+  const hv = hValues();
+  syncReplayUI();
+  drawHorizon(hv);
+  hSide(hv);
+}
 function hm(m) { const t = 555 + m; return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); }
 function play() {
-  if (PLAY) { clearInterval(PLAY); PLAY = null; $("play").textContent = "▶ Replay today"; return; }
-  if (!DATA.snaps.length) return;
-  AT = DATA.snaps[0].m; $("play").textContent = "⏸ Pause";
-  PLAY = setInterval(() => { AT += 5; if (AT >= nowMin()) { AT = null; clearInterval(PLAY); PLAY = null; $("play").textContent = "▶ Replay today"; }
-    $("slider").value = AT ?? 375; $("at").textContent = AT == null ? "Now · live" : "At " + hm(AT); drawHorizon(); }, 380);
+  if (PLAY) { clearInterval(PLAY); PLAY = null; syncReplayUI(); return; }
+  const s = (DATA && DATA.snaps) || [];
+  if (s.length < 2) { syncReplayUI(); return; }
+  let idx = 0;
+  AT = s[0].m;
+  $("play").textContent = "⏸ Pause";
+  const step = () => {
+    const hv = hValues();
+    syncReplayUI();
+    drawHorizon(hv);
+    hSide(hv);
+  };
+  step();
+  PLAY = setInterval(() => {
+    idx += 1;
+    if (idx >= s.length - 1) {
+      AT = null;
+      clearInterval(PLAY);
+      PLAY = null;
+      step();
+      return;
+    }
+    AT = s[idx].m;
+    step();
+  }, 340);
 }
-function hSide() {
-  const d = DATA, secs = d.sectors.filter(s => s.v != null).sort((a, b) => b.v - a.v), mx = Math.max(1, ...secs.map(s => Math.abs(s.v)));
+function hSide(hvArg) {
+  const d = DATA, hv = hvArg || {secs: d.sectors.filter(s => s.v != null), nv: d.nifty.v};
+  const secs = [...hv.secs].filter(s => s.v != null).sort((a, b) => b.v - a.v), mx = Math.max(1, ...secs.map(s => Math.abs(s.v)));
+  const nv = hv.nv;
   const cl = d.climb.map(c => ({...c, d: c.from - c.to}));
   let placed = false, list = "";
-  secs.forEach((s, i) => { if (!placed && d.nifty.v != null && s.v < d.nifty.v) { list += `<div class="niftysep"><span>NIFTY 50</span><span>${pc(d.nifty.v)}</span></div>`; placed = true; }
+  secs.forEach((s, i) => { if (!placed && nv != null && s.v < nv) { list += `<div class="niftysep"><span>NIFTY 50${AT != null ? " · " + hm(AT) : ""}</span><span>${pc(nv)}</span></div>`; placed = true; }
     list += `<div class="row" onclick="go('sector','${esc(s.name)}')"><span class="muted">${i + 1}</span><span>${esc(s.name)}</span><div class="bar" style="width:${Math.abs(s.v) / mx * 100}%;background:${s.v >= 0 ? "var(--up)" : "var(--down)"}"></div><span class="mono ${cls(s.v)}" style="text-align:right;font-size:12px" data-k="hl:${esc(s.name)}" data-v="${s.v}">${pc(s.v)}</span></div>`; });
   const since = ST.range === "today" ? "Today · since the open" : `${RL[ST.range]} · vs last week`;
-  $("side").innerHTML = (d.themes.length ? `<h3>Themes beating NIFTY <small>Today · middle stock</small></h3>` + d.themes.map(t => `<div class="kv"><span><b>${esc(t.name)}</b><div class="muted" style="font-size:11px">${esc(t.parent || "")}</div></span><span class="mono" style="text-align:right">${t.beat} of ${t.n}<br><span class="up">${pc(t.pct)}</span></span></div>`).join("") + `<div class="muted" style="font-size:11px;margin-top:4px">NSE has no index for these groups — each shows its middle stock (half its stocks did better, half worse), and how many of its stocks beat NIFTY.</div>` : "")
+  const listHead = AT != null ? `Sectors at ${hm(AT)} IST · ${secs.length} tracked` : `All 20 sectors · ${RL[ST.range]}`;
+  $("side").innerHTML = (d.themes.length && AT == null ? `<h3>Themes beating NIFTY <small>Today · middle stock</small></h3>` + d.themes.map(t => `<div class="kv"><span><b>${esc(t.name)}</b><div class="muted" style="font-size:11px">${esc(t.parent || "")}</div></span><span class="mono" style="text-align:right">${t.beat} of ${t.n}<br><span class="up">${pc(t.pct)}</span></span></div>`).join("") + `<div class="muted" style="font-size:11px;margin-top:4px">NSE has no index for these groups — each shows its middle stock (half its stocks did better, half worse), and how many of its stocks beat NIFTY.</div>` : "")
     + `<h3>Climbing the ranks <small>${since}</small></h3>` + (cl.filter(c => c.d > 0).sort((a, b) => b.d - a.d).slice(0, 4).map(c => `<div class="kv"><span>${esc(c.name)}</span><span class="mono">#${c.from} → #${c.to} <b class="up">▲${c.d}</b></span></div>`).join("") || '<div class="muted">Builds through the day.</div>')
     + `<h3>Slipping</h3>` + (cl.filter(c => c.d < 0).sort((a, b) => a.d - b.d).slice(0, 4).map(c => `<div class="kv"><span>${esc(c.name)}</span><span class="mono">#${c.from} → #${c.to} <b class="down">▼${-c.d}</b></span></div>`).join("") || '<div class="muted">–</div>')
-    + `<h3>All 20 sectors · ${RL[ST.range]} <small>above the line = beating NIFTY</small></h3>${list}`
+    + `<h3>${listHead} <small>above the line = beating NIFTY</small></h3>${list}`
     + `<h3>News &amp; policy radar <small>last 30 days · headlines as published</small></h3>` + d.news.map(h => newsItem(h, h.sector)).join("")
     + `<h3>How to read the map</h3><div class="muted" style="font-size:12px">Every sector is a bubble. Its height is its move ${RL[ST.range].toLowerCase()}, and the blue line is NIFTY 50: above it = beating the market. <span class="up">Green</span> / <span class="down">red</span> = up / down. A bigger bubble = a bigger sector (the market value of its stocks). The light trail shows where it was 30 minutes ago.</div>
       <div class="muted" style="font-size:11px;margin-top:10px">Screener output · not investment advice</div>`;
@@ -426,7 +507,7 @@ function newsItem(h, sec) {
 // bottom: a line with headline pins
 function lineChart(el, title, sub, ch, labels) {
   const box = $(el);
-  if (!ch) { box.innerHTML = `<div class="btitle">${title}</div><div class="muted" style="margin-top:20px">The price history loads in the background on the first start (a few minutes)…</div>`; return; }
+  if (!ch || !ch.a || !ch.a.length || !ch.dates || ch.dates.length < 2) { box.innerHTML = `<div class="btitle">${title}</div><div class="muted" style="margin-top:20px">The price history loads in the background on the first start (a few minutes)…</div>`; return; }
   box.innerHTML = `<div class="btitle">${title}<small>${sub}</small></div><svg></svg>`;
   const svg = box.querySelector("svg"), W = svg.clientWidth || 900, H = 118, L = 6, R = W - 46, T = 26, B = H - 16;
   const all = [...ch.a, ...(ch.b || [])].filter(x => x != null), lo = Math.min(...all), hi = Math.max(...all);
@@ -435,12 +516,13 @@ function lineChart(el, title, sub, ch, labels) {
   let g = `<line x1="${L}" x2="${R}" y1="${Y(100)}" y2="${Y(100)}" stroke="#00000018" stroke-dasharray="3 4"/>`;
   if (ch.b) {
     const poly = ch.a.map((v, i) => `${X(i)},${Y(v)}`).concat(ch.b.map((v, i) => `${X(i)},${Y(v)}`).reverse()).join(" ");
-    g += `<polygon points="${poly}" fill="${ch.a.at(-1) >= ch.b.at(-1) ? "rgba(34,160,90,.13)" : "rgba(220,63,84,.13)"}"/>`;
+    g += `<polygon points="${poly}" fill="${(ch.a.at(-1) ?? 0) >= (ch.b.at(-1) ?? 0) ? "rgba(34,160,90,.13)" : "rgba(220,63,84,.13)"}"/>`;
     g += `<polyline fill="none" stroke="#6b7487" stroke-width="1.5" points="${pts(ch.b)}"/>`;
   }
+  const aLast = ch.a.at(-1) ?? 0, bLast = ch.b ? (ch.b.at(-1) ?? 0) : 0;
   g += `<polyline fill="none" stroke="${ch.b ? "#2563eb" : "#2b3445"}" stroke-width="1.8" points="${pts(ch.a)}" stroke-dasharray="2000" stroke-dashoffset="2000"><animate attributeName="stroke-dashoffset" to="0" dur="1.2s" fill="freeze"/></polyline>`;
-  g += `<text x="${R + 4}" y="${Y(ch.a.at(-1)) + 4}" font-size="10" font-weight="700" fill="${ch.b ? "#2563eb" : "#2b3445"}">${ch.a.at(-1).toFixed(1)}</text>`;
-  if (ch.b) g += `<text x="${R + 4}" y="${Y(ch.b.at(-1)) + (Math.abs(Y(ch.b.at(-1)) - Y(ch.a.at(-1))) < 10 ? 14 : 4)}" font-size="10" fill="#6b7487">${ch.b.at(-1).toFixed(1)}</text>`;
+  g += `<text x="${R + 4}" y="${Y(aLast) + 4}" font-size="10" font-weight="700" fill="${ch.b ? "#2563eb" : "#2b3445"}">${Number(aLast).toFixed(1)}</text>`;
+  if (ch.b) g += `<text x="${R + 4}" y="${Y(bLast) + (Math.abs(Y(bLast) - Y(aLast)) < 10 ? 14 : 4)}" font-size="10" fill="#6b7487">${Number(bLast).toFixed(1)}</text>`;
   const months = {}; ch.dates.forEach((d, i) => { const m = d.slice(0, 7); if (!(m in months)) months[m] = i; });
   Object.entries(months).forEach(([m, i]) => { if (i > 0) g += `<line x1="${X(i)}" x2="${X(i)}" y1="${T}" y2="${B}" stroke="#00000010"/>`; g += `<text x="${X(i) + 2}" y="${H - 2}" font-size="10" fill="#6b7487">${new Date(m + "-01").toLocaleDateString("en-IN", {month: "short"})}</text>`; });
   Object.entries(ch.pins || {}).forEach(([d, ps]) => { const i = ch.dates.indexOf(d); if (i < 0) return;

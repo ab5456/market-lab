@@ -221,7 +221,8 @@ def summary():
             OUT.write_text(json.dumps({k: v for k, v in s.items() if k not in ("live", "list", "exits")}, default=float))
         except Exception:
             pass
-    s["live"] = STATE["live"]
+    s["live"] = STATE["live"] if STATE["live"] is not None else s.get("last_live")
+    s.pop("last_live", None)
     s["list"] = list(S.STRATS)
     s["exits"] = EXIT_NAMES
     return s

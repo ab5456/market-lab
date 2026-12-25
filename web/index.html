@@ -21,10 +21,10 @@ html,body{margin:0;background:#edf0f3}
    so green stays green and red stays red. One rule covers every part and every chart. */
 html.dark,html.dark body{background:#000}
 html.dark .divider{background:rgba(255,255,255,.08)}
-/* Smart Money and shell bars draw their own true dark theme; the other parts still use the inverted look */
-html.dark body>*:not(#smart-host):not(.divider):not(#top):not(#lpm):not(#screen-nav):not(#bottom-nav){filter:invert(1) hue-rotate(180deg)}
+/* Smart Money, Picks and shell bars draw their own true dark theme; the other parts still use the inverted look */
+html.dark body>*:not(#smart-host):not(#picks-host):not(.divider):not(#top):not(#lpm):not(#screen-nav):not(#bottom-nav){filter:invert(1) hue-rotate(180deg)}
 /* pure black page in dark mode: the inverted parts get a white base, which turns black */
-html.dark .section:not(#smart-host){background:#fff}
+html.dark .section:not(#smart-host):not(#picks-host){background:#fff}
 html.dark #src{background:#000;border-bottom:1px solid rgba(255,255,255,.08)}
 html.dark #disc{background:#050505;border-bottom-color:rgba(255,255,255,.08);color:#c9b26a}
 .section.tab-hidden,.divider.tab-hidden{display:none!important}
@@ -53,8 +53,8 @@ html.dark #screen-nav .nav-act{background:rgba(255,255,255,.06);border-color:rgb
 /* Fixed mobile bottom tab bar */
 #bottom-nav{display:none;position:fixed;left:0;right:0;bottom:0;z-index:95;
   background:rgba(255,255,255,.97);border-top:1px solid #d9dee6;
-  padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px));
-  grid-template-columns:repeat(5,1fr);gap:2px;font:600 10.5px Inter,system-ui,sans-serif;
+  padding:6px 2px calc(6px + env(safe-area-inset-bottom,0px));
+  grid-template-columns:repeat(6,1fr);gap:1px;font:600 10px Inter,system-ui,sans-serif;
   box-shadow:0 -8px 24px -12px rgba(15,23,42,.22)}
 #bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
   border:0;background:transparent;color:#64748b;padding:5px 2px;border-radius:8px;cursor:pointer;font:600 10px Inter,system-ui,sans-serif}
@@ -203,7 +203,8 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
 </div>
 <nav id="screen-nav" aria-label="Dashboard screens">
   <span class="nav-brand"><i></i>Market Lab</span>
-  <button class="ntab on" data-tab="smart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>Smart Money</button>
+  <button class="ntab on" data-tab="picks" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>Today's Picks</button>
+  <button class="ntab" data-tab="smart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>Smart Money</button>
   <button class="ntab" data-tab="sector" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Sector Map</button>
   <button class="ntab" data-tab="lab" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg>Swing Lab</button>
   <button class="ntab" data-tab="all" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>All Screens</button>
@@ -212,13 +213,16 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
   <button class="nav-act" id="nav-theme" type="button">Theme</button>
 </nav>
 <div id="boot">Loading the dashboard…</div>
+<div class="section" id="picks-host"></div>
+<div class="divider" id="div-0"></div>
 <div class="section" id="smart-host"></div>
 <div class="divider" id="div-1"></div>
 <div class="section" id="sector-host"></div>
 <div class="divider" id="div-2"></div>
 <div class="section" id="lab-host"></div>
 <nav id="bottom-nav" aria-label="Mobile navigation">
-  <button class="on" data-tab="smart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg><span>Smart</span></button>
+  <button class="on" data-tab="picks" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg><span>Picks</span></button>
+  <button data-tab="smart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg><span>Smart</span></button>
   <button data-tab="sector" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Sectors</span></button>
   <button data-tab="lab" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6A2 2 0 0 0 19 18l-5-9V3"/></svg><span>Lab</span></button>
   <button data-act="brokers" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Brokers</span></button>
@@ -398,16 +402,20 @@ window.RT = {};
 })();
 // ---------- Unified Screen Tab Bar (Web + Mobile) ----------
 window.mlShowTab = function(tab, opts) {
-  const valid = ["smart", "sector", "lab", "all"];
-  const t = valid.includes(tab) ? tab : "smart";
+  const valid = ["picks", "smart", "sector", "lab", "all"];
+  const t = valid.includes(tab) ? tab : "picks";
+  const pk = document.getElementById("picks-host");
   const sh = document.getElementById("smart-host");
   const se = document.getElementById("sector-host");
   const la = document.getElementById("lab-host");
+  const d0 = document.getElementById("div-0");
   const d1 = document.getElementById("div-1");
   const d2 = document.getElementById("div-2");
+  if (pk) pk.classList.toggle("tab-hidden", t !== "all" && t !== "picks");
   if (sh) sh.classList.toggle("tab-hidden", t !== "all" && t !== "smart");
   if (se) se.classList.toggle("tab-hidden", t !== "all" && t !== "sector");
   if (la) la.classList.toggle("tab-hidden", t !== "all" && t !== "lab");
+  if (d0) d0.classList.toggle("tab-hidden", t !== "all");
   if (d1) d1.classList.toggle("tab-hidden", t !== "all");
   if (d2) d2.classList.toggle("tab-hidden", t !== "all");
   document.querySelectorAll("#screen-nav .ntab, #bottom-nav button[data-tab]").forEach(b => {
@@ -435,7 +443,7 @@ window.mlShowTab = function(tab, opts) {
   });
   const hashTab = (location.hash || "").replace("#", "");
   const saved = (() => { try { return sessionStorage.getItem("ml-active-tab"); } catch (e) { return null; } })();
-  const initial = ["smart", "sector", "lab", "all"].includes(hashTab) ? hashTab : (saved || "smart");
+  const initial = ["picks", "smart", "sector", "lab", "all"].includes(hashTab) ? hashTab : (saved || "picks");
   window.mlShowTab(initial, {keepHash: true, noScroll: true});
 })();
 (async () => {
@@ -449,6 +457,7 @@ window.mlShowTab = function(tab, opts) {
   }
   const bootEl = document.getElementById("boot");
   if (bootEl) bootEl.remove();
+  await mount("picks-host", "/picks.html");
   await mount("sector-host", "/sector.html");
   await mount("lab-host", "/lab.html");
   requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));

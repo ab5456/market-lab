@@ -70,7 +70,7 @@ button{font-family:inherit;color:inherit}
 .ms-scard{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .ms-sc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px 4px}
 .ms-sc-l{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap}
-.ms-dot{width:11px;height:11px;border-radius:3px;flex:none}
+.ms-dot{width:10px;height:10px;border-radius:50%;flex:none}
 .ms-badge{font:700 10.5px Inter,sans-serif;padding:2px 7px;border-radius:4px;background:var(--card3);color:var(--muted)}
 .ms-sc-r{display:flex;align-items:center;gap:6px;flex:none}
 .ms-sc-px{font:700 13.5px "JetBrains Mono",monospace;white-space:nowrap}
@@ -98,17 +98,23 @@ button{font-family:inherit;color:inherit}
 .ms-oihd{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;margin-top:8px}
 .ms-merge{background:var(--card);border-bottom:1px solid var(--line);margin-top:8px;border-top:1px solid var(--line)}
 .ms-mhd{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 6px;gap:8px;cursor:pointer;user-select:none}
-.ms-mhd .ttl{display:flex;align-items:center;gap:6px;font:800 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.35px}
-.ms-mbdg{font:800 10px Inter,sans-serif;padding:2px 7px;border-radius:999px;background:var(--upbg);color:var(--up);border:1px solid rgba(34,197,94,.32)}
-.ms-mtotal{display:flex;justify-content:space-between;align-items:baseline;padding:2px 12px 8px;gap:8px;flex-wrap:wrap}
+.ms-mhd .ttl{display:flex;align-items:center;gap:6px;font:800 12.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.35px;min-width:0;white-space:nowrap}
+.ms-mhd .ts{white-space:nowrap;flex:none}
+.ms-mbdg{font:800 10px Inter,sans-serif;padding:2px 7px;border-radius:999px;background:var(--upbg);color:var(--up);border:1px solid rgba(34,197,94,.32);white-space:nowrap;flex:none}
+.ms-mtotal{display:flex;justify-content:space-between;align-items:baseline;padding:2px 12px 6px;gap:8px;flex-wrap:wrap}
 .ms-mtotal b{font:800 21px "JetBrains Mono",monospace;letter-spacing:-.3px}
 .ms-mtotal .chg{font:700 13px "JetBrains Mono",monospace}
+.ms-mohlc-cap{padding:0 12px 4px;font:700 9.5px Inter,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.35px;display:flex;justify-content:space-between;align-items:center}
+.ms-mohlc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0 12px 8px}
+.ms-mohlc .ms-mkpi{padding:5px 7px}
+.ms-mohlc .ms-mkpi b{font-size:12px}
 .ms-mkpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 12px 9px}
 .ms-mkpi{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
 .ms-mkpi span{display:block;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
 .ms-mkpi b{display:block;font:700 12.5px "JetBrains Mono",monospace;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ms-mchips{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 9px}
-.ms-mchip{display:inline-flex;align-items:center;gap:5px;font:600 11px "JetBrains Mono",monospace;padding:3px 7px;border-radius:6px;background:var(--card2);border:1px solid var(--line)}
+.ms-mchips{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 9px}
+.ms-mchip{display:inline-flex;align-items:center;gap:6px;font:600 11px "JetBrains Mono",monospace;padding:4px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--line)}
+.ms-sc-ts{font:600 10px "JetBrains Mono",monospace;color:var(--blue);margin-left:2px}
 .ms-mbody.hide{display:none}
 .ms-empty{text-align:center;padding:24px 16px;color:var(--muted);font-size:12.5px}
 .ms-qadd{margin-top:10px;border:1px solid var(--blue);background:var(--bluebg);color:var(--blue);border-radius:9px;padding:9px 16px;font:700 12.5px Inter,sans-serif;cursor:pointer}
@@ -160,12 +166,12 @@ button{font-family:inherit;color:inherit}
 .mb-dists button.on{border-color:var(--blue);background:var(--bluebg);color:var(--blue)}
 
 /* Option Chain Table */
-.oc-hd{display:grid;grid-template-columns:1fr 78px 1fr;padding:7px 8px;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:700 11px Inter,sans-serif;color:var(--muted);text-align:center;position:sticky;top:0;z-index:10}
+.oc-hd{display:grid;grid-template-columns:1fr 88px 1fr;padding:7px 8px;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:700 11px Inter,sans-serif;color:var(--muted);text-align:center;position:sticky;top:0;z-index:10}
 .oc-hd .l{text-align:left;display:flex;align-items:center;gap:6px}
 .oc-hd .r{text-align:right;display:flex;justify-content:flex-end;align-items:center;gap:6px}
 .oc-pill-bar{display:inline-block;width:16px;height:6px;border-radius:99px}
-.oc-row{display:grid;grid-template-columns:1fr 78px 1fr;border-bottom:1px solid var(--line);min-height:44px;background:var(--card);position:relative}
-.oc-row.atm .oc-k span{background:var(--blue);color:#08111e;font-weight:800}
+.oc-row{display:grid;grid-template-columns:1fr 88px 1fr;border-bottom:1px solid var(--line);min-height:44px;background:var(--card);position:relative}
+.oc-row.atm .oc-k > span:not(.oc-rad){background:var(--blue);color:#08111e;font-weight:800}
 .oc-side{position:relative;display:flex;align-items:center;justify-content:space-between;padding:6px 8px;gap:5px;overflow:hidden;font-family:"JetBrains Mono",monospace;font-size:12px}
 .oc-side.itm{background:var(--itm)}
 .oc-bar{position:absolute;top:24%;bottom:24%;pointer-events:none;border-radius:6px;opacity:.28}
@@ -173,17 +179,17 @@ button{font-family:inherit;color:inherit}
 .oc-bar.pe{right:0;background:#22c55e}
 .oc-val{position:relative;z-index:1;display:grid;line-height:1.25}
 .oc-val small{font-size:9.5px;color:var(--muted);font-family:Inter,sans-serif}
-.oc-k{display:grid;place-items:center;background:var(--card2);border-left:1px solid var(--line);border-right:1px solid var(--line);padding:4px}
-.oc-k.strad{display:flex;justify-content:center;align-items:center;gap:4px}
-.oc-k span{font:700 12px "JetBrains Mono",monospace;padding:3px 6px;border-radius:5px;background:var(--card3)}
-.oc-bs{width:24px;height:24px;border-radius:5px;border:0;background:#c97b84;color:#111827;font:800 11px Inter,sans-serif;display:inline-grid;place-items:center;position:relative;z-index:2;flex:none}
+.oc-k{display:grid;place-items:center;background:var(--card2);border-left:1px solid var(--line);border-right:1px solid var(--line);padding:4px 5px}
+.oc-k.strad{display:flex;justify-content:center;align-items:center;gap:5px}
+.oc-k > span:not(.oc-rad){font:700 11.5px "JetBrains Mono",monospace;padding:3px 7px;border-radius:999px;background:var(--card3);line-height:1.2;white-space:nowrap}
+.oc-bs{width:24px;height:24px;border-radius:50%;border:0;background:#c97b84;color:#111827;font:800 11px Inter,sans-serif;display:inline-grid;place-items:center;position:relative;z-index:2;flex:none}
 .oc-bs.buy{background:var(--blue);color:#08111e}
-.oc-chk{width:19px;height:19px;border-radius:4px;border:1.8px solid var(--muted);background:transparent;display:inline-grid;place-items:center;cursor:pointer;position:relative;z-index:2;flex:none}
-.oc-chk.on{background:var(--blue);border-color:var(--blue);color:#08111e;font-size:12px;font-weight:900}
-.oc-rad{width:17px;height:17px;border-radius:50%;border:2px solid var(--muted);cursor:pointer;flex:none;display:inline-grid;place-items:center}
-.oc-rad.on{border-color:var(--blue)}
-.oc-rad.on::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue)}
-.oc-cexp{grid-column:1 / -1;display:grid;grid-template-columns:1fr 78px 1fr;background:var(--card2);border-top:1px dashed var(--line);padding:6px 8px;gap:6px;align-items:center}
+.oc-chk{width:20px;height:20px;padding:0;border-radius:50%;border:2px solid var(--muted);background:transparent;display:inline-grid;place-items:center;cursor:pointer;position:relative;z-index:2;flex:none;line-height:1}
+.oc-chk.on{background:var(--blue);border-color:var(--blue);color:#08111e;font-size:11px;font-weight:900}
+.oc-rad{width:18px;height:18px;padding:0;border-radius:50%;border:2px solid var(--muted);background:transparent;cursor:pointer;flex:none;display:inline-grid;place-items:center;box-sizing:border-box}
+.oc-rad.on{border-color:var(--blue);background:var(--bluebg)}
+.oc-rad.on::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--blue);display:block}
+.oc-cexp{grid-column:1 / -1;display:grid;grid-template-columns:1fr 88px 1fr;background:var(--card2);border-top:1px dashed var(--line);padding:6px 8px;gap:6px;align-items:center}
 .oc-cexp .cebox{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .oc-cexp .cebox.r{justify-content:flex-end}
 .oc-cexp button.bs{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;padding:5px 12px;font:800 11.5px Inter,sans-serif;cursor:pointer}
@@ -819,6 +825,51 @@ function renderMergeChart(m) {
   }
 }
 
+function shortStratLabel(s) {
+  const legs = s.legs || [];
+  if (legs.length === 2) {
+    const l0 = legs[0], l1 = legs[1];
+    const k0 = String(l0.strike || "").replace(/\.0+$/, "");
+    const k1 = String(l1.strike || "").replace(/\.0+$/, "");
+    if (k0 && k0 === k1 && l0.opt_type !== l1.opt_type) return `${k0} CE-PE`;
+    const a = `${k0}${l0.opt_type || ""}`;
+    const b = `${k1}${l1.opt_type || ""}`;
+    return l0.opt_type === "CE" ? `${a}-${b}` : `${b}-${a}`;
+  }
+  if (s.type === "Straddle" && s.legs_summary) {
+    const match = String(s.legs_summary).match(/\d+(?:\.\d+)?/);
+    if (match) return `${match[0]} CE-PE`;
+  }
+  const parts = String(s.legs_summary || "").split(",").map(x => x.trim()).filter(Boolean);
+  if (parts.length > 2) return `${parts[0]} +${parts.length - 1}`;
+  return parts.join(" - ") || s.type || "Strat";
+}
+
+function computeDayOhlc(series, candles, ci) {
+  if (!series.length || !candles.length) return { open: 0, high: 0, low: 0, close: 0, cap: "Session OHLC" };
+  const activeDay = (candles[ci] && candles[ci].day) || (candles[candles.length - 1] && candles[candles.length - 1].day) || "";
+  const latestDay = (candles[candles.length - 1] && candles[candles.length - 1].day) || "";
+  let idxs = [];
+  if (activeDay) {
+    for (let i = 0; i < candles.length; i++) {
+      if ((candles[i].day || activeDay) === activeDay) idxs.push(i);
+    }
+  }
+  if (!idxs.length) idxs = series.map((_, i) => i);
+  const open = Number(series[idxs[0]] || 0);
+  const close = Number(series[idxs[idxs.length - 1]] || 0);
+  let high = -Infinity, low = Infinity;
+  for (const i of idxs) {
+    const v = Number(series[i] || 0);
+    if (v > high) high = v;
+    if (v < low) low = v;
+  }
+  const shortDay = String((candles[idxs[0]] && candles[idxs[0]].lbl) || "").split(",")[0].trim() || activeDay;
+  const todayIst = new Date(Date.now() + 19800000).toISOString().slice(0, 10);
+  const cap = activeDay === todayIst ? `Today OHLC · ${shortDay}` : (activeDay === latestDay ? `Latest Session OHLC · ${shortDay}` : `Session OHLC · ${shortDay}`);
+  return { open, high: isFinite(high) ? high : open, low: isFinite(low) ? low : open, close, cap };
+}
+
 function updateMergeValues(m) {
   const c = (SER && SER.candles) || [];
   if (!m || !c.length) return;
@@ -827,6 +878,7 @@ function updateMergeValues(m) {
   const base = m.series[0];
   const chg = tot - base;
   const pct = base ? (chg / Math.abs(base)) * 100 : 0;
+  const ohlc = computeDayOhlc(m.series, c, ci);
   const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
   set("msMTs", c[ci].lbl);
   set("msMTot", fmt(tot));
@@ -835,6 +887,11 @@ function updateMergeValues(m) {
     chgEl.textContent = `${chg >= 0 ? "+" : ""}${fmt(chg)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)`;
     chgEl.className = "chg " + (chg >= 0 ? "up" : "dn");
   }
+  set("msMOhlcCap", ohlc.cap);
+  set("msMOpen", fmt(ohlc.open));
+  set("msMHigh", fmt(ohlc.high));
+  set("msMLow", fmt(ohlc.low));
+  set("msMClose", fmt(ohlc.close));
   set("msMVwap", fmt(m.vwap_series[ci]));
   set("msMAvg", fmt(tot / m.count));
   const netEl = $("msMNet");
@@ -845,6 +902,28 @@ function updateMergeValues(m) {
   set("msMCOI", fmtOI(m.call_oi_series[ci]));
   set("msMPOI", fmtOI(m.put_oi_series[ci]));
   m.vis.forEach((s, idx) => set("msMC" + idx, fmt1(s.series[ci])));
+}
+
+function updateStratCardPrices() {
+  const c = (SER && SER.candles) || [];
+  const list = (SER && SER.strategies) || [];
+  if (!c.length || !list.length) return;
+  const ci = CROSS_IDX != null ? Math.max(0, Math.min(c.length - 1, CROSS_IDX)) : c.length - 1;
+  const isHist = ci < c.length - 1;
+  list.forEach((s, idx) => {
+    const px = s.series && s.series[ci] != null ? Number(s.series[ci]) : Number(s.ltp || 0);
+    const base = s.series && s.series[0] != null ? Number(s.series[0]) : px;
+    const chg = px - base;
+    const pxEl = $("msSPx" + idx);
+    const chgEl = $("msSChg" + idx);
+    const tsEl = $("msSTs" + idx);
+    if (pxEl) pxEl.textContent = fmt1(px);
+    if (chgEl) {
+      chgEl.textContent = `(${chg >= 0 ? "+" : ""}${fmt1(chg)})`;
+      chgEl.className = chg >= 0 ? "up" : "dn";
+    }
+    if (tsEl) tsEl.textContent = isHist && c[ci] ? c[ci].short : "";
+  });
 }
 
 function renderMerge() {
@@ -859,7 +938,8 @@ function renderMerge() {
   const chg = tot - base;
   const pct = base ? (chg / Math.abs(base)) * 100 : 0;
   const chgCls = chg >= 0 ? "up" : "dn";
-  const chips = m.vis.map((s, idx) => `<span class="ms-mchip"><i class="ms-dot" style="background:${esc(s.color)};width:8px;height:8px"></i>${esc(s.legs_summary.split(",")[0].trim())}: <b id="msMC${idx}">${fmt1(s.series[ci])}</b></span>`).join("");
+  const ohlc = computeDayOhlc(m.series, c, ci);
+  const chips = m.vis.map((s, idx) => `<span class="ms-mchip"><i class="ms-dot" style="background:${esc(s.color)};width:8px;height:8px"></i>${esc(shortStratLabel(s))}: <b id="msMC${idx}">${fmt1(s.series[ci])}</b></span>`).join("");
   wrap.innerHTML = `<div class="ms-merge" id="msMergeCard">
     <div class="ms-mhd" id="msMergeToggle">
       <div class="ttl">Combined Merge <span class="ms-mbdg">${m.count} Strats · ${m.legCount} Legs</span></div>
@@ -868,6 +948,13 @@ function renderMerge() {
     <div class="ms-mtotal">
       <b id="msMTot">${fmt(tot)}</b>
       <span class="chg ${chgCls}" id="msMChg">${chg >= 0 ? "+" : ""}${fmt(chg)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)</span>
+    </div>
+    <div class="ms-mohlc-cap"><span id="msMOhlcCap">${esc(ohlc.cap)}</span></div>
+    <div class="ms-mohlc">
+      <div class="ms-mkpi"><span>Open</span><b id="msMOpen">${fmt(ohlc.open)}</b></div>
+      <div class="ms-mkpi"><span>High</span><b class="up" id="msMHigh">${fmt(ohlc.high)}</b></div>
+      <div class="ms-mkpi"><span>Low</span><b class="dn" id="msMLow">${fmt(ohlc.low)}</b></div>
+      <div class="ms-mkpi"><span>Close</span><b id="msMClose">${fmt(ohlc.close)}</b></div>
     </div>
     <div class="ms-mkpis">
       <div class="ms-mkpi"><span>Merged VWAP</span><b id="msMVwap">${fmt(m.vwap_series[ci])}</b></div>
@@ -908,6 +995,7 @@ function bindCrosshair(cv) {
     renderMainChart();
     const mg = computeMerged();
     if (mg) { updateMergeValues(mg); if (MERGE_OPEN) renderMergeChart(mg); }
+    updateStratCardPrices();
     const expS = (SER.strategies || []).find(x => x.id === EXPANDED);
     if (expS) { updateSubLegend(expS); renderSubCharts(expS); }
   };
@@ -964,11 +1052,15 @@ function renderStrategies() {
   }
   const c = (SER && SER.candles) || [];
   const ci = CROSS_IDX != null ? Math.max(0, Math.min(c.length - 1, CROSS_IDX)) : c.length - 1;
-  wrap.innerHTML = list.map(s => {
+  const isHist = ci < c.length - 1;
+  wrap.innerHTML = list.map((s, sIdx) => {
     const isExp = EXPANDED === s.id;
     const isHid = !!HIDDEN[s.id];
-    const chgCls = s.change >= 0 ? "up" : "dn";
-    const chgSign = s.change >= 0 ? "+" : "";
+    const px = s.series && s.series[ci] != null ? Number(s.series[ci]) : Number(s.ltp || 0);
+    const base = s.series && s.series[0] != null ? Number(s.series[0]) : px;
+    const chg = px - base;
+    const chgCls = chg >= 0 ? "up" : "dn";
+    const chgSign = chg >= 0 ? "+" : "";
     let detHtml = "";
     if (isExp) {
       const legCells = (s.legs || []).map((lg, idx) => {
@@ -1001,7 +1093,7 @@ function renderStrategies() {
           ${s.mode !== "Static" ? `<span class="ms-badge">${esc(s.mode)}</span>` : ""}
         </div>
         <div class="ms-sc-r">
-          <span class="ms-sc-px">${fmt1(s.ltp)}<small class="${chgCls}">(${chgSign}${fmt1(s.change)})</small></span>
+          <span class="ms-sc-px"><span id="msSPx${sIdx}">${fmt1(px)}</span><small class="${chgCls}" id="msSChg${sIdx}">(${chgSign}${fmt1(chg)})</small><span class="ms-sc-ts" id="msSTs${sIdx}">${isHist && c[ci] ? esc(c[ci].short) : ""}</span></span>
           <button class="ms-icbtn" data-eye="${esc(s.id)}" type="button" title="Toggle visibility">${isHid ? "🙈" : "👁"}</button>
           <div class="ms-sc-menu">
             <button class="ms-icbtn" data-more="${esc(s.id)}" type="button" title="Options">⋮</button>
@@ -1082,6 +1174,7 @@ function jumpLatest() {
   renderMini(); renderMainChart();
   const mg = computeMerged();
   if (mg) { updateMergeValues(mg); if (MERGE_OPEN) renderMergeChart(mg); }
+  updateStratCardPrices();
   const es = (SER && SER.strategies || []).find(x => x.id === EXPANDED);
   if (es) { updateSubLegend(es); renderSubCharts(es); }
 }
@@ -1284,7 +1377,7 @@ function updateBuilderSummary() {
   $("mbAdd").disabled = legs.length === 0;
   if (!legs.length) $("mbSum").textContent = "Select a strike to add to chart";
   else if (B_TAB === "Straddle") $("mbSum").textContent = `Add selected straddle (${B_STRAD_K}) to chart`;
-  else if (B_TAB === "Strangle") $("mbSum").textContent = `Add selected strangle (${legs.length} legs) to chart`;
+  else if (B_TAB === "Strangle") $("mbSum").textContent = `Add selected strangle (${legs.length} leg${legs.length>1?"s":""}) to chart`;
   else $("mbSum").textContent = `${legs.length} strike${legs.length>1?"s":""} selected`;
 }
 

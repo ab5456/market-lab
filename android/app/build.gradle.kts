@@ -35,8 +35,8 @@ android {
         applicationId = "com.marketlab.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 11
-        versionName = "1.0.10"
+        versionCode = 12
+        versionName = "1.0.11"
 
         ndk {
             // Python 3.13 on Chaquopy targets 64-bit devices (16 KB page-size friendly on Android 15/16)

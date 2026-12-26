@@ -68,13 +68,15 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
 .c-score b{font:800 18px "JetBrains Mono",monospace;display:block;line-height:1.1}
 .c-score span{font-size:9.5px;color:var(--blue);font-weight:700}
 
-.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;cursor:pointer}
-.pil{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
-.pil .ph{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:700}
-.pil .ph b{color:var(--ink);font-family:"JetBrains Mono",monospace}
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;cursor:pointer}
+.pil{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 7px;min-width:0}
+.pil .ph{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10px;color:var(--muted);font-weight:700}
+.pil .ph span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pil .ph b{color:var(--ink);font-family:"JetBrains Mono",monospace;white-space:nowrap}
 .pbar{height:5px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden;margin-top:4px}
 .pbar.t i{display:block;height:100%;background:var(--blue)}
 .pbar.c i{display:block;height:100%;background:var(--pur)}
+.pbar.l i{display:block;height:100%;background:var(--warn)}
 .pbar.m i{display:block;height:100%;background:var(--up)}
 
 .lv-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -118,7 +120,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
 @media (max-width:640px){
   #o2{padding:10px 10px 26px}
   .o2-top h1{font-size:19px}
-  .lv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lv-grid,.pillars{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -234,23 +236,28 @@ function cardHtml(x) {
   const scCol = x.score >= 70 ? "var(--up)" : x.score >= 55 ? "var(--warn)" : "var(--dn)";
   const warnHtml = (x.cautions || []).length ? `<div class="warn-box">${x.cautions.map(c => "• " + esc(c)).join("<br>")}</div>` : "";
   const slTag = x.sl_mode === "CUSTOM" ? `-${x.sl_pct}% custom` : `-${x.sl_pct}% auto`;
+  const volTxt = x.volume ? Number(x.volume).toLocaleString("en-IN") : "–";
+  const feasBadge = x.feasibility ? `<span class="badge ${x.feasibility==='HIGH'?'READY':x.feasibility==='STRETCH'?'LATE':'WATCH'}">${esc(x.feasibility)} MOVE</span>` : "";
+  const sprTxt = x.spread_pct != null ? ` · Spr ${x.spread_pct}%` : "";
   return `<div class="card ${esc(x.opt_type)}">
     <div class="c-head">
       <div>
         <div class="c-title">${esc(x.contract)}
           <span class="badge ${esc(x.opt_type)}">${esc(x.action)}</span>
           <span class="badge ${esc(x.status)}">${x.status === "READY" ? "TRIGGER READY" : esc(x.status)}</span>
+          ${feasBadge}
           <span class="badge ${x.source==='nse_live'?'LIVE':'MODEL'}">${x.source==='nse_live'?'LIVE NSE':'MODEL'}</span>
         </div>
-        <div class="c-sub">${esc(x.moneyness)} · Exp ${esc(x.expiry)} (${x.dte} DTE) · Lot ${x.lot_size} · Δ ${g.delta} · Θ ₹${g.theta}/d · IV ${g.iv}%</div>
+        <div class="c-sub">${esc(x.moneyness)} · Exp ${esc(x.expiry)} (${x.dte} DTE) · Lot ${x.lot_size} · Δ ${g.delta} · Θ ₹${g.theta}/d · IV ${g.iv}% · VWAP ${esc(x.vwap_bias || "–")}</div>
       </div>
       <div class="c-score" data-score="${esc(x.id)}"><b style="color:${scCol}">${x.score}</b><span>/100 details</span></div>
     </div>
 
     <div class="pillars" data-score="${esc(x.id)}">
-      <div class="pil"><div class="ph"><span>Structure</span><b>${x.tech_pts}/40</b></div><div class="pbar t"><i style="width:${(x.tech_pts/40)*100}%"></i></div></div>
-      <div class="pil"><div class="ph"><span>Greeks/OI</span><b>${x.chain_pts}/35</b></div><div class="pbar c"><i style="width:${(x.chain_pts/35)*100}%"></i></div></div>
-      <div class="pil"><div class="ph"><span>Macro/Time</span><b>${x.macro_pts}/25</b></div><div class="pbar m"><i style="width:${(x.macro_pts/25)*100}%"></i></div></div>
+      <div class="pil"><div class="ph"><span>Tech/SMC</span><b>${x.tech_pts}/35</b></div><div class="pbar t"><i style="width:${(x.tech_pts/35)*100}%"></i></div></div>
+      <div class="pil"><div class="ph"><span>Greeks</span><b>${x.chain_pts}/25</b></div><div class="pbar c"><i style="width:${(x.chain_pts/25)*100}%"></i></div></div>
+      <div class="pil"><div class="ph"><span>Liq/Vol</span><b>${x.liq_pts ?? 0}/20</b></div><div class="pbar l"><i style="width:${((x.liq_pts||0)/20)*100}%"></i></div></div>
+      <div class="pil"><div class="ph"><span>Macro</span><b>${x.macro_pts}/20</b></div><div class="pbar m"><i style="width:${(x.macro_pts/20)*100}%"></i></div></div>
     </div>
 
     <div class="lv-grid">
@@ -264,12 +271,12 @@ function cardHtml(x) {
       <span>${x.lots} lot (${x.qty} qty): <b>₹${fmt0(x.cap_used)}</b></span>
       <span>T1 Net: <b class="up">+₹${fmt0(x.net_profit_t1)}</b></span>
       <span>SL Loss: <b class="dn">-₹${fmt0(x.max_loss_sl)}</b></span>
-      <span>R:R <b>${esc(x.rr_net || "–")}</b> · Chg ≈ <b>₹${fmt0(x.est_charges)}</b></span>
-      <span>${esc(x.buildup)}</span>
+      <span>R:R <b>${esc(x.rr_net || "–")}</b> · BEP <b>₹${fmt(x.bep_opt)}</b></span>
+      <span>Vol <b>${volTxt}</b> (${x.vol_oi_ratio ?? 0}× OI)${esc(sprTxt)} · <b>${esc(x.buildup)}</b></span>
     </div>
 
     ${warnHtml}
-    <div class="next-box ${esc(x.status)}"><b>Next Step · ${esc(x.ext_flag)}</b>${esc(x.next_step)}</div>
+    <div class="next-box ${esc(x.status)}"><b>Next Step · ${esc(x.ext_flag)} · ${esc(x.session_window || "")}</b>${esc(x.next_step)}</div>
     <div class="c-foot">
       <button class="open-btn" data-open="${esc(x.sym)}" type="button">${esc(x.sym)} 5m Chart →</button>
       <button class="paper-btn" data-paper="${esc(x.id)}" type="button">+ Paper Trade</button>
@@ -289,9 +296,10 @@ function showModal(id) {
     return `<div class="srow"><div><b>${esc(it.label)}</b><small>${esc(it.detail)}</small></div><span class="spts ${cls}">${esc(txt)}</span></div>`;
   };
   const sec = (t, tot, mx, list) => `<div class="ssec"><div class="sst"><span>${esc(t)}</span><span class="mono">${tot}/${mx}</span></div>${(list||[]).map(row).join("")}</div>`;
-  $("o2MBody").innerHTML = sec("Structure & Spot", bd.tech_total ?? x.tech_pts, 40, bd.tech)
-    + sec("Option Chain & Greeks", bd.chain_total ?? x.chain_pts, 35, bd.chain)
-    + sec("Macro News & Timing", bd.macro_total ?? x.macro_pts, 25, bd.macro);
+  $("o2MBody").innerHTML = sec("Technical & Smart Money", bd.tech_total ?? x.tech_pts, bd.tech_max ?? 35, bd.tech)
+    + sec("Greeks, VIX & DTE", bd.chain_total ?? x.chain_pts, bd.chain_max ?? 25, bd.chain)
+    + sec("Liquidity, Volume & Spread", bd.liq_total ?? x.liq_pts ?? 0, bd.liq_max ?? 20, bd.liq)
+    + sec("Macro News & Session", bd.macro_total ?? x.macro_pts, bd.macro_max ?? 20, bd.macro);
   const mb = $("o2MBody"); if (mb) mb.scrollTop = 0;
   $("o2Modal").classList.add("on");
   document.body.classList.add("modal-open");
@@ -306,7 +314,7 @@ $("o2Modal").addEventListener("click", e => { if (e.target === $("o2Modal")) clo
 function render() {
   if (!DATA) return;
   const d = DATA;
-  $("o2Time").textContent = d.ist_time || "";
+  $("o2Time").textContent = `${d.ist_time || ""}${d.session_window ? " · " + d.session_window : ""}`;
   if (d.target_net_pct != null && $("o2HdrPct")) $("o2HdrPct").textContent = `${d.target_net_pct}%`;
   $("o2Sums").innerHTML = Object.entries(d.summaries || {}).map(([s, v]) => `
     <div class="sumcard">
@@ -314,6 +322,7 @@ function render() {
       <div class="sum-kv">
         <span>Chg <b class="${v.spot_pct>=0?'up':'dn'}">${sg(v.spot_pct)}</b></span>
         <span>Open <b class="${v.from_open>=0?'up':'dn'}">${sg(v.from_open)}</b></span>
+        <span>VWAP <b>${esc(v.vwap_bias || "–")}</b></span>
         <span>PCR <b>${v.pcr}</b></span>
         <span>VIX <b>${v.vix}</b></span>
         <span>CW <b class="dn">${fmt0(v.call_wall)}</b></span>

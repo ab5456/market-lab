@@ -9,6 +9,8 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -74,6 +76,19 @@ object MarketLabAlerts {
             }
             nm.createNotificationChannel(alerts)
             nm.createNotificationChannel(scanner)
+        }
+    }
+
+    fun isOnline(context: Context): Boolean {
+        val cm = context.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val net = cm.activeNetwork ?: return false
+            val caps = cm.getNetworkCapabilities(net) ?: return false
+            caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        } else {
+            @Suppress("DEPRECATION")
+            cm.activeNetworkInfo?.isConnected == true
         }
     }
 
@@ -176,6 +191,7 @@ object MarketLabAlerts {
     }
 
     fun postAlert(context: Context, title: String, body: String, tab: String) {
+        if (!isOnline(context)) return
         createChannels(context)
         val cleanTab = tab.filter { it.isLetterOrDigit() }.ifBlank { "picks" }
         appendLog(context, title, body, cleanTab)
@@ -264,6 +280,7 @@ object MarketLabAlerts {
 
     @Synchronized
     fun runScan(context: Context, port: Int, manual: Boolean = false): Int {
+        if (!isOnline(context)) return 0
         val cfg = getConfig(context)
         if (!cfg.optBoolean("on", true) && !manual) return 0
 

@@ -259,11 +259,26 @@ def _build_from_nse(symbol: str, nse: dict[str, Any], vix: float, sm_idx: dict[s
         pe_oi = int(pe_raw.get("openInterest") or 0)
         pe_chg = int(pe_raw.get("changeinOpenInterest") or 0)
 
+        def _spread_meta(raw: dict[str, Any], ltp: float) -> tuple[float, float, float | None]:
+            bid = float(raw.get("buyPrice1") or raw.get("bidprice") or raw.get("bidPrice") or 0)
+            ask = float(raw.get("sellPrice1") or raw.get("askPrice") or raw.get("askprice") or 0)
+            if bid > 0 and ask > bid and ltp > 0:
+                return round(bid, 2), round(ask, 2), round((ask - bid) / ltp * 100.0, 2)
+            return round(bid, 2), round(ask, 2), None
+
+        ce_ltp = round(float(ce_raw.get("lastPrice") or ce_g["ltp"]), 2)
+        pe_ltp = round(float(pe_raw.get("lastPrice") or pe_g["ltp"]), 2)
+        ce_bid, ce_ask, ce_spr = _spread_meta(ce_raw, ce_ltp)
+        pe_bid, pe_ask, pe_spr = _spread_meta(pe_raw, pe_ltp)
+
         by_strike[k] = {
             "strike": k,
             "is_atm": k == atm,
             "ce": {
-                "ltp": round(float(ce_raw.get("lastPrice") or ce_g["ltp"]), 2),
+                "ltp": ce_ltp,
+                "bid": ce_bid,
+                "ask": ce_ask,
+                "spread_pct": ce_spr,
                 "iv": round(ce_iv * 100.0, 1),
                 "delta": ce_g["delta"],
                 "theta": ce_g["theta"],
@@ -274,7 +289,10 @@ def _build_from_nse(symbol: str, nse: dict[str, Any], vix: float, sm_idx: dict[s
                 "itm": k < spot,
             },
             "pe": {
-                "ltp": round(float(pe_raw.get("lastPrice") or pe_g["ltp"]), 2),
+                "ltp": pe_ltp,
+                "bid": pe_bid,
+                "ask": pe_ask,
+                "spread_pct": pe_spr,
                 "iv": round(pe_iv * 100.0, 1),
                 "delta": pe_g["delta"],
                 "theta": pe_g["theta"],

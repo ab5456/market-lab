@@ -42,12 +42,21 @@ jobs:
         working-directory: android
         run: gradle assembleDebug --stacktrace --no-daemon
 
-      - name: Rename APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk MarketLab-debug.apk
+      - name: Rename APK with Version and Date
+        id: apk_meta
+        run: |
+          VER=$(grep -oE 'versionName\s*=\s*"[^"]+"' android/app/build.gradle.kts | head -n1 | sed -E 's/.*"([^"]+)"/\1/')
+          VER=${VER:-dev}
+          DT=$(TZ="Asia/Kolkata" date +%Y%m%d)
+          FILE="MarketLab-v${VER}-${DT}.apk"
+          echo "apk_file=$FILE" >> "$GITHUB_OUTPUT"
+          echo "apk_name=MarketLab-v${VER}-${DT}" >> "$GITHUB_OUTPUT"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "$FILE"
+          echo "Generated APK: $FILE"
 
       - name: Upload MarketLab APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: MarketLab-debug-apk
-          path: MarketLab-debug.apk
+          name: ${{ steps.apk_name.outputs.apk_name }}
+          path: ${{ steps.apk_file.outputs.apk_file }}
           retention-days: 30

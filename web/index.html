@@ -143,6 +143,7 @@ html.dark #side-drawer{--bg:#090c12;--bg2:#121824;--ln:rgba(255,255,255,.1);--tx
 #side-drawer .sd-it.on{background:var(--acs);color:var(--ac)}
 #side-drawer .sd-it.on svg{color:var(--ac)}
 #side-drawer .sd-sep{height:1px;background:var(--ln);margin:6px 6px}
+#side-drawer .sd-ft{flex:none;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--ln);font:600 11px "JetBrains Mono",monospace;color:var(--mut);display:flex;justify-content:space-between;align-items:center}
 #screen-nav .ntab svg{pointer-events:none}
 .fab{position:fixed;bottom:16px;z-index:100;display:flex;align-items:center;gap:7px;font:600 12.5px Inter,system-ui,sans-serif;
   color:#141a26;background:#fff;border:1px solid #d9dee6;border-radius:22px;padding:8px 14px 8px 11px;cursor:pointer;
@@ -350,6 +351,7 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
     <button class="sd-it" data-act="brokers" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Connect Broker API<small>Zerodha, Angel, Upstox &amp; more</small></span></button>
     <button class="sd-it" data-act="theme" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Switch Dark / Light<small>Toggle OLED dark mode</small></span></button>
   </div>
+  <div class="sd-ft"><span>Market Lab</span><span id="sd-ver">v1.0.8</span></div>
 </aside>
 <nav id="screen-nav" aria-label="Dashboard screens">
   <button class="nav-act" id="nav-menu" type="button" aria-label="Open menu">☰ Menu</button>
@@ -648,6 +650,12 @@ window.mlShowTab = function(tab, opts) {
   document.getElementById("sd-close")?.addEventListener("click", window.mlCloseDrawer);
   document.getElementById("drawer-backdrop")?.addEventListener("click", window.mlCloseDrawer);
   document.addEventListener("keydown", e => { if (e.key === "Escape") window.mlCloseDrawer(); });
+  try {
+    const vEl = document.getElementById("sd-ver");
+    if (vEl && window.MLAndroid && typeof window.MLAndroid.getAppVersion === "function") {
+      vEl.textContent = "v" + window.MLAndroid.getAppVersion();
+    }
+  } catch (e) {}
 
   const hashTab = (location.hash || "").replace("#", "");
   const saved = (() => { try { return sessionStorage.getItem("ml-active-tab"); } catch (e) { return null; } })();
@@ -754,6 +762,7 @@ if ("serviceWorker" in navigator) {
   const closeAlerts = () => { m.classList.remove("on"); document.body.classList.remove("modal-open"); };
 
   function fire(title, body, tab) {
+    if (!navigator.onLine) return;
     const t = tab || "picks";
     if (isNative()) {
       try { window.MLAndroid.notify(title, body, t); } catch (e) {}
@@ -850,6 +859,7 @@ if ("serviceWorker" in navigator) {
   }
 
   async function scan(manual) {
+    if (!navigator.onLine) return;
     if (!cfg.on && !manual) return;
     if (!manual && hasBgBridge() && cfg.bg && hasPerm()) return; // native service handles automated scans
     const today = istDay(), now = Date.now(), cooldown = 15 * 60 * 1000;

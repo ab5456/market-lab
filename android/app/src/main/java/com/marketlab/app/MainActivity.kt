@@ -213,6 +213,16 @@ class MainActivity : AppCompatActivity() {
         fun openBatterySettings() {
             runOnUiThread { openAppBatterySettings() }
         }
+
+        @JavascriptInterface
+        fun getAppVersion(): String {
+            return try {
+                val pInfo = packageManager.getPackageInfo(packageName, 0)
+                pInfo.versionName ?: "1.0.8"
+            } catch (_: Exception) {
+                "1.0.8"
+            }
+        }
     }
 
     @SuppressLint("SetJavaScriptEnabled")

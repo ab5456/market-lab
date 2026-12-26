@@ -212,8 +212,18 @@ button.on{background:#eef2ff;border-color:var(--blue);color:var(--blue)}
 #sm.dark #modal{background:rgba(0,0,0,.72);backdrop-filter:blur(6px)}
 #sm.dark #modal .box{background:#07090d;border:1px solid var(--line);border-left:4px solid var(--up);box-shadow:0 40px 120px -40px rgba(37,99,255,.45)}
 #sm.dark #mcw,#sm.dark .evs span,#sm.dark .rp-card,#sm.dark .rp-sec,#sm.dark .rp-t th{border-color:var(--line)}
+#sm.dark #tpanel{background:#0b1019;border-color:rgba(255,255,255,.12)}
+#sm.dark #tpanel .ts div{background:#131b28;color:#94a3b8}
+#sm.dark #tpanel .ts b{color:#f1f5f9}
+#sm.dark #tpanel .st.none{background:#121925;border-color:rgba(255,255,255,.12);color:#e2e8f0}
+#sm.dark #tpanel .st.forming{background:rgba(59,130,246,.16);border-color:rgba(96,165,250,.45);color:#f1f5f9}
+#sm.dark #tpanel .st.sig,#sm.dark #tpanel .st.open{background:rgba(34,209,132,.14);border-color:rgba(34,209,132,.40);color:#f1f5f9}
+#sm.dark #tpanel .tr.live{background:rgba(59,130,246,.16)}
+#sm.dark .tctl select{background:#121824;color:#f1f5f9;border-color:rgba(255,255,255,.14)}
 #sm.dark #tpanel .tr:hover{background:rgba(77,124,255,.12)}
 #sm.dark #tpanel .warn,#sm.dark .rp-sw.t{background:rgba(245,185,74,.1);color:var(--gold)}
+#tpanel .warn.swok{background:#e8f6ee;color:#17603a}
+#sm.dark #tpanel .warn.swok{background:rgba(34,209,132,.13);color:#4fe0a0;border:1px solid rgba(34,209,132,.28)}
 #sm.dark .rp-sw.o{background:rgba(77,124,255,.1)}
 #sm.dark .rp-sb{background:rgba(255,255,255,.06)}
 #sm.dark .rp-t tr[data-s]:hover{background:rgba(255,255,255,.04)}
@@ -296,8 +306,21 @@ button.on{background:#eef2ff;border-color:var(--blue);color:var(--blue)}
   .sm-scroll{width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;padding:0 10px}
   main > .note{padding:6px 12px 0}
   .mob-hint{display:block;padding:4px 12px 2px}
-  #stage{min-width:900px;height:580px;margin:4px 0 0;touch-action:pan-x pan-y;box-shadow:0 0 0 1px rgba(255,255,255,.08)!important}
+  #stage{min-width:1580px;height:820px;margin:4px 0 0;touch-action:pan-x pan-y;box-shadow:0 0 0 1px rgba(255,255,255,.08)!important}
   #beads,#bg{touch-action:pan-x pan-y}
+  /* Make mobile stock cards larger, readable, and overlap-free */
+  #sm .tile .lab{max-width:74%;padding:2px 4px}
+  #sm .tile .lab b{font-size:12px}
+  #sm .tile .lab span{font-size:10.5px}
+  #sm .tile .rk{font-size:9.5px;padding:0 3px;top:3px;transform:none}
+  #sm .tile .px{font-size:9px;padding:1px 4px;bottom:3px;right:3px;border-radius:2px}
+  #sm .tile.big .lab{max-width:60%}
+  #sm .tile.big .lab b{font-size:16px}
+  #sm .tile.big .lab span{font-size:12px}
+  #sm .tile.big .logo{width:19px;height:19px;margin-right:4px;font-size:9px}
+  #sm .tile.big .det{font-size:9.5px;line-height:1.35;padding:3px 6px 4px;display:grid;grid-template-columns:1fr 1fr;gap:1px 6px}
+  #sm.dark .tile.big .det{background:rgba(6,9,14,.84)!important}
+  #sm .tile.big canvas{left:54%;width:46%;top:0;height:54%}
   /* Stop Android WebView GPU flicker/ghosting from dozens of blurred/animated layers */
   .tile,.chip,.tile .lab,.tile .vbx,#tip{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
   .tile.big{animation:none!important}
@@ -465,7 +488,8 @@ const yScale = v => Math.sign(v) * Math.log1p(Math.abs(v) / .12);
 const SHOW_SECTORS = true;       // sector column on the left: hover or click a sector to see its stocks
 function geometry() {
   const st = $("stage"), W = st.clientWidth, Hs = st.clientHeight;
-  const tilesW = Math.round(W * .37), wfW = Math.round(W * .065), gap = Math.round(W * .07);
+  const mob = window.innerWidth <= 860;
+  const tilesW = Math.round(W * (mob ? .43 : .37)), wfW = Math.round(W * .065), gap = Math.round(W * (mob ? .045 : .07));
   const chartR = W - tilesW - gap - wfW, beadsH = 84;
   const CH = SHOW_SECTORS ? 118 : 0, L = CH + 34, T = beadsH + 16, B = Hs - 18;      // sector chips get their own column on the left
   // the axis follows the day: as far up and down as the stocks went (outliers clipped), zero where it falls
@@ -1276,7 +1300,7 @@ function tpanel() {
     <div class="ts"><div>Trades<b>${s.n || 0}</b></div><div>Win rate<b>${s.win != null ? s.win + "%" : "–"}</b></div><div>Net<b class="${(s.totR || 0) >= 0 ? "up" : "down"}">${(s.totR || 0) > 0 ? "+" : ""}${s.totR || 0}R</b></div>
       ${TR.swing ? `<div>Sum of trades<b class="${(s.pct || 0) >= 0 ? "up" : "down"}">${(s.pct || 0) > 0 ? "+" : ""}${s.pct || 0}%</b></div><div>Avg / trade<b class="${(s.avgR || 0) >= 0 ? "up" : "down"}">${s.avgR != null ? (s.avgR > 0 ? "+" : "") + s.avgR + "R" : "–"}</b></div><div>Avg hold<b>${hold != null ? hold + "d" : "–"}</b></div>` : ""}</div>
     <div class="tl">${list.map(([t, i]) => `<div class="tr ${t.status !== "CLOSED" ? "live" : ""}" data-i="${i}"><span>${tm(t.t_in)} <b class="${t.side > 0 ? "up" : "down"}">${t.side > 0 ? "LONG" : "SHORT"}</b></span><span>${t.status === "CLOSED" ? `${t.p_in} → ${t.p_out} <b class="${t.R > 0 ? "up" : "down"}">${t.R > 0 ? "+" : ""}${t.R}R${t.pct != null ? ` ${t.pct > 0 ? "+" : ""}${t.pct}%` : ""}</b>` : `<b style="color:#2563eb">${t.status}</b> ${t.p_in} · SL ${t.stop}`}</span></div>`).join("") || '<div class="muted" style="font-size:11px;margin:4px 0">No trades for this strategy in the history.</div>'}</div>
-    ${TR.swing ? `<div class="warn" style="background:#e8f6ee;color:#17603a">Backtest of fixed rules on your own data, after delivery costs. Past results do not predict future returns. Not a recommendation: decide for yourself.</div>` : `<div class="warn">Nifty intraday: paper trading only. It was about break-even over 3 years after costs.</div>`}`;
+    ${TR.swing ? `<div class="warn swok">Backtest of fixed rules on your own data, after delivery costs. Past results do not predict future returns. Not a recommendation: decide for yourself.</div>` : `<div class="warn">Nifty intraday: paper trading only. It was about break-even over 3 years after costs.</div>`}`;
   el.querySelectorAll(".tr").forEach(r => {
     const t = TR.trades[+r.dataset.i];
     if (MD && MD.candles.length && t.t_in < MD.candles[0].time) { r.style.opacity = .55; r.title = "Older than this chart's history"; }

@@ -191,6 +191,7 @@ function notifyExit(c) {
   const title = `Paper ${c.reason}: ${c.label || c.sym}`;
   const body = `Auto-exited @ ₹${fmt(c.exit)} (${money(c.net_pnl)} net after est. charges)`;
   say(`${title} — ${body}`, c.net_pnl < 0);
+  if (!navigator.onLine) return;
   if (window.MLAndroid && typeof window.MLAndroid.notify === "function") {
     try { window.MLAndroid.notify(title, body, "paper"); } catch (e) {}
   } else if ("Notification" in window && Notification.permission === "granted") {

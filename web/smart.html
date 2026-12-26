@@ -605,7 +605,7 @@ function side(used) {
   const rows = 60;                 // every saved event; the column scrolls when they do not fit (18 Dec)
   if (h - 18 * 4 - 8 >= 34) {
     noteEvents();
-    html += '<div class="sd-h" style="margin-top:6px">ABHI KYA HUA</div>' + (EVLOG.length ? EVLOG.slice(0, rows).map(e => `<div class="sd-r ev" data-s="${esc(e.sym)}"><span class="t">${esc(e.t)}</span><span class="n ${e.side === "bull" ? "up" : "down"}">${esc(e.sym)}</span>${e.st ? arrow(e.st) : `<b class="${e.side === "bull" ? "up" : "down"}">TOP20</b>`}</div>`).join("") : '<div class="sm" style="color:var(--muted);padding:2px 4px">Nothing new yet</div>');
+    html += '<div class="sd-h" style="margin-top:6px">RECENT BREAKS</div>' + (EVLOG.length ? EVLOG.slice(0, rows).map(e => `<div class="sd-r ev" data-s="${esc(e.sym)}"><span class="t">${esc(e.t)}</span><span class="n ${e.side === "bull" ? "up" : "down"}">${esc(e.sym)}</span>${e.st ? arrow(e.st) : `<b class="${e.side === "bull" ? "up" : "down"}">TOP20</b>`}</div>`).join("") : '<div class="sm" style="color:var(--muted);padding:2px 4px">Nothing new yet</div>');
   }
   if (box._html === html) return;          // nothing new: keep the scroll position and do not rebuild
   const sc = box.scrollTop; box._html = html; box.innerHTML = html; box.scrollTop = sc;

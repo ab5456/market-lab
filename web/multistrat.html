@@ -96,6 +96,20 @@ button{font-family:inherit;color:inherit}
 .ms-dcell .dv{font:700 12px "JetBrains Mono",monospace}
 .ms-dcell.off{opacity:.42}
 .ms-oihd{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;margin-top:8px}
+.ms-merge{background:var(--card);border-bottom:1px solid var(--line);margin-top:8px;border-top:1px solid var(--line)}
+.ms-mhd{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 6px;gap:8px;cursor:pointer;user-select:none}
+.ms-mhd .ttl{display:flex;align-items:center;gap:6px;font:800 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.35px}
+.ms-mbdg{font:800 10px Inter,sans-serif;padding:2px 7px;border-radius:999px;background:var(--upbg);color:var(--up);border:1px solid rgba(34,197,94,.32)}
+.ms-mtotal{display:flex;justify-content:space-between;align-items:baseline;padding:2px 12px 8px;gap:8px;flex-wrap:wrap}
+.ms-mtotal b{font:800 21px "JetBrains Mono",monospace;letter-spacing:-.3px}
+.ms-mtotal .chg{font:700 13px "JetBrains Mono",monospace}
+.ms-mkpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0 12px 9px}
+.ms-mkpi{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
+.ms-mkpi span{display:block;font-size:9.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+.ms-mkpi b{display:block;font:700 12.5px "JetBrains Mono",monospace;margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-mchips{display:flex;flex-wrap:wrap;gap:5px;padding:0 12px 9px}
+.ms-mchip{display:inline-flex;align-items:center;gap:5px;font:600 11px "JetBrains Mono",monospace;padding:3px 7px;border-radius:6px;background:var(--card2);border:1px solid var(--line)}
+.ms-mbody.hide{display:none}
 .ms-empty{text-align:center;padding:24px 16px;color:var(--muted);font-size:12.5px}
 .ms-qadd{margin-top:10px;border:1px solid var(--blue);background:var(--bluebg);color:var(--blue);border-radius:9px;padding:9px 16px;font:700 12.5px Inter,sans-serif;cursor:pointer}
 
@@ -230,6 +244,7 @@ button{font-family:inherit;color:inherit}
       </div>
     </div>
 
+    <div id="msMergeWrap"></div>
     <div class="ms-list" id="msStratList"></div>
     <div class="ms-srcnote" id="msSrcNote"></div>
 
@@ -716,6 +731,173 @@ function renderMini() {
   win.style.width = Math.max(8, (VIEW_END - VIEW_START) * 100) + "%";
 }
 
+let MERGE_OPEN = true;
+
+function computeMerged() {
+  const c = (SER && SER.candles) || [];
+  const vis = ((SER && SER.strategies) || []).filter(s => !HIDDEN[s.id]);
+  if (vis.length < 2 || !c.length) return null;
+  const n = c.length;
+  const totalSeries = new Array(n).fill(0);
+  const vwapSeries = new Array(n).fill(0);
+  const callOiSeries = new Array(n).fill(0);
+  const putOiSeries = new Array(n).fill(0);
+  for (let i = 0; i < n; i++) {
+    let t = 0, vw = 0, co = 0, po = 0;
+    for (const s of vis) {
+      t += Number(s.series[i] || 0);
+      vw += Number(s.vwap_series[i] || 0);
+      co += Number(s.call_oi_series[i] || 0);
+      po += Number(s.put_oi_series[i] || 0);
+    }
+    totalSeries[i] = Math.round(t * 100) / 100;
+    vwapSeries[i] = Math.round(vw * 100) / 100;
+    callOiSeries[i] = Math.round(co);
+    putOiSeries[i] = Math.round(po);
+  }
+  const legCount = vis.reduce((a, s) => a + (s.legs ? s.legs.length : 0), 0);
+  return {vis, count: vis.length, legCount, series: totalSeries, vwap_series: vwapSeries, call_oi_series: callOiSeries, put_oi_series: putOiSeries};
+}
+
+function renderMergeChart(m) {
+  const cv = document.getElementById("msMergeCv");
+  const c = (SER && SER.candles) || [];
+  if (!cv || !m || !c.length) return;
+  const {ctx, w, h} = setupCanvas(cv);
+  ctx.clearRect(0, 0, w, h);
+  const {i0, i1} = sliceRange();
+  const ci = CROSS_IDX != null ? Math.max(0, Math.min(c.length - 1, CROSS_IDX)) : c.length - 1;
+  const padR = 56, padT = 12, padB = 14;
+  const xOf = i => ((i - i0) / Math.max(i1 - i0, 1)) * (w - padR - 8) + 4;
+  let mn = Infinity, mx = -Infinity;
+  for (let i = i0; i <= i1; i++) {
+    mn = Math.min(mn, m.series[i], m.vwap_series[i]);
+    mx = Math.max(mx, m.series[i], m.vwap_series[i]);
+  }
+  if (!isFinite(mn) || mn === mx) { mn = (mn || 0) - 10; mx = mn + 20; }
+  const pad = (mx - mn) * 0.1; mn -= pad; mx += pad;
+  const yOf = v => padT + ((mx - v) / Math.max(mx - mn, 1e-4)) * (h - padT - padB);
+  drawGridAndAxis(ctx, w, h, mn, mx, padR, padT, padB, v => Math.round(v));
+
+  // Soft translucent area under merged total line
+  ctx.save();
+  ctx.beginPath();
+  for (let i = i0; i <= i1; i++) {
+    const x = xOf(i), y = yOf(m.series[i]);
+    if (i === i0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.lineTo(xOf(i1), h - padB);
+  ctx.lineTo(xOf(i0), h - padB);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, padT, 0, h - padB);
+  grad.addColorStop(0, "rgba(34,197,94,0.22)");
+  grad.addColorStop(1, "rgba(34,197,94,0.01)");
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.restore();
+
+  // Faint normalized underlying spot dashed line
+  const spotArr = c.map(x => x.c);
+  let sMin = Infinity, sMax = -Infinity;
+  for (let i = i0; i <= i1; i++) { sMin = Math.min(sMin, spotArr[i]); sMax = Math.max(sMax, spotArr[i]); }
+  const sSpan = Math.max(sMax - sMin, 1);
+  const normSpot = spotArr.map(v => mn + ((v - sMin) / sSpan) * (mx - mn));
+  drawLine(ctx, normSpot, i0, i1, xOf, yOf, cssVar("--spot", "#d946ef"), 1.2, [3, 4]);
+
+  // Merged VWAP + Merged Total Price
+  drawLine(ctx, m.vwap_series, i0, i1, xOf, yOf, cssVar("--vwap", "#eab308"), 1.9);
+  drawLine(ctx, m.series, i0, i1, xOf, yOf, "#22c55e", 2.4);
+
+  if (ci >= i0 && ci <= i1) {
+    const cx = xOf(ci);
+    ctx.strokeStyle = "rgba(226,232,240,.45)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, h - padB); ctx.stroke();
+    [[m.vwap_series[ci], cssVar("--vwap", "#eab308")], [m.series[ci], "#22c55e"]].forEach(([v, col]) => {
+      ctx.fillStyle = cssVar("--card", "#141a22"); ctx.strokeStyle = col; ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.arc(cx, yOf(v), 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+  }
+}
+
+function updateMergeValues(m) {
+  const c = (SER && SER.candles) || [];
+  if (!m || !c.length) return;
+  const ci = CROSS_IDX != null ? Math.max(0, Math.min(c.length - 1, CROSS_IDX)) : c.length - 1;
+  const tot = m.series[ci];
+  const base = m.series[0];
+  const chg = tot - base;
+  const pct = base ? (chg / Math.abs(base)) * 100 : 0;
+  const set = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+  set("msMTs", c[ci].lbl);
+  set("msMTot", fmt(tot));
+  const chgEl = $("msMChg");
+  if (chgEl) {
+    chgEl.textContent = `${chg >= 0 ? "+" : ""}${fmt(chg)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)`;
+    chgEl.className = "chg " + (chg >= 0 ? "up" : "dn");
+  }
+  set("msMVwap", fmt(m.vwap_series[ci]));
+  set("msMAvg", fmt(tot / m.count));
+  const netEl = $("msMNet");
+  if (netEl) {
+    netEl.textContent = `${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%`;
+    netEl.className = chg >= 0 ? "up" : "dn";
+  }
+  set("msMCOI", fmtOI(m.call_oi_series[ci]));
+  set("msMPOI", fmtOI(m.put_oi_series[ci]));
+  m.vis.forEach((s, idx) => set("msMC" + idx, fmt1(s.series[ci])));
+}
+
+function renderMerge() {
+  const wrap = $("msMergeWrap");
+  if (!wrap) return;
+  const m = computeMerged();
+  if (!m) { wrap.innerHTML = ""; return; }
+  const c = (SER && SER.candles) || [];
+  const ci = CROSS_IDX != null ? Math.max(0, Math.min(c.length - 1, CROSS_IDX)) : c.length - 1;
+  const tot = m.series[ci];
+  const base = m.series[0];
+  const chg = tot - base;
+  const pct = base ? (chg / Math.abs(base)) * 100 : 0;
+  const chgCls = chg >= 0 ? "up" : "dn";
+  const chips = m.vis.map((s, idx) => `<span class="ms-mchip"><i class="ms-dot" style="background:${esc(s.color)};width:8px;height:8px"></i>${esc(s.legs_summary.split(",")[0].trim())}: <b id="msMC${idx}">${fmt1(s.series[ci])}</b></span>`).join("");
+  wrap.innerHTML = `<div class="ms-merge" id="msMergeCard">
+    <div class="ms-mhd" id="msMergeToggle">
+      <div class="ttl">Combined Merge <span class="ms-mbdg">${m.count} Strats · ${m.legCount} Legs</span></div>
+      <div class="ts" style="font:600 11.5px 'JetBrains Mono',monospace;color:var(--muted)"><span id="msMTs">${esc(c[ci] ? c[ci].lbl : "")}</span> ${MERGE_OPEN ? "⌃" : "⌄"}</div>
+    </div>
+    <div class="ms-mtotal">
+      <b id="msMTot">${fmt(tot)}</b>
+      <span class="chg ${chgCls}" id="msMChg">${chg >= 0 ? "+" : ""}${fmt(chg)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)</span>
+    </div>
+    <div class="ms-mkpis">
+      <div class="ms-mkpi"><span>Merged VWAP</span><b id="msMVwap">${fmt(m.vwap_series[ci])}</b></div>
+      <div class="ms-mkpi"><span>Avg / Strategy</span><b id="msMAvg">${fmt(tot / m.count)}</b></div>
+      <div class="ms-mkpi"><span>Net vs Open</span><b id="msMNet" class="${chgCls}">${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%</b></div>
+      <div class="ms-mkpi"><span>Total Call OI</span><b style="color:#fb7185" id="msMCOI">${fmtOI(m.call_oi_series[ci])}</b></div>
+      <div class="ms-mkpi"><span>Total Put OI</span><b style="color:#22c55e" id="msMPOI">${fmtOI(m.put_oi_series[ci])}</b></div>
+      <div class="ms-mkpi"><span>Active Basket</span><b>${m.count} Visible</b></div>
+    </div>
+    <div class="ms-mchips">${chips}</div>
+    <div class="ms-mbody ${MERGE_OPEN ? "" : "hide"}">
+      <div class="ms-legend" style="border-top:1px solid var(--line);padding-top:6px">
+        <div class="lg-l"><span class="ms-dot" style="background:#22c55e"></span>Total Merged Price &nbsp;<span class="ms-dot" style="background:var(--vwap)"></span>VWAP &nbsp;<span class="ms-dot" style="background:var(--spot)"></span>Spot</div>
+      </div>
+      <div class="ms-cvw sub"><canvas id="msMergeCv"></canvas></div>
+      <div class="ms-qbar"><span class="muted" style="font-size:11px">Toggle eye icons below to include/exclude strategies</span><button class="ms-link" id="msMJump" type="button">Jump to Latest ▷|</button></div>
+    </div>
+  </div>`;
+
+  const tog = $("msMergeToggle");
+  if (tog) tog.addEventListener("click", () => { MERGE_OPEN = !MERGE_OPEN; renderMerge(); });
+  const jb = $("msMJump");
+  if (jb) jb.addEventListener("click", jumpLatest);
+  if (MERGE_OPEN) {
+    requestAnimationFrame(() => renderMergeChart(m));
+    const mcv = document.getElementById("msMergeCv");
+    if (mcv) bindCrosshair(mcv);
+  }
+}
+
 function bindCrosshair(cv) {
   const move = clientX => {
     if (!SER || !(SER.candles || []).length) return;
@@ -724,6 +906,8 @@ function bindCrosshair(cv) {
     const frac = Math.max(0, Math.min(1, (clientX - rect.left - 4) / Math.max(rect.width - 62, 1)));
     CROSS_IDX = Math.round(i0 + frac * (i1 - i0));
     renderMainChart();
+    const mg = computeMerged();
+    if (mg) { updateMergeValues(mg); if (MERGE_OPEN) renderMergeChart(mg); }
     const expS = (SER.strategies || []).find(x => x.id === EXPANDED);
     if (expS) { updateSubLegend(expS); renderSubCharts(expS); }
   };
@@ -748,6 +932,7 @@ bindCrosshair($("msMainCv"));
     let ns = Math.max(0, Math.min(1 - span, origS + dx));
     VIEW_START = ns; VIEW_END = ns + span;
     renderMini(); renderMainChart();
+    const mg = computeMerged(); if (mg && MERGE_OPEN) renderMergeChart(mg);
     const expS = (SER && SER.strategies || []).find(x => x.id === EXPANDED);
     if (expS) renderSubCharts(expS);
   });
@@ -768,6 +953,7 @@ function updateSubLegend(s) {
 
 // ---------- Active Strategy Cards ----------
 function renderStrategies() {
+  renderMerge();
   const list = (SER && SER.strategies) || [];
   const wrap = $("msStratList");
   if (!list.length) {
@@ -894,6 +1080,8 @@ function jumpLatest() {
   VIEW_END = 1.0; VIEW_START = Math.max(0, 1.0 - span);
   CROSS_IDX = n - 1;
   renderMini(); renderMainChart();
+  const mg = computeMerged();
+  if (mg) { updateMergeValues(mg); if (MERGE_OPEN) renderMergeChart(mg); }
   const es = (SER && SER.strategies || []).find(x => x.id === EXPANDED);
   if (es) { updateSubLegend(es); renderSubCharts(es); }
 }
@@ -1152,6 +1340,8 @@ $("mbAdd").addEventListener("click", () => {
 window.addEventListener("resize", () => {
   if ($("msc") && $("msc").offsetParent !== null) {
     renderMainChart(); renderMini();
+    const mg = computeMerged();
+    if (mg && MERGE_OPEN) renderMergeChart(mg);
     const es = (SER && SER.strategies || []).find(x => x.id === EXPANDED);
     if (es) renderSubCharts(es);
   }

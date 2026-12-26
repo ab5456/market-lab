@@ -501,6 +501,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(PP.place_order(body))
             if u.path == "/api/paper/close":
                 return self.send_json(PP.close_trade(str(body.get("id") or "")))
+            if u.path == "/api/paper/close_all":
+                return self.send_json(PP.close_all_trades(str(body.get("kind") or "ALL")))
             if u.path == "/api/paper/modify":
                 return self.send_json(PP.update_position(
                     str(body.get("id") or ""),

@@ -341,6 +341,64 @@ button.on{background:#eef2ff;border-color:var(--blue);color:var(--blue)}
   .rp-t{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
   #tip{max-width:calc(100vw - 24px)}
 }
+/* ---------- Smart Money Phases 1-3: Toolbar, Filters & Mobile Card List ---------- */
+.sm-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 22px 4px}
+.sm-seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card);flex:none}
+.sm-seg button{border:0;border-radius:0!important;background:none!important;padding:5px 10px;font:700 11px Inter,system-ui,sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}
+.sm-seg button.on{background:var(--blue)!important;color:#fff!important}
+#sm.dark .sm-seg{background:#0d121a;border-color:rgba(255,255,255,.14)}
+#sm.dark .sm-seg button.on{background:#3b82f6!important;color:#fff!important}
+.sm-search{flex:1;min-width:130px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:6px 9px;font:600 11.5px Inter,system-ui,sans-serif;outline:none}
+.sm-sel{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:5px 7px;font:600 11px Inter,system-ui,sans-serif;outline:none;max-width:140px}
+#sm.dark .sm-search,#sm.dark .sm-sel{background:#0d121a;color:#e9edf5;border-color:rgba(255,255,255,.14)}
+.sm-chips{display:flex;gap:5px;padding:2px 22px 6px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sm-chips::-webkit-scrollbar{display:none}
+.sm-fchip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:999px;padding:4px 10px;font:700 10.5px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.sm-fchip.on{border-color:var(--blue);background:rgba(59,91,219,.14);color:var(--blue)}
+#sm.dark .sm-fchip{background:#0d121a;border-color:rgba(255,255,255,.14);color:#94a3b8}
+#sm.dark .sm-fchip.on{border-color:#60a5fa;background:rgba(59,130,246,.2);color:#93c5fd}
+.sm-list-wrap{display:none;padding:4px 22px 16px}
+.sm-list-wrap.on{display:block}
+.sm-list-sum{font:600 11px Inter,system-ui,sans-serif;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+.sm-lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:9px}
+.slcard{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--up);border-radius:10px;padding:10px 11px;display:grid;gap:7px;font-family:Inter,system-ui,sans-serif}
+.slcard.bear{border-left-color:var(--down)}
+#sm.dark .slcard{background:#0e131b;border-color:rgba(255,255,255,.10);border-left-width:4px}
+#sm.dark .slcard.bull{border-left-color:var(--up)}
+#sm.dark .slcard.bear{border-left-color:var(--down)}
+.sl-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.sl-sym{font:800 15px Inter,system-ui,sans-serif;letter-spacing:.2px}
+.sl-rk{font:800 10px "JetBrains Mono",monospace;padding:1px 5px;border-radius:4px;background:rgba(127,127,127,.14);margin-right:4px}
+.sl-sec{font:600 10.5px Inter,system-ui,sans-serif;color:var(--muted);margin-top:2px}
+.sl-px{text-align:right;font:800 14px "JetBrains Mono",monospace;white-space:nowrap}
+.sl-px small{display:block;font:700 11px "JetBrains Mono",monospace}
+.sl-tags{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.sl-b{font:700 9.5px "JetBrains Mono",monospace;padding:2px 6px;border-radius:999px;border:1px solid var(--line);background:rgba(127,127,127,.08);white-space:nowrap}
+.sl-b.up{color:var(--up);border-color:rgba(34,209,132,.35);background:rgba(34,209,132,.10)}
+.sl-b.dn{color:var(--down);border-color:rgba(255,77,109,.35);background:rgba(255,77,109,.10)}
+.sl-b.gold{color:var(--gold);border-color:rgba(245,185,74,.4);background:rgba(245,185,74,.12)}
+.sl-meta{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font:600 10.5px "JetBrains Mono",monospace;color:var(--muted)}
+.sl-meta b{color:var(--ink)}
+.sl-vbar{display:grid;gap:2px}
+.sl-vt{display:flex;justify-content:space-between;font:700 9.5px "JetBrains Mono",monospace}
+.sl-vs{display:flex;height:4px;border-radius:999px;overflow:hidden;background:rgba(127,127,127,.2)}
+.sl-vs i.b{background:var(--up);display:block;height:100%}
+.sl-vs i.s{background:var(--down);display:block;height:100%}
+.sl-act{display:flex;gap:7px;margin-top:2px}
+.sl-act button{flex:1;padding:7px 9px;border-radius:8px;font:700 11.5px Inter,system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.sl-btn-c{border:1px solid var(--line)!important;background:rgba(127,127,127,.10)!important;color:var(--ink)!important}
+.sl-btn-p{border:1px solid rgba(34,209,132,.45)!important;background:rgba(34,209,132,.14)!important;color:var(--up)!important}
+.sl-empty{text-align:center;padding:24px 12px;color:var(--muted);font-size:12.5px}
+.sm-src{font:700 9.5px Inter,system-ui,sans-serif;padding:2px 6px;border-radius:999px;border:1px solid var(--line);white-space:nowrap}
+.sm-src.broker{color:var(--up);border-color:rgba(34,209,132,.45);background:rgba(34,209,132,.12)}
+.sm-src.yahoo{color:var(--gold);border-color:rgba(245,185,74,.45);background:rgba(245,185,74,.12)}
+@media (max-width:860px){
+  .sm-bar{padding:6px 10px 4px}
+  .sm-chips{padding:2px 10px 6px}
+  .sm-list-wrap{padding:4px 10px 16px}
+  .sm-lgrid{grid-template-columns:1fr}
+}
+#sm.list-mode .sm-scroll,#sm.list-mode .mob-hint{display:none!important}
 </style>
 </head>
 <body>
@@ -358,6 +416,28 @@ button.on{background:#eef2ff;border-color:var(--blue);color:var(--blue)}
   <span class="rl" id="rpnote">5-minute bars saved every evening · structure is read for the 40 stocks in the tiles</span>
 </div>
 <main>
+  <div class="sm-bar" id="smbar">
+    <div class="sm-seg" id="smViewSeg">
+      <button data-vw="board" type="button">Board</button>
+      <button data-vw="list" type="button">List</button>
+    </div>
+    <div class="sm-seg" id="smRankSeg" title="Rank order">
+      <button data-rk="disp" class="on" type="button">Disp</button>
+      <button data-rk="rvol" type="button">RVOL</button>
+    </div>
+    <input class="sm-search" id="smSearch" placeholder="Search symbol / sector…" autocomplete="off">
+    <select class="sm-sel" id="smSecSel"><option value="">All Sectors</option></select>
+  </div>
+  <div class="sm-chips" id="smfchips">
+    <button class="sm-fchip on" data-f="all" type="button">All</button>
+    <button class="sm-fchip" data-f="bull" type="button">Bullish</button>
+    <button class="sm-fchip" data-f="bear" type="button">Bearish</button>
+    <button class="sm-fchip" data-f="choch" type="button">CHoCH</button>
+    <button class="sm-fchip" data-f="bos" type="button">BOS</button>
+    <button class="sm-fchip" data-f="ob" type="button">Untested OB</button>
+    <button class="sm-fchip" data-f="swept" type="button">Swept PDH/PDL</button>
+  </div>
+  <div class="sm-list-wrap" id="smlist"></div>
   <div class="mob-hint">Swipe sideways inside board · drag up/down to scroll page · tap any tile for chart</div>
   <div class="sm-scroll"><div id="stage">
     <canvas id="bg"></canvas>
@@ -375,7 +455,7 @@ button.on{background:#eef2ff;border-color:var(--blue);color:var(--blue)}
 </main>
 <div id="tip"></div>
 <div id="modal"><div class="box" id="mbox">
-  <div class="mh"><div><h2 id="mname"></h2><div class="muted" id="msub"></div><div style="font-size:15px;font-weight:700;margin-top:3px" id="mprice"></div></div><button id="mx">✕</button></div>
+  <div class="mh"><div><h2 id="mname"></h2><div class="muted" id="msub"></div><div style="font-size:15px;font-weight:700;margin-top:3px" id="mprice"></div></div><div style="display:flex;gap:6px;align-items:center"><button id="mPaperBtn" type="button" style="border-color:rgba(34,209,132,.45);background:rgba(34,209,132,.14);color:var(--up);font-weight:700">+ Paper</button><button id="mx">✕</button></div></div>
   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><span id="mtfs"></span><span style="width:10px"></span><span id="mlay"></span><span class="tctl"><select id="tstrat" title="Whose trades are drawn"></select><select id="texit" title="Exit rule"><option value="">Default exit</option><option value="rr15">Target 1.5R</option><option value="rr2">Target 2R</option><option value="rr3">Target 3R</option><option value="trail">Trailing stop</option><option value="eod">Hold to 15:15</option></select></span></div>
   <div class="mg"><div><div id="mcw"><div id="mc"></div><canvas id="mo"></canvas></div><div class="evs" id="mev"></div><div id="rpt"></div></div><div class="lv"><div id="tpanel"></div><div id="mlv"></div></div></div>
   <div class="note">Scroll or pinch to zoom · drag to move · switch each layer above · the last candle updates live every 3 seconds.</div>
@@ -518,10 +598,12 @@ function tileHTML(s, big) {
   const tag = st ? `<span class="tag ${st.dir} ${st.type === "CHoCH" ? "choch" : ""}">${st.type} ${st.dir === "bull" ? "↑" : "↓"}</span>` : "";
   const vb = volSplit(s);
   const vbx = vb ? `<div class="vbx" title="Volume on rising 5-minute bars (buying) vs falling bars (selling), today"><div class="vt"><span class="up">BUY <b>${vb.b}%</b></span><span class="muted">VOL ${vb.tot}</span><span class="down">SELL <b>${vb.s}%</b></span></div><div class="vs"><i class="b" style="width:${vb.b}%"></i><i class="s" style="width:${vb.s}%"></i></div></div>` : "";
-  const det = big ? `<div class="det"><span>ST ${st ? `<b class="${st.dir === "bull" ? "up" : "down"}">${st.type} ${st.dir === "bull" ? "↑" : "↓"}</b> ${st.time}` : "–"}</span>${r.ob ? `<span>OB ${Math.abs(r.ob.dist_pct)}% ${r.ob.dist_pct < 0 ? "below" : "above"}</span>` : ""}${r.fvg ? `<span>FVG ${Math.abs(r.fvg.dist_pct)}% ${r.fvg.dist_pct < 0 ? "below" : "above"}</span>` : ""}<span>LIQ ${s.liq && s.liq.length ? `<i style="color:var(--gold);font-style:normal">${s.liq.join(" + ")} swept</i>` : "not swept"}</span></div>` : "";
+  const htfTxt = s.htf === "bull" ? '<b class="up">15m↑</b>' : s.htf === "bear" ? '<b class="down">15m↓</b>' : s.htf === "flat" ? '<b class="muted">15m→</b>' : "";
+  const rvolTxt = s.rvol ? ` · <b>${s.rvol}×</b>RV` : "";
+  const det = big ? `<div class="det"><span>ST ${st ? `<b class="${st.dir === "bull" ? "up" : "down"}">${st.type} ${st.dir === "bull" ? "↑" : "↓"}</b> ${st.time}` : "–"} ${htfTxt}${rvolTxt}</span>${r.ob ? `<span>OB ${Math.abs(r.ob.dist_pct)}% ${r.ob.dist_pct < 0 ? "below" : "above"}</span>` : ""}${r.fvg ? `<span>FVG ${Math.abs(r.fvg.dist_pct)}% ${r.fvg.dist_pct < 0 ? "below" : "above"}</span>` : ""}<span>LIQ ${s.liq && s.liq.length ? `<i style="color:var(--gold);font-style:normal">${s.liq.join(" + ")} swept</i>` : "not swept"}</span></div>` : "";
   return `<div class="tile ${side} ${big ? "big" : ""}" data-s="${s.sym}" data-k="t:${s.sym}" data-v="${s.ltp}">
-    <canvas></canvas><div class="lab">${big ? `<span class="logo" style="color:${side === "bull" ? "var(--up)" : "var(--down)"}">${esc(s.sym[0])}</span>` : ""}<b style="display:inline">${esc(s.sym)}</b><br><span class="${s.pct >= 0 ? "up" : "down"}">${pc(s.pct)}</span>${big ? `<br><span class="stars ${side === "bull" ? "up" : "down"}">${"●".repeat(stars)}<span style="opacity:.25">${"●".repeat(5 - stars)}</span></span>` : `<br>${tag}`}</div>
-    <span class="rk ${side === "bull" ? "up" : "down"}">${String(s.rank).padStart(2, "0")}</span>${big || s.rank <= 7 ? `<span class="px" ${big ? 'style="bottom:auto;top:19px"' : ""}>${s.ltp.toLocaleString("en-IN", {minimumFractionDigits: 2})}</span>` : ""}${det}</div>`;
+    <canvas></canvas>${big ? vbx : ""}<div class="lab">${big ? `<span class="logo" style="color:${side === "bull" ? "var(--up)" : "var(--down)"}">${esc(s.sym[0])}</span>` : ""}<b style="display:inline">${esc(s.sym)}</b><br><span class="${s.pct >= 0 ? "up" : "down"}">${pc(s.pct)}</span>${big ? `<br><span class="stars ${side === "bull" ? "up" : "down"}">${"●".repeat(stars)}<span style="opacity:.25">${"●".repeat(5 - stars)}</span></span>` : `<br>${tag}`}</div>
+    <span class="rk ${side === "bull" ? "up" : "down"}">${String(s.rank).padStart(2, "0")}</span>${big || s.rank <= 7 ? `<span class="px" ${big ? 'style="bottom:auto;top:24px"' : ""}>${s.ltp.toLocaleString("en-IN", {minimumFractionDigits: 2})}</span>` : ""}${det}</div>`;
 }
 // VWAP from the first 5-minute bar of the day (needs the tile's volume), aligned with the last 36 bars drawn
 function vwapOf(s) {
@@ -529,9 +611,14 @@ function vwapOf(s) {
   let pv = 0, vv = 0; const out = s.bars.map((b, i) => { const v = s.vol[i] || 0; pv += (b[1] + b[2] + b[3]) / 3 * v; vv += v; return vv ? pv / vv : null; });
   return out.slice(-36);
 }
+let _tileSig = "";
 function tiles() {
   const g = G, half = (g.B - g.T - 6) / 2;          // tiles share the chart's top and bottom edges
   $("tiles").style.width = g.tilesW + "px";
+  if ($("sm").classList.contains("list-mode")) return;
+  const sig = `${g.tilesW}:${g.T}:${g.B}:` + D.bull.slice(0, 20).map(k => { const s = BY[k]; return s ? `${k}=${s.ltp}:${(s.vol||[]).length}:${(s.liq||[]).length}` : k; }).join(",") + "|" + D.bear.slice(0, 20).map(k => { const s = BY[k]; return s ? `${k}=${s.ltp}:${(s.vol||[]).length}:${(s.liq||[]).length}` : k; }).join(",");
+  if (sig === _tileSig) return;
+  _tileSig = sig;
   const widths = [1, 1.05, 1.25, 1.6], tot = widths.reduce((a, b) => a + b);
   for (const [side, el, list] of [["bull", $("hbull"), D.bull], ["bear", $("hbear"), D.bear]]) {
     el.style.top = (side === "bull" ? g.T : g.T + half + 6) + "px"; el.style.height = half + "px";
@@ -543,7 +630,15 @@ function tiles() {
   }
   document.querySelectorAll(".tile[data-s]").forEach(t => {
     const s = BY[t.dataset.s];
-    ladder(t.querySelector("canvas"), s && s.bars ? s.bars.slice(-36) : null, {step: t.classList.contains("big") ? 3 : 2.5, big: t.classList.contains("big")});
+    const isBig = t.classList.contains("big");
+    const v36 = s && s.vol ? s.vol.slice(-36) : null;
+    ladder(t.querySelector("canvas"), s && s.bars ? s.bars.slice(-36) : null, {
+      step: isBig ? 3 : 2.5,
+      big: isBig,
+      candles: isBig,
+      vol: v36,
+      vwap: isBig ? vwapOf(s) : null,
+    });
     t.onmouseenter = e => setH({type: "stock", key: t.dataset.s}, e);
     t.onmousemove = e => tip(BY[t.dataset.s], e);
     t.onmouseleave = () => setH(null);
@@ -739,7 +834,7 @@ function draw() {
   if (bull.length) brk(rows[0], rows[Math.min(19, bull.length - 1)]);
   if (bear.length) brk(rows[rows.length - Math.min(20, bear.length)], rows[rows.length - 1]);
   x.font = "9.5px JetBrains Mono"; x.fillStyle = C.muted;
-  x.fillText(String(D.stocks.length), g.wfL - 24, y0 - 3); x.fillText(String(bear.length), g.wfR + 3, y0 - 3);
+  x.fillText(String(bull.length), g.wfL - 24, y0 - 3); x.fillText(String(bear.length), g.wfR + 3, y0 - 3);
   // connectors from each of the 40 bars to its tile
   CONN = [];
   const st = $("stage").getBoundingClientRect();
@@ -867,19 +962,205 @@ const SEEN = {};
 function flash() {
   document.querySelectorAll("[data-k]").forEach(el => { const k = el.dataset.k, v = +el.dataset.v; if (k in SEEN && SEEN[k] !== v) { el.classList.remove("flash-up", "flash-down"); void el.offsetWidth; el.classList.add(v > SEEN[k] ? "flash-up" : "flash-down"); } SEEN[k] = v; });
 }
+let SM_VIEW = (() => {
+  try { const v = localStorage.getItem("sm-view"); if (v === "board" || v === "list") return v; } catch (e) {}
+  return window.innerWidth <= 860 ? "list" : "board";
+})();
+let SM_RANK = "disp", SM_FILTER = "all", SM_SEC = "", SM_Q = "", _LAST_POLL = 0;
+
+function syncSmViewUI() {
+  const isList = SM_VIEW === "list";
+  $("sm").classList.toggle("list-mode", isList);
+  $("smlist").classList.toggle("on", isList);
+  document.querySelectorAll("#smViewSeg button").forEach(b => b.classList.toggle("on", b.dataset.vw === SM_VIEW));
+  document.querySelectorAll("#smRankSeg button").forEach(b => b.classList.toggle("on", b.dataset.rk === SM_RANK));
+}
+syncSmViewUI();
+
+function populateSecSelect() {
+  const sel = $("smSecSel");
+  if (!sel || !D || !D.sectors) return;
+  const cur = sel.value || SM_SEC;
+  const opts = ['<option value="">All Sectors</option>'].concat(
+    D.sectors.map(s => `<option value="${esc(s.name)}" ${s.name === cur ? "selected" : ""}>${esc(s.name)} (${s.n})</option>`)
+  );
+  if (sel._opts !== opts.join("")) { sel._opts = opts.join(""); sel.innerHTML = sel._opts; }
+}
+
+function filteredStocks() {
+  const q = SM_Q.trim().toLowerCase();
+  const list = (D && D.stocks ? D.stocks.slice() : []).filter(s => {
+    if (SM_SEC && s.sector !== SM_SEC) return false;
+    if (q && !(s.sym.toLowerCase().includes(q) || (s.name || "").toLowerCase().includes(q) || (s.sector || "").toLowerCase().includes(q))) return false;
+    const r = s.read || {}, st = r.struct;
+    if (SM_FILTER === "bull" && s.side !== "bull") return false;
+    if (SM_FILTER === "bear" && s.side !== "bear") return false;
+    if (SM_FILTER === "choch" && !(st && st.type === "CHoCH")) return false;
+    if (SM_FILTER === "bos" && !(st && st.type === "BOS")) return false;
+    if (SM_FILTER === "ob" && !(r.ob && !r.ob.tested)) return false;
+    if (SM_FILTER === "swept" && !(s.liq && s.liq.length)) return false;
+    return true;
+  });
+  if (SM_RANK === "rvol") {
+    list.sort((a, b) => (Number(b.rvol || 0) - Number(a.rvol || 0)) || (Number(b.value_cr || 0) - Number(a.value_cr || 0)) || (Math.abs(b.disp) - Math.abs(a.disp)));
+  } else {
+    list.sort((a, b) => Math.abs(b.disp) - Math.abs(a.disp));
+  }
+  return list;
+}
+
+function renderSmartList() {
+  const wrap = $("smlist");
+  if (!wrap || !D || SM_VIEW !== "list") return;
+  const rows = filteredStocks();
+  const shown = rows.slice(0, 60);
+  const srcNote = D.feed_source === "broker" ? "Live Broker ticks" : (D.feed_source === "mixed" ? "Mixed Broker + Yahoo" : "Yahoo delayed feed");
+  const idxHtml = ["NIFTY", "BANKNIFTY", "SENSEX"].map(k => {
+    const ix = D.indices && D.indices[k]; if (!ix) return "";
+    const dl = ix.delay > 300 ? " · 15m late" : "";
+    const st = (ix.read || {}).struct;
+    return `<span class="sl-b ${ix.pct >= 0 ? "up" : "dn"}">${k === "BANKNIFTY" ? "BANK" : k} ${pc(ix.pct)}${st ? ` · ${st.type}${st.dir === "bull" ? "↑" : "↓"}` : ""}${dl}</span>`;
+  }).join("");
+  if (!shown.length) {
+    wrap.innerHTML = `<div class="sm-list-sum"><span>0 matching stocks · ${esc(srcNote)}</span><span class="sl-tags">${idxHtml}</span></div><div class="sl-empty">No stocks match your current search or filter.</div>`;
+    return;
+  }
+  wrap.innerHTML = `<div class="sm-list-sum"><span>Showing ${shown.length} of ${rows.length} F&amp;O stocks · ${SM_RANK === "rvol" ? "Sorted by RVOL / Value" : "Sorted by |Disp|"} · ${esc(srcNote)}</span><span class="sl-tags">${idxHtml}</span></div>
+    <div class="sm-lgrid">${shown.map(s => {
+      const r = s.read || {}, st = r.struct, side = s.side === "bull" ? "bull" : "bear";
+      const vb = volSplit(s);
+      const htf = s.htf === "bull" ? '<span class="sl-b up">15m ↑</span>' : s.htf === "bear" ? '<span class="sl-b dn">15m ↓</span>' : (s.htf === "flat" ? '<span class="sl-b">15m →</span>' : "");
+      const vwTag = s.vwap ? `<span class="sl-b ${s.ltp >= s.vwap ? "up" : "dn"}">${s.ltp >= s.vwap ? "Above" : "Below"} VWAP ₹${s.vwap.toLocaleString("en-IN", {maximumFractionDigits: 1})}</span>` : "";
+      const rvTag = s.rvol ? `<span class="sl-b ${s.rvol >= 1.5 ? "gold" : ""}">RVOL ${s.rvol}×</span>` : "";
+      const stTag = st ? `<span class="sl-b ${st.dir === "bull" ? "up" : "dn"}">${esc(st.type)} ${st.dir === "bull" ? "↑" : "↓"} ${esc(st.time)}</span>` : "";
+      const liqTag = s.liq && s.liq.length ? `<span class="sl-b gold">Swept ${esc(s.liq.join("+"))}</span>` : "";
+      const obTxt = r.ob ? `₹${r.ob.lo}–${r.ob.hi} (${r.ob.tested ? "tested" : "untested"})` : "–";
+      const fvgTxt = r.fvg ? `₹${r.fvg.lo}–${r.fvg.hi} (${r.fvg.status})` : "–";
+      const vbar = vb ? `<div class="sl-vbar"><div class="sl-vt"><span class="up">BUY ${vb.b}%</span><span class="muted">VOL ${vb.tot}</span><span class="down">SELL ${vb.s}%</span></div><div class="sl-vs"><i class="b" style="width:${vb.b}%"></i><i class="s" style="width:${vb.s}%"></i></div></div>` : "";
+      return `<div class="slcard ${side}">
+        <div class="sl-top">
+          <div>
+            <div class="sl-sym"><span class="sl-rk ${side === "bull" ? "up" : "dn"}">#${String(s.rank).padStart(2, "0")}</span>${esc(s.sym)}</div>
+            <div class="sl-sec">${esc(s.sector)}${s.value_cr ? ` · ₹${Math.round(s.value_cr).toLocaleString("en-IN")} cr` : ""}</div>
+          </div>
+          <div class="sl-px">₹${Number(s.ltp).toLocaleString("en-IN", {minimumFractionDigits: 2})}<small class="${s.pct >= 0 ? "up" : "dn"}">${pc(s.pct)} · Open ${pc(s.from_open)} · d${s.disp}</small></div>
+        </div>
+        <div class="sl-tags">${stTag}${htf}${rvTag}${vwTag}${liqTag}</div>
+        <div class="sl-meta">
+          <span>OB: <b>${esc(obTxt)}</b></span>
+          <span>FVG: <b>${esc(fvgTxt)}</b></span>
+        </div>
+        ${vbar}
+        <div class="sl-act">
+          <button class="sl-btn-c" data-lchart="${esc(s.sym)}" type="button">Open Chart</button>
+          <button class="sl-btn-p" data-lpaper="${esc(s.sym)}" type="button">+ Paper Trade</button>
+        </div>
+      </div>`;
+    }).join("")}</div>`;
+}
+
+async function smQuickPaper(sym, btn) {
+  const s = BY[sym];
+  if (!s || !s.ltp) return;
+  const side = s.side === "bear" ? "SELL" : "BUY";
+  const ltp = Number(s.ltp);
+  const ob = (s.read || {}).ob;
+  let stop = side === "BUY" ? ltp * 0.992 : ltp * 1.008;
+  if (ob) {
+    const raw = side === "BUY" ? Number(ob.lo) * 0.998 : Number(ob.hi) * 1.002;
+    const riskPct = Math.abs(ltp - raw) / ltp;
+    if (riskPct >= 0.0035 && riskPct <= 0.025) stop = raw;
+  }
+  const risk = Math.max(ltp * 0.0035, Math.abs(ltp - stop));
+  stop = Math.round((side === "BUY" ? ltp - risk : ltp + risk) * 100) / 100;
+  const target1 = Math.round((side === "BUY" ? ltp + 1.5 * risk : ltp - 1.5 * risk) * 100) / 100;
+  const qty = Math.max(1, Math.floor(500 / Math.max(risk, 0.05)));
+  const order = {
+    kind: "EQUITY", sym, side, qty, entry: ltp, stop, target1,
+    source: "Smart Money", label: `${sym} ${side} (SM)`,
+  };
+  const oldTxt = btn ? btn.textContent : "";
+  if (btn) { btn.disabled = true; btn.textContent = "Placing…"; }
+  try {
+    if (window.mlPaperOrder) {
+      await window.mlPaperOrder(order);
+    } else {
+      const r = await fetch("/api/paper/order", { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(order) });
+      const d = await r.json();
+      if (!r.ok || d.ok === false) throw new Error(d.error || "Order failed");
+    }
+    if (btn) {
+      btn.textContent = "✓ Added";
+      setTimeout(() => { btn.disabled = false; btn.textContent = oldTxt || "+ Paper Trade"; }, 1800);
+    }
+  } catch (err) {
+    if (btn) { btn.disabled = false; btn.textContent = "Retry"; }
+  }
+}
+
+$("smViewSeg").addEventListener("click", e => {
+  const b = e.target.closest("[data-vw]"); if (!b) return;
+  SM_VIEW = b.dataset.vw;
+  try { localStorage.setItem("sm-view", SM_VIEW); } catch (err) {}
+  _tileSig = "";
+  syncSmViewUI();
+  render();
+});
+$("smRankSeg").addEventListener("click", e => {
+  const b = e.target.closest("[data-rk]"); if (!b) return;
+  SM_RANK = b.dataset.rk;
+  syncSmViewUI();
+  renderSmartList();
+});
+$("smSearch").addEventListener("input", e => {
+  SM_Q = e.target.value || "";
+  if (SM_VIEW === "list") renderSmartList();
+  else setH(SM_Q.trim() && D && D.stocks.find(s => s.sym === SM_Q.trim().toUpperCase()) ? {type: "stock", key: SM_Q.trim().toUpperCase()} : (PIN ? {type: "sector", key: PIN} : null));
+});
+$("smSecSel").addEventListener("change", e => {
+  SM_SEC = e.target.value || "";
+  PIN = SM_SEC || null;
+  if (SM_VIEW === "list") renderSmartList();
+  else { secList(); chips(); draw(); }
+});
+$("smfchips").addEventListener("click", e => {
+  const b = e.target.closest("[data-f]"); if (!b) return;
+  SM_FILTER = b.dataset.f;
+  document.querySelectorAll("#smfchips button").forEach(x => x.classList.toggle("on", x.dataset.f === SM_FILTER));
+  if (SM_VIEW !== "list") { SM_VIEW = "list"; syncSmViewUI(); }
+  renderSmartList();
+});
+$("smlist").addEventListener("click", e => {
+  const cb = e.target.closest("[data-lchart]");
+  if (cb) { openChart(cb.dataset.lchart); return; }
+  const pb = e.target.closest("[data-lpaper]");
+  if (pb) smQuickPaper(pb.dataset.lpaper, pb);
+});
+$("mPaperBtn").addEventListener("click", () => { if (MSYM) smQuickPaper(MSYM, $("mPaperBtn")); });
+
 function render() {
   if (!D || !D.stocks || !D.stocks.length) return;
-  G = geometry(); BY = Object.fromEntries(D.stocks.map(s => [s.sym, s]));
+  BY = Object.fromEntries(D.stocks.map(s => [s.sym, s]));
+  populateSecSelect();
   $("nb").textContent = D.bull.length; $("nr").textContent = D.bear.length;
+  if (SM_VIEW === "list") {
+    renderSmartList();
+    return;
+  }
+  G = geometry();
   cards(); tiles(); chips(); secList(); flash();
   animate();
   PREV = Object.fromEntries(D.stocks.map(x => [x.sym, [x.from_open, x.disp]]));
   if (H && H.type === "stock") setH({...H});
 }
-async function load() {
+async function load(force = false) {
   if (REPLAY) return;
+  if (!force && document.hidden) return;
   const host = document.querySelector("#smart-host");
-  if (D && host && host.classList.contains("tab-hidden")) return;
+  if (!force && D && host && host.classList.contains("tab-hidden")) return;
+  // Throttle polling to 60s when market is closed
+  if (!force && D && D.market !== "open" && (Date.now() - _LAST_POLL) < 60000) return;
+  _LAST_POLL = Date.now();
   try {
     const full = Date.now() - LAST_FULL > 30000;
     const nd = await (await fetch(full ? "/api/sm/live" : "/api/sm/live?paths=0")).json();
@@ -890,7 +1171,11 @@ async function load() {
     if (!AT_MIN) nd.stocks.forEach(s => { const p = (PATHS[s.sym] = PATHS[s.sym] || []); if (p.length && p.at(-1)[0] >= m) p[p.length - 1] = [p.at(-1)[0], s.from_open]; else p.push([m, s.from_open]); s.path = p; });
     if (AT_MIN) nd.stocks.forEach(s => { s.path = PATHS[s.sym] || []; });
     D = nd;
-    $("live").innerHTML = (D.market === "open" ? '<span class="dot"></span>LIVE · ' : `MARKET ${esc(D.market).toUpperCase()} · `) + new Date(D.time).toLocaleTimeString("en-GB", {timeZone: "Asia/Kolkata"}) + (D.errors ? ' <span class="down">· retrying</span>' : "");
+    const srcCls = D.feed_source === "broker" ? "broker" : "yahoo";
+    const srcLbl = D.feed_source === "broker" ? "LIVE BROKER" : (D.feed_source === "mixed" ? "MIXED FEED" : "DELAYED YAHOO");
+    const tsTxt = new Date(D.time).toLocaleTimeString("en-GB", {timeZone: "Asia/Kolkata"});
+    const mktTxt = D.market === "open" ? `<span class="dot"></span>` : `MARKET ${esc(D.market).toUpperCase()} · `;
+    $("live").innerHTML = `${mktTxt}<span class="sm-src ${srcCls}">${srcLbl}</span> ${tsTxt}` + (D.errors ? ' <span class="down">· retrying</span>' : "");
     if (!document.querySelector("#modal[style*=flex]")) render();
   } catch (e) { $("live").textContent = "server not reachable"; }
 }
@@ -1033,7 +1318,7 @@ function rpStop() {
   REPLAY = null; RPSEQ++;
   $("rbar").classList.remove("on"); $("rpbtn").classList.remove("on");
   $("live").className = "live"; $("live").innerHTML = "back to live…";
-  PATHS = {}; LAST_FULL = 0; SIG = ""; load();
+  PATHS = {}; LAST_FULL = 0; SIG = ""; _tileSig = ""; load(true);
 }
 $("rpbtn").addEventListener("click", () => REPLAY ? rpStop() : rpStart());
 $("rplive").addEventListener("click", rpStop);
@@ -1041,14 +1326,15 @@ $("rpplay").addEventListener("click", rpPlay);
 $("rpdate").addEventListener("change", e => { if (!REPLAY) return; REPLAY.date = e.target.value; REPLAY.playing = false; $("rpplay").textContent = "▶ Play"; rpFrame(5); });
 $("rpslider").addEventListener("input", e => { if (!REPLAY) return; $("rptime").textContent = hm(+e.target.value); });
 $("rpslider").addEventListener("change", e => { if (!REPLAY) return; REPLAY.playing = false; $("rpplay").textContent = "▶ Play"; rpFrame(+e.target.value); });
-new ResizeObserver(() => render()).observe($("stage"));
-load();     // the page's #hash belongs to the Sector Map below
-setInterval(load, 4000);
+new ResizeObserver(() => { if (SM_VIEW !== "list") render(); }).observe($("stage"));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(true); });
+load(true);     // the page's #hash belongs to the Sector Map below
+setInterval(() => load(false), 4000);
 
 // ---------- pop-up chart with the smart-money layers, live last candle ----------
 let MC, MS, MV, MD = null, MTF = "5m", MSYM = null, MQ = null;
 const LAY = {ob: true, fvg: true, structure: true, liquidity: true, vwap: true};
-function openChart(sym) { MSYM = sym; MTF = "5m"; /* stocks open on 5 minutes (18 Dec); 1D is one click away */ $("modal").style.display = "flex"; $("tip").style.display = "none"; loadChart(); clearInterval(MQ); MQ = setInterval(liveCandle, 3000); }
+function openChart(sym) { MSYM = sym; MTF = "5m"; /* stocks open on 5 minutes (18 Dec); 1D is one click away */ const mpb = $("mPaperBtn"); if (mpb) { mpb.style.display = BY[sym] ? "" : "none"; mpb.disabled = false; mpb.textContent = "+ Paper"; } $("modal").style.display = "flex"; $("tip").style.display = "none"; loadChart(); clearInterval(MQ); MQ = setInterval(liveCandle, 3000); }
 function closeChart() { $("modal").style.display = "none"; clearInterval(MQ); render(); }
 $("mx").onclick = closeChart; $("modal").onclick = e => { if (e.target.id === "modal") closeChart(); };
 addEventListener("keydown", e => { if (e.key === "Escape") closeChart(); });

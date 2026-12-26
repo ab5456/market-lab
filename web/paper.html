@@ -129,7 +129,13 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
     </div>
 
     <div class="pm-card">
-      <div class="pm-hd"><h2>Open Positions (<span id="pmOpenCnt">0</span>)</h2><span class="mon-badge" id="pmMon"><i></i><span id="pmMonTxt">Checking…</span></span></div>
+      <div class="pm-hd" style="flex-wrap:wrap;gap:6px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <h2 style="margin:0">Open Positions (<span id="pmOpenCnt">0</span>)</h2>
+          <span class="mon-badge" id="pmMon"><i></i><span id="pmMonTxt">Checking…</span></span>
+        </div>
+        <button class="pm-btn r" id="pmExitAll" type="button" style="display:none;padding:5px 10px;font-size:11.5px">Exit All</button>
+      </div>
       <div id="pmOpen"><div class="empty">No open paper positions yet. Tap <b>+ Paper Trade</b> on Picks, 1% Daily or Options 2%, or use Quick Order above.</div></div>
     </div>
 
@@ -252,8 +258,15 @@ function render() {
     <div class="kpi"><div class="l">Win Rate</div><div class="v">${s.win_rate != null ? s.win_rate + "%" : "–"}</div><div class="s">${s.wins}W / ${s.losses}L closed</div></div>
   `;
 
-  $("pmOpenCnt").textContent = (s.positions || []).length;
-  $("pmOpen").innerHTML = (s.positions || []).length
+  const openLen = (s.positions || []).length;
+  $("pmOpenCnt").textContent = openLen;
+  const exBtn = $("pmExitAll");
+  if (exBtn && !exBtn.dataset.armed) {
+    exBtn.style.display = openLen > 0 ? "" : "none";
+    exBtn.disabled = false;
+    exBtn.textContent = `Exit All (${openLen})`;
+  }
+  $("pmOpen").innerHTML = openLen
     ? `<div class="pos-grid">${s.positions.map(p => {
       const editing = OPEN_EDIT_ID === p.id;
       return `
@@ -428,6 +441,38 @@ $("pmOpen").addEventListener("click", async e => {
     render();
     say(`Closed ${res.closed.label}: ${money(res.closed.net_pnl)} net`);
   } catch (err) { say(err.message, true); b.disabled = false; b.textContent = "Exit Now"; }
+});
+
+let exitAllArm = null;
+$("pmExitAll").addEventListener("click", async () => {
+  const btn = $("pmExitAll");
+  const openLen = (STATE && (STATE.positions || []).length) || 0;
+  if (!openLen) return;
+  if (!exitAllArm) {
+    btn.dataset.armed = "1";
+    btn.textContent = `Tap again to exit all (${openLen})`;
+    exitAllArm = setTimeout(() => {
+      exitAllArm = null;
+      delete btn.dataset.armed;
+      btn.textContent = `Exit All (${(STATE && (STATE.positions || []).length) || 0})`;
+    }, 3500);
+    return;
+  }
+  clearTimeout(exitAllArm); exitAllArm = null;
+  delete btn.dataset.armed;
+  btn.disabled = true; btn.textContent = "Exiting all…";
+  try {
+    const res = await post("/api/paper/close_all", {kind: "ALL"});
+    (res.closed || []).forEach(c => { if (c.id) SEEN_CLOSED.add(c.id); });
+    STATE = res.state;
+    OPEN_EDIT_ID = null;
+    render();
+    say(`Exited ${res.closed_count} position(s): ${money(res.total_net_pnl)} net`, res.total_net_pnl < 0);
+  } catch (err) {
+    say(err.message, true);
+    btn.disabled = false;
+    btn.textContent = `Exit All (${(STATE && (STATE.positions || []).length) || 0})`;
+  }
 });
 
 let resetArm = null;

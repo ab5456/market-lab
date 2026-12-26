@@ -265,6 +265,49 @@ def close_trade(pos_id: str) -> dict[str, Any]:
     return {"ok": True, "closed": closed, "state": get_state()}
 
 
+def close_all_trades(kind: str = "ALL") -> dict[str, Any]:
+    filt = str(kind or "ALL").upper()
+    if filt not in ("ALL", "EQUITY", "OPTION"):
+        filt = "ALL"
+    closed_list: list[dict[str, Any]] = []
+    with LOCK:
+        st = _load()
+        positions = list(st.get("positions") or [])
+        if not positions:
+            return {"ok": True, "closed_count": 0, "total_net_pnl": 0.0, "closed": [], "state": get_state()}
+        keep: list[dict[str, Any]] = []
+        to_close: list[dict[str, Any]] = []
+        for p in positions:
+            if filt == "ALL" or str(p.get("kind") or "EQUITY").upper() == filt:
+                to_close.append(p)
+            else:
+                keep.append(p)
+        if not to_close:
+            return {"ok": True, "closed_count": 0, "total_net_pnl": 0.0, "closed": [], "state": get_state()}
+        eq_map = {r["sym"]: r for r in (F.snapshot(paths=False).get("stocks") or [])}
+        opt_chains: dict[str, dict[str, Any]] = {}
+        for pos in to_close:
+            lp, src = _live_price(pos, eq_map, opt_chains)
+            exit_px = float(lp or pos.get("ltp") or pos["entry"])
+            closed_list.append(_close_pos(st, pos, exit_px, "EXIT ALL", src))
+        st["positions"] = keep
+        total_net = round(sum(float(c.get("net_pnl") or 0) for c in closed_list), 2)
+        st["events"].insert(0, {
+            "time": M.now_ist().strftime("%H:%M IST"),
+            "text": f"EXIT ALL ({len(closed_list)} trades) · {'₹+' if total_net >= 0 else '₹'}{total_net:.0f} net",
+            "ok": total_net >= 0,
+        })
+        st["events"] = st["events"][:20]
+        _save(st)
+    return {
+        "ok": True,
+        "closed_count": len(closed_list),
+        "total_net_pnl": total_net,
+        "closed": closed_list,
+        "state": get_state(),
+    }
+
+
 def reset_account(starting_capital: float = DEFAULT_CAPITAL) -> dict[str, Any]:
     cap = max(10000.0, min(float(starting_capital or DEFAULT_CAPITAL), 100000000.0))
     with LOCK:

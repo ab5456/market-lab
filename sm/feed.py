@@ -25,11 +25,11 @@ INDICES = {"NIFTY": "^NSEI", "BANKNIFTY": "^NSEBANK", "SENSEX": "^BSESN"}
 ORIGIN = pd.Timestamp("2000-01-03 03:45", tz="UTC")
 
 # trading groups for the sector chips: NSE's industry, split where one industry hides several stories
-INSURANCE = {"SBILIFE", "HDFCLIFE", "ICICIPRULI", "ICICIGI", "LICI", "POLICYBZR", "NIACL", "GICRE", "STARHEALTH", "MAXHEALTH_X"}
+INSURANCE = {"SBILIFE", "HDFCLIFE", "ICICIPRULI", "ICICIGI", "LICI", "POLICYBZR", "NIACL", "GICRE", "STARHEALTH"}
 CAP_MKTS = {"BSE", "MCX", "CDSL", "CAMS", "ANGELONE", "KFINTECH", "NUVAMA", "360ONE", "HDFCAMC", "NAM-INDIA", "MOTILALOFS", "IIFL", "UTIAMC", "ABSLAMC"}
 PSU_BANK = {"SBIN", "BANKBARODA", "PNB", "CANBK", "UNIONBANK", "INDIANB", "BANKINDIA", "IOB", "UCOBANK", "CENTRALBK", "MAHABANK"}
 DEFENCE = {"HAL", "BEL", "BDL", "MAZDOCK", "COCHINSHIP", "GRSE", "BEML", "DATAPATTNS", "SOLARINDS", "ASTRAMICRO", "PARAS", "MIDHANI"}
-NEW_AGE = {"ETERNAL", "ZOMATO", "PAYTM", "NYKAA", "SWIGGY", "DELHIVERY_X", "IXIGO", "CARTRADE", "NAUKRI"}
+NEW_AGE = {"ETERNAL", "ZOMATO", "PAYTM", "NYKAA", "SWIGGY", "IXIGO", "CARTRADE", "NAUKRI"}
 LOGISTICS = {"DELHIVERY", "CONCOR", "BLUEDART", "TCI", "ADANIPORTS", "GMRAIRPORT", "JSWINFRA", "INDIGO"}
 TELECOM = {"BHARTIARTL", "IDEA", "INDUSTOWER", "TATACOMM", "HFCL", "TEJASNET"}
 GROUP = {"Oil Gas & Consumable Fuels": "OIL & GAS", "Consumer Durables": "CONSUMER", "Consumer Services": "CONSUMER", "Textiles": "CONSUMER",
@@ -107,21 +107,54 @@ def daily_bars(y, rng="3mo"):
                         index=pd.to_datetime(d["timestamp"], unit="s", utc=True)).dropna(subset=["close"])
 
 
+DAILY_FILE = M.DATA / "daily_levels.json"
+
+
+def _load_daily_cache(today):
+    try:
+        if DAILY_FILE.exists():
+            d = json.loads(DAILY_FILE.read_text())
+            if d.get("day") == today.isoformat() and isinstance(d.get("levels"), dict) and len(d["levels"]) >= 20:
+                return d["levels"]
+    except Exception:
+        pass
+    return None
+
+
+def _save_daily_cache(today, out):
+    try:
+        DAILY_FILE.parent.mkdir(parents=True, exist_ok=True)
+        tmp = DAILY_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"day": today.isoformat(), "levels": out}))
+        tmp.replace(DAILY_FILE)
+    except Exception:
+        pass
+
+
 def load_daily(symbols, log=print):
-    out, today = {}, M.now_ist().date()
+    today = M.now_ist().date()
+    cached = _load_daily_cache(today)
+    if cached:
+        log(f"loaded {len(cached)} cached daily levels for {today}")
+        return cached
+    out = {}
     for i, s in enumerate(symbols):
         try:
             df = daily_bars(s + ".NS")
             past = df[[t.tz_convert(M.IST).date() < today for t in df.index]]
             if len(past) >= 15:
                 rng = (past["high"] - past["low"]) / past["close"] * 100
+                avg_v = float(past["volume"].fillna(0).iloc[-20:].mean()) if "volume" in past else 0.0
                 out[s] = {"pdh": float(past["high"].iloc[-1]), "pdl": float(past["low"].iloc[-1]),
-                          "pdc": float(past["close"].iloc[-1]), "range": float(rng.iloc[-20:].mean())}
+                          "pdc": float(past["close"].iloc[-1]), "range": float(rng.iloc[-20:].mean()),
+                          "avg_vol20": round(avg_v, 1)}
         except Exception:
             pass
         if i % 50 == 0:
             log(f"daily levels {i}/{len(symbols)}")
         time.sleep(0.2)
+    if len(out) >= 20:
+        _save_daily_cache(today, out)
     return out
 
 
@@ -227,13 +260,37 @@ def cycle(stocks_too, structure):
                    "from_open": round(fo, 2), "disp": round(fo / ((dly or {}).get("range") or 2.0), 2), "path": path(cl, opn),
                    "value_cr": nse.get("value_cr"), "ffmc": nse.get("ffmc", 0)}
             b = bars5(cl, opn)
+            bar_hi = float(b["high"].max()) if (b is not None and len(b)) else 0.0
+            bar_lo = float(b["low"].min()) if (b is not None and len(b)) else 1e12
             if b is not None:
                 row["bars"] = [[round(float(x), 2) for x in r] for r in b[["open", "high", "low", "close"]].values]
                 if s in VOL:
-                    row["vol"] = [VOL[s].get(int(t.timestamp()), 0) for t in b.index]
+                    v_arr = [VOL[s].get(int(t.timestamp()), 0.0) for t in b.index]
+                    row["vol"] = v_arr
+                    b["volume"] = v_arr
+                    v_sum = sum(v_arr)
+                    if v_sum > 0:
+                        tp = (b["high"].values + b["low"].values + b["close"].values) / 3.0
+                        row["vwap"] = round(float((tp * np.asarray(v_arr)).sum() / v_sum), 2)
+                        avg_v20 = float((dly or {}).get("avg_vol20") or 0.0)
+                        if avg_v20 > 0:
+                            elapsed_frac = max(0.08, min(1.0, (now_m if M.is_open() and 1 <= now_m <= 375 else 375) / 375.0))
+                            row["rvol"] = round(v_sum / (avg_v20 * elapsed_frac), 2)
+            # 15-minute HTF trend bias from intraday closes (no extra API call)
+            if cl is not None and len(cl) >= 15:
+                try:
+                    c15 = cl.resample("15min", origin=ORIGIN).agg(["first", "last"]).dropna()
+                    if len(c15) >= 2:
+                        last_o, last_c = float(c15["first"].iloc[-1]), float(c15["last"].iloc[-1])
+                        prev_c = float(c15["last"].iloc[-2])
+                        row["htf"] = "bull" if (last_c >= last_o and last_c > prev_c) else ("bear" if (last_c <= last_o and last_c < prev_c) else "flat")
+                except Exception:
+                    pass
             if dly:
                 row["pdh"], row["pdl"] = round(dly["pdh"], 2), round(dly["pdl"], 2)
-                row["liq"] = [k for k, hit in (("PDH", (nse.get("high") or 0) > dly["pdh"]), ("PDL", 0 < (nse.get("low") or 1e12) < dly["pdl"])) if hit]
+                hi_eff = max(float(nse.get("high") or 0.0), bar_hi, ltp)
+                lo_eff = min(x for x in (float(nse.get("low") or 0.0) or 1e12, bar_lo, ltp) if x > 0)
+                row["liq"] = [k for k, hit in (("PDH", hi_eff > dly["pdh"]), ("PDL", 0 < lo_eff < dly["pdl"])) if hit]
             old = STATE["stocks"].get(s, {})
             if structure or "read" not in old:
                 rd = _read(b)
@@ -334,7 +391,10 @@ def snapshot(paths=True):
         secs.setdefault(r["sector"], []).append(r)
     sectors = sorted([{"name": k, "pct": round(float(np.mean([r["pct"] for r in v])), 2), "up": sum(r["pct"] > 0 for r in v),
                        "down": sum(r["pct"] < 0 for r in v), "n": len(v)} for k, v in secs.items()], key=lambda s: -s["pct"])
+    broker_n = sum(1 for r in stocks if r.get("live") or r.get("src") == "broker")
+    feed_source = "broker" if (stocks and broker_n >= len(stocks) * 0.5) else ("mixed" if broker_n > 0 else "yahoo")
     return {"time": STATE["time"], "market": M.market_status(), "errors": STATE["errors"], "indices": idx, "stocks": stocks,
+            "feed_source": feed_source, "broker_count": broker_n,
             "sectors": sectors, "bull": [r["sym"] for r in sorted(stocks, key=lambda r: r.get("rank", 999)) if r.get("side") == "bull"],
             "bear": [r["sym"] for r in sorted(stocks, key=lambda r: r.get("rank", 999)) if r.get("side") == "bear"]}
 

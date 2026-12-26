@@ -115,9 +115,9 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
 .empty{text-align:center;padding:18px;color:var(--muted);font-size:12.5px}
 
 /* Settings & Reset Modal */
-.pm-mask{position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:14px}
+.pm-mask{position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,.72);display:none;align-items:flex-start;justify-content:center;padding:16px 12px 46vh;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .pm-mask.on{display:flex}
-.pm-modal{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;display:grid;gap:11px;max-height:85dvh;overflow-y:auto}
+.pm-modal{width:min(440px,100%);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:15px;display:grid;gap:11px;margin:auto 0;box-shadow:0 20px 50px -12px rgba(0,0,0,.7)}
 .sw-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12px}
 .sw-row small{display:block;font-size:10px;color:var(--muted)}
 .sw-row input[type=checkbox]{width:19px;height:19px;accent-color:#22c55e;flex:none}
@@ -243,7 +243,6 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
       <b>Safety &amp; Realism:</b> By default, auto-SL / T1 / T2 / Trailing SL triggers run <b>only during NSE market hours</b> to avoid false weekend/night exits from stale quotes. Real broker slippage &amp; freeze limits are not modeled. 100% simulated — not investment advice.
     </div>
   </div>
-</div>
 
 <!-- Settings & Reset Modal -->
 <div class="pm-mask" id="pmSetModal">
@@ -276,6 +275,7 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
       </div>
     </div>
   </div>
+</div>
 </div>
 
 <script>
@@ -830,10 +830,42 @@ bindExitAll("pmExitAll", "ALL", "Exit All");
 bindExitAll("pmExitEq", "EQUITY", "Exit Eq");
 bindExitAll("pmExitOpt", "OPTION", "Exit Opt");
 
-// CSV export
-$("pmCsv").addEventListener("click", () => { window.open("/api/paper/export", "_blank"); });
+// CSV export (Android native Downloads bridge + browser Blob fallback)
+$("pmCsv").addEventListener("click", async () => {
+  const btn = $("pmCsv");
+  const oldTxt = btn.textContent;
+  btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    const r = await fetch("/api/paper/export", {cache: "no-store"});
+    if (!r.ok) throw new Error("Export failed (HTTP " + r.status + ")");
+    const csvText = await r.text();
+    const dt = new Date(Date.now() + 19800000).toISOString().slice(0, 10).replace(/-/g, "");
+    const fname = `marketlab-paper-trades-${dt}.csv`;
+    if (window.MLAndroid && typeof window.MLAndroid.saveCsv === "function") {
+      const res = String(window.MLAndroid.saveCsv(fname, csvText) || "");
+      if (res.startsWith("error:")) throw new Error(res.slice(6));
+      say(`Saved ${fname} to Downloads.`);
+    } else {
+      const blob = new Blob([csvText], {type: "text/csv;charset=utf-8;"});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = fname;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      say(`Downloaded ${fname}.`);
+    }
+  } catch (err) {
+    say("CSV download failed: " + (err.message || err), true);
+  } finally {
+    btn.disabled = false; btn.textContent = oldTxt;
+  }
+});
 
 // Settings & Custom Reset Capital Modal
+function closeSettings() {
+  $("pmSetModal").classList.remove("on");
+  document.body.classList.remove("modal-open");
+}
 function openSettings() {
   const cfg = (STATE && STATE.settings) || {};
   $("psStrict").checked = cfg.strict_capital !== false;
@@ -843,11 +875,18 @@ function openSettings() {
   $("psSqTime").value = cfg.sq_off_time || "15:15";
   $("psSqLbl").textContent = $("psSqTime").value;
   $("pmResetCap").value = (STATE && STATE.starting_capital) || 100000;
+  $("pmSetModal").scrollTop = 0;
   $("pmSetModal").classList.add("on");
+  document.body.classList.add("modal-open");
 }
 $("pmSetBtn").addEventListener("click", openSettings);
-$("pmSetClose").addEventListener("click", () => $("pmSetModal").classList.remove("on"));
-$("pmSetModal").addEventListener("click", e => { if (e.target === $("pmSetModal")) $("pmSetModal").classList.remove("on"); });
+$("pmSetClose").addEventListener("click", closeSettings);
+$("pmSetModal").addEventListener("click", e => { if (e.target === $("pmSetModal")) closeSettings(); });
+$("pmSetModal").addEventListener("focusin", e => {
+  if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT")) {
+    setTimeout(() => { try { e.target.scrollIntoView({block: "center", behavior: "smooth"}); } catch (err) {} }, 220);
+  }
+});
 $("psSqTime").addEventListener("input", () => { $("psSqLbl").textContent = $("psSqTime").value || "15:15"; });
 $("psSave").addEventListener("click", async () => {
   try {
@@ -859,7 +898,7 @@ $("psSave").addEventListener("click", async () => {
       sq_off_time: $("psSqTime").value || "15:15",
     });
     STATE = res.state; render();
-    $("pmSetModal").classList.remove("on");
+    closeSettings();
     say("Saved Paper Simulator settings.");
   } catch (err) { say(err.message, true); }
 });
@@ -878,7 +917,7 @@ $("pmReset").addEventListener("click", async () => {
   try {
     const res = await post("/api/paper/reset", {capital: cap});
     SEEN_CLOSED.clear(); OPEN_EDIT_ID = null; STATE = res.state; render();
-    $("pmSetModal").classList.remove("on");
+    closeSettings();
     say(`Paper account reset to ₹${fmt0(cap)}.`);
   } catch (err) { say(err.message, true); }
 });

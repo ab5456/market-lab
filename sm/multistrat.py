@@ -71,20 +71,29 @@ def upcoming_expiries(symbol: str, count: int = 6) -> list[dict[str, Any]]:
     dow = int(cfg["exp_dow"])  # 1=Tue, 3=Thu
     now = M.now_ist()
     today = now.date()
+    hol = M.holidays()
     days_ahead = (dow - today.weekday()) % 7
     if days_ahead == 0 and (now.hour > 15 or (now.hour == 15 and now.minute >= 30)):
         days_ahead = 7
     out: list[dict[str, Any]] = []
+    seen: set[str] = set()
     cur = today + timedelta(days=days_ahead)
-    for _ in range(count):
-        dte = max(0, (cur - today).days)
-        d_txt = "Today" if dte == 0 else ("1 Day" if dte == 1 else f"{dte} Days")
-        out.append({
-            "iso": cur.isoformat(),
-            "label": cur.strftime("%d %b"),
-            "full_label": f"{cur.strftime('%d %b')} ({d_txt})",
-            "dte": dte,
-        })
+    for _ in range(count + 2):
+        adj = cur
+        while not M.is_trading_day(adj, hol):
+            adj -= timedelta(days=1)
+        if adj >= today and adj.isoformat() not in seen:
+            seen.add(adj.isoformat())
+            dte = max(0, (adj - today).days)
+            d_txt = "Today" if dte == 0 else ("1 Day" if dte == 1 else f"{dte} Days")
+            out.append({
+                "iso": adj.isoformat(),
+                "label": adj.strftime("%d %b"),
+                "full_label": f"{adj.strftime('%d %b')} ({d_txt})",
+                "dte": dte,
+            })
+            if len(out) >= count:
+                break
         cur += timedelta(days=7)
     return out
 
@@ -380,12 +389,21 @@ def compute_series(
     start_atm = int(round(candles[0]["c"] / step) * step)
     now_atm = int(round(spot_now / step) * step)
 
-    for st in strat_list[:8]:
+    truncated_count = max(0, len(strat_list) - 12)
+    bars_per_day = {"1m": 375.0, "5m": 75.0, "15m": 25.0, "30m": 12.5, "1hr": 6.25, "60m": 6.25, "1d": 1.0}
+    bpd = bars_per_day.get(tf_key, 25.0)
+    any_live = False
+
+    for st in strat_list[:12]:
         sid = str(st.get("id") or f"s_{len(out_strats)}")
         stype = str(st.get("type") or "Straddle")
         mode = str(st.get("mode") or "Static")
-        exp_iso = str(st.get("expiry") or exp_list[0]["iso"])
-        exp_info = exp_map.get(exp_iso) or exp_list[0]
+        raw_exp = str(st.get("expiry") or exp_list[0]["iso"])
+        exp_info = exp_map.get(raw_exp)
+        expired_replaced = False
+        if exp_info is None:
+            exp_info = exp_list[0]
+            expired_replaced = bool(raw_exp and raw_exp < exp_list[0]["iso"])
         exp_iso = exp_info["iso"]
         dte_now = int(exp_info["dte"])
         legs = st.get("legs") or []
@@ -395,11 +413,14 @@ def compute_series(
         if exp_iso not in chain_by_exp:
             chain_by_exp[exp_iso] = get_chain(sym, exp_iso)
         ch = chain_by_exp[exp_iso]
+        if ch.get("source") == "nse_live":
+            any_live = True
         by_k = {int(r["strike"]): r for r in (ch.get("chain") or [])}
 
-        # Calculate leg calibration offset so last bar matches live/chain LTP exactly
+        # Calculate leg calibration offset + net current Greeks
         leg_meta = []
-        for lg in legs:
+        net_delta = net_gamma = net_theta = net_vega = 0.0
+        for li, lg in enumerate(legs):
             k0 = int(lg.get("strike") or now_atm)
             ot = str(lg.get("opt_type") or "CE").upper()
             side = str(lg.get("side") or "S").upper()
@@ -408,10 +429,23 @@ def compute_series(
             t_end = max(dte_now + 0.35, 0.2) / 365.0
             row_anchor = by_k.get(k0)
             anchor_leg = (row_anchor["ce"] if ot == "CE" else row_anchor["pe"]) if row_anchor else None
-            bs_end = OPT._bs_option(spot_now, k0, t_end, 0.065, sigma, ot)["ltp"]
+            # Subtle strike skew matching _build_bs_chain
+            step_dist = (k0 - now_atm) / max(step, 1)
+            skew = -0.008 * step_dist + 0.0035 * (abs(step_dist) ** 1.35) + (0.008 if ot == "PE" else 0.0)
+            leg_sigma = max(0.07, sigma + skew)
+            g_end = _bs_greeks_full(spot_now, k0, t_end, leg_sigma, ot)
+            bs_end = g_end["ltp"]
             scale = (float(anchor_leg["ltp"]) / max(bs_end, 0.5)) if anchor_leg else 1.0
             anchor_oi = int(anchor_leg["oi"]) if anchor_leg else (3_200_000 if sym == "NIFTY" else 900_000)
+
+            sgn_g = 1.0 if side == "B" else -1.0
+            net_delta += sgn_g * qty * float((anchor_leg or g_end).get("delta") or g_end["delta"])
+            net_gamma += sgn_g * qty * float((anchor_leg or g_end).get("gamma") or g_end["gamma"])
+            net_theta += sgn_g * qty * float((anchor_leg or g_end).get("theta") or g_end["theta"])
+            net_vega += sgn_g * qty * float((anchor_leg or g_end).get("vega") or g_end["vega"])
+
             leg_meta.append({
+                "uid": f"{li}_{k0}{ot}",
                 "key": f"{k0}{ot}",
                 "strike": k0,
                 "opt_type": ot,
@@ -419,6 +453,7 @@ def compute_series(
                 "qty": qty,
                 "offset": offset_from_atm,
                 "scale": max(0.3, min(3.0, scale)),
+                "sigma": leg_sigma,
                 "anchor_oi": anchor_oi,
             })
 
@@ -428,7 +463,7 @@ def compute_series(
         vwap_series: list[float] = []
         call_oi_series: list[int] = []
         put_oi_series: list[int] = []
-        leg_series: dict[str, list[float]] = {lm["key"]: [] for lm in leg_meta}
+        leg_series: dict[str, list[float]] = {lm["uid"]: [] for lm in leg_meta}
 
         pv_sum = 0.0
         v_sum = 0.0
@@ -445,11 +480,9 @@ def compute_series(
                 v_sum = 0.0
                 prev_day = c["day"]
 
-            # Approximate remaining time to expiry smoothly across historical bars
+            # Accurate remaining time to expiry across historical bars (fixed 30m)
             bars_left = n - 1 - idx
-            dt_days = (bars_left / max(25.0 if tf_key == "15m" else 75.0 if tf_key == "5m" else 6.0 if tf_key == "1hr" else 1.0, 1.0))
-            if tf_key == "1d":
-                dt_days = float(bars_left)
+            dt_days = float(bars_left) if tf_key == "1d" else (bars_left / bpd)
             t_cur = max(dte_now + 0.35 + dt_days, 0.2) / 365.0
             c_atm = int(round(c["c"] / step) * step)
             prog = (idx + 1) / max(n, 1)  # 0..1 across plotted range
@@ -464,14 +497,12 @@ def compute_series(
                     k_bar = c_atm + lm["offset"]
                 else:
                     k_bar = lm["strike"]
-                bs_px = OPT._bs_option(c["c"], max(k_bar, step), t_cur, 0.065, sigma, lm["opt_type"])["ltp"]
+                bs_px = OPT._bs_option(c["c"], max(k_bar, step), t_cur, 0.065, lm["sigma"], lm["opt_type"])["ltp"]
                 px = round(max(0.5, bs_px * lm["scale"]), 2)
-                leg_series[lm["key"]].append(px)
+                leg_series[lm["uid"]].append(px)
                 sgn = (1.0 if lm["side"] == "B" else -1.0) if mixed_bs else 1.0
                 total_px += sgn * px * lm["qty"]
 
-                # Smooth intraday OI build-up model anchored to real/modeled current OI
-                # (price moving away from strike accelerates writing on the safe side)
                 dist_norm = (c["c"] - k_bar) / max(spot_now * 0.01, 1.0)
                 oi_mult = 0.62 + 0.38 * prog
                 if lm["opt_type"] == "CE":
@@ -501,12 +532,19 @@ def compute_series(
             "mode": mode,
             "expiry": exp_iso,
             "expiry_label": exp_info["label"],
+            "expired_replaced": expired_replaced,
             "color": st.get("color") or "#f97316",
             "legs_summary": ", ".join(
                 (f"{lm['qty']}x " if lm["qty"] > 1 else "") + (f"{'B' if mixed_bs and lm['side']=='B' else ''}{lm['key']}")
                 for lm in leg_meta
             ),
-            "legs": [{"key": lm["key"], "strike": lm["strike"], "opt_type": lm["opt_type"], "side": lm["side"], "qty": lm["qty"], "ltp": leg_series[lm["key"]][-1], "series": leg_series[lm["key"]]} for lm in leg_meta],
+            "legs": [{"uid": lm["uid"], "key": lm["key"], "strike": lm["strike"], "opt_type": lm["opt_type"], "side": lm["side"], "qty": lm["qty"], "ltp": leg_series[lm["uid"]][-1], "series": leg_series[lm["uid"]]} for lm in leg_meta],
+            "greeks": {
+                "delta": round(net_delta, 3),
+                "gamma": round(net_gamma, 5),
+                "theta": round(net_theta, 2),
+                "vega": round(net_vega, 2),
+            },
             "ltp": cur_val,
             "change": chg,
             "change_pct": chg_pct,
@@ -527,6 +565,9 @@ def compute_series(
         "step": step,
         "tf": tf_key,
         "intraday": intraday,
+        "market_open": M.is_open(),
+        "source": "nse_live" if any_live else "model",
+        "truncated_count": truncated_count,
         "spot": spot_now,
         "spot_pct": spot_pct,
         "vix": vix,
@@ -534,6 +575,7 @@ def compute_series(
         "strategies": out_strats,
         "data_note": (
             "Underlying candles are real Yahoo Finance prices. Intraday option curves, VWAP & Call/Put OI trends "
-            "are reconstructed with Black-Scholes anchored to live NSE (when available) or modeled Spot + India VIX."
+            "are reconstructed with Black-Scholes (strike skew + holiday-adjusted expiries) anchored to live NSE "
+            "(when available) or modeled Spot + India VIX."
         ),
     }

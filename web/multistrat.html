@@ -232,6 +232,30 @@ button{font-family:inherit;color:inherit}
 .mb-btn.add:disabled{opacity:.4;cursor:default}
 
 .ms-srcnote{padding:6px 12px;font-size:10.5px;color:var(--muted);text-align:center;line-height:1.4}
+.ms-warn{display:none;margin:6px 10px 0;padding:7px 10px;border-radius:8px;background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.38);color:#f59e0b;font:600 11px Inter,sans-serif;line-height:1.35}
+.ms-warn.on{display:block}
+.ms-srcbdg{font:800 9.2px Inter,sans-serif;padding:2px 6px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;flex:none}
+.ms-srcbdg.live{color:var(--up);border-color:rgba(34,197,94,.4);background:var(--upbg)}
+.ms-srcbdg.model{color:#f59e0b;border-color:rgba(245,158,11,.4);background:rgba(245,158,11,.12)}
+.ms-mode-seg{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:7px;overflow:hidden;flex:none}
+.ms-mode-seg button{border:0;background:none;padding:3px 7px;font:700 10px Inter,sans-serif;color:var(--muted);cursor:pointer;white-space:nowrap}
+.ms-mode-seg button.on{background:var(--blue);color:#08111e}
+.ms-zbtns{display:inline-flex;gap:3px;flex:none}
+.ms-zbtn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:7px;padding:6px 8px;font:800 11.5px "JetBrains Mono",monospace;cursor:pointer;touch-action:manipulation}
+.ms-greeks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:0 12px 8px}
+.ms-gk{background:var(--card2);border:1px solid var(--line);border-radius:7px;padding:4px 6px;text-align:center}
+.ms-gk span{display:block;font:700 8.5px Inter,sans-serif;color:var(--muted);text-transform:uppercase}
+.ms-gk b{font:700 11.5px "JetBrains Mono",monospace}
+.ms-pof-hd{display:flex;justify-content:space-between;align-items:center;padding:6px 12px 3px;font-size:10.5px;font-weight:700;border-top:1px solid var(--line);flex-wrap:wrap;gap:5px}
+.ms-pof-kpis{display:flex;gap:8px;font:700 10.5px "JetBrains Mono",monospace;flex-wrap:wrap}
+.ms-abtn{border:1px solid rgba(245,158,11,.42);background:rgba(245,158,11,.13);color:#f59e0b;border-radius:8px;padding:6px 9px;font:700 11.5px Inter,sans-serif;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.mb-strip{display:flex;flex-wrap:wrap;gap:5px;padding:6px 12px 8px;background:var(--card);border-bottom:1px solid var(--line);align-items:center}
+.mb-pill{font:700 10px "JetBrains Mono",monospace;padding:2px 7px;border-radius:999px;background:var(--card2);border:1px solid var(--line)}
+.mb-presets{display:flex;gap:6px;padding:7px 12px;background:var(--card);border-bottom:1px solid var(--line);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.mb-presets::-webkit-scrollbar{display:none}
+.mb-pre{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:5px 10px;font:700 11px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.mb-pre:active{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.ms-mask{overflow-y:auto;-webkit-overflow-scrolling:touch}
 </style>
 </head>
 <body>
@@ -255,15 +279,22 @@ button{font-family:inherit;color:inherit}
       <button class="ms-icbtn" id="msInfoBtn" type="button" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
     </div>
 
+    <div class="ms-warn" id="msWarn"></div>
     <div class="ms-main" id="msMainCard">
       <div class="ms-chd" id="msMainToggle">
         <div class="ttl">Multi Strategy Chart <button class="ms-ibtn" id="msChartInfo" type="button">i</button><span id="msChev" class="muted">⌃</span></div>
         <div class="ts" id="msSyncTs">–</div>
       </div>
       <div class="ms-body">
-        <div class="ms-legend">
-          <div class="lg-l"><span class="ms-dot" style="background:var(--spot)"></span><span id="msLgSym">NIFTY</span></div>
-          <div class="lg-r" id="msLgSpot">–</div>
+        <div class="ms-legend" style="gap:6px;flex-wrap:wrap">
+          <div class="lg-l"><span class="ms-dot" style="background:var(--spot)"></span><span id="msLgSym">NIFTY</span> <span class="ms-srcbdg model" id="msMainSrc">MODEL / BS</span></div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <div class="ms-mode-seg" id="msModeSeg">
+              <button data-cm="prem" class="on" type="button">Prem</button>
+              <button data-cm="pnl" type="button">P&amp;L ₹</button>
+            </div>
+            <div class="lg-r" id="msLgSpot">–</div>
+          </div>
         </div>
         <div class="ms-cvw"><canvas id="msMainCv"></canvas></div>
         <div class="ms-qbar">
@@ -285,6 +316,11 @@ button{font-family:inherit;color:inherit}
         <canvas id="msMiniCv"></canvas>
         <div class="ms-mwin" id="msMiniWin"></div>
       </div>
+      <div class="ms-zbtns">
+        <button class="ms-zbtn" id="msZIn" type="button" title="Zoom in">+</button>
+        <button class="ms-zbtn" id="msZOut" type="button" title="Zoom out">−</button>
+        <button class="ms-zbtn" id="msZAll" type="button" title="Reset zoom">All</button>
+      </div>
     </div>
   </section>
 
@@ -300,6 +336,15 @@ button{font-family:inherit;color:inherit}
       </button>
       <button class="mb-tagbtn" id="mbQuickChart" type="button" title="Back to chart">∿</button>
       <button class="mb-tagbtn" id="mbInfo" type="button">Info</button>
+    </div>
+    <div class="mb-strip" id="mbInfoStrip"></div>
+    <div class="mb-presets" id="mbPresets">
+      <button class="mb-pre" data-pre="atm_straddle" type="button">ATM Straddle</button>
+      <button class="mb-pre" data-pre="strangle200" type="button">Strangle ±200</button>
+      <button class="mb-pre" data-pre="iron_fly" type="button">Iron Fly</button>
+      <button class="mb-pre" data-pre="iron_condor" type="button">Iron Condor</button>
+      <button class="mb-pre" data-pre="bull_call" type="button">Bull Call Spread</button>
+      <button class="mb-pre" data-pre="bear_put" type="button">Bear Put Spread</button>
     </div>
 
     <div class="mb-tabs" id="mbTabs">
@@ -402,6 +447,26 @@ button{font-family:inherit;color:inherit}
       <div class="mb-fbtns">
         <button class="mb-btn cl" id="msPMCancel" type="button">Cancel</button>
         <button class="mb-btn add" id="msPMGo" type="button">Place Paper Orders</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Combined Merge Price Alert Modal -->
+  <div class="ms-mask center" id="msAlertModal">
+    <div class="ms-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <b style="font-size:15px">Combined Merge Price Alert</b>
+        <button class="ms-icbtn" id="msAClose" type="button">×</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted)" id="msACur">Current merged price: –</div>
+      <div class="ms-pinps" style="grid-template-columns:1fr 1fr">
+        <div class="ms-pinp"><label>Alert Above ₹</label><input id="msAHigh" type="number" step="0.5" placeholder="Optional"></div>
+        <div class="ms-pinp"><label>Alert Below ₹</label><input id="msALow" type="number" step="0.5" placeholder="Optional"></div>
+      </div>
+      <div style="font-size:10.5px;color:var(--muted)">Sends a local phone/browser notification when the merged total crosses your threshold while online.</div>
+      <div class="mb-fbtns">
+        <button class="mb-btn cl" id="msAClear" type="button">Clear Alert</button>
+        <button class="mb-btn add" id="msASave" type="button">Save Alert</button>
       </div>
     </div>
   </div>
@@ -534,19 +599,99 @@ document.addEventListener("click", e => {
 });
 
 // ---------- Data Loading ----------
+let CHART_MODE = "prem"; // "prem" | "pnl"
+let _MS_LAST_ALERT_TS = 0;
+
+function pickColor() {
+  const used = new Set(STRATEGIES.map(s => s.color));
+  return COLORS.find(c => !used.has(c)) || COLORS[STRATEGIES.length % COLORS.length];
+}
+
+function getMergeAlert() {
+  try {
+    const all = JSON.parse(localStorage.getItem("ml-ms-alerts") || "{}");
+    return all[SYM] || null;
+  } catch (e) { return null; }
+}
+function saveMergeAlert(obj) {
+  try {
+    const all = JSON.parse(localStorage.getItem("ml-ms-alerts") || "{}");
+    if (obj) all[SYM] = obj; else delete all[SYM];
+    localStorage.setItem("ml-ms-alerts", JSON.stringify(all));
+  } catch (e) {}
+}
+function checkMergeAlert() {
+  const al = getMergeAlert();
+  if (!al || (!al.high && !al.low)) return;
+  const m = computeMerged();
+  if (!m || !m.series.length) return;
+  const cur = m.series[m.series.length - 1];
+  if (Date.now() - _MS_LAST_ALERT_TS < 120000) return;
+  let msg = "";
+  if (al.high && cur >= Number(al.high)) msg = `${SYM} Combined Merge ₹${fmt(cur)} crossed ABOVE ₹${fmt(al.high)}`;
+  else if (al.low && cur <= Number(al.low)) msg = `${SYM} Combined Merge ₹${fmt(cur)} crossed BELOW ₹${fmt(al.low)}`;
+  if (!msg) return;
+  _MS_LAST_ALERT_TS = Date.now();
+  if (!navigator.onLine) return;
+  if (window.MLAndroid && typeof window.MLAndroid.notify === "function") {
+    try { window.MLAndroid.notify("Multi-Strat Alert", msg, "multistrat"); } catch (e) {}
+  } else if ("Notification" in window && Notification.permission === "granted") {
+    try { new Notification("Multi-Strat Alert", {body: msg}); } catch (e) {}
+  }
+}
+
+function updateMainMeta() {
+  if (!SER) return;
+  const bdg = $("msMainSrc");
+  if (bdg) {
+    const live = SER.source === "nse_live";
+    bdg.textContent = live ? "LIVE NSE" : "MODEL / BS";
+    bdg.className = "ms-srcbdg " + (live ? "live" : "model");
+  }
+  const msgs = [];
+  const expCount = (SER.strategies || []).filter(s => s.expired_replaced).length;
+  if (expCount > 0) msgs.push(`⚠ ${expCount} saved strategy expiry date(s) had passed and were mapped to the nearest active expiry (${(SER.strategies.find(s => s.expired_replaced) || {}).expiry_label || ""}).`);
+  if ((SER.truncated_count || 0) > 0) msgs.push(`Showing first 12 strategies (${SER.truncated_count} hidden). Remove older strategies to see all.`);
+  const w = $("msWarn");
+  if (w) {
+    w.classList.toggle("on", msgs.length > 0);
+    w.textContent = msgs.join(" ");
+  }
+}
+
+function renderBuilderStrip() {
+  const el = $("mbInfoStrip");
+  if (!el || !CHAIN) return;
+  const live = CHAIN.source === "nse_live";
+  const rows = CHAIN.chain || [];
+  let totCeOi = 0, totPeOi = 0, atmStrad = null;
+  for (const r of rows) {
+    totCeOi += Number((r.ce && r.ce.oi) || 0);
+    totPeOi += Number((r.pe && r.pe.oi) || 0);
+    if (r.is_atm) atmStrad = Number((r.ce && r.ce.ltp) || 0) + Number((r.pe && r.pe.ltp) || 0);
+  }
+  const pcr = totCeOi > 0 ? (totPeOi / totCeOi).toFixed(2) : "–";
+  el.innerHTML = `<span class="ms-srcbdg ${live ? "live" : "model"}">${live ? "LIVE NSE" : "MODEL / BS"}</span>`
+    + `<span class="mb-pill">VIX ${CHAIN.vix ?? "–"}</span>`
+    + `<span class="mb-pill">PCR ${pcr}</span>`
+    + `<span class="mb-pill">ATM ${CHAIN.atm ?? "–"}</span>`
+    + (atmStrad != null ? `<span class="mb-pill">Straddle ₹${fmt1(atmStrad)}</span>` : "");
+}
+
 async function loadSeries() {
   try {
     SER = await postJson("/api/ms/series", {symbol: SYM, tf: TF, intraday: INTRADAY, strategies: STRATEGIES});
     const n = (SER.candles || []).length;
     if (n && (CROSS_IDX == null || CROSS_IDX >= n)) CROSS_IDX = n - 1;
-    // Keep sensible default zoom when many candles loaded
     if (TF !== "1d" && !INTRADAY && n > 60 && VIEW_START === 0 && VIEW_END === 1) {
       VIEW_START = Math.max(0, (n - 40) / n);
     }
     updateTopLabels();
+    updateMainMeta();
     renderMainChart();
     renderMini();
     renderStrategies();
+    checkMergeAlert();
     $("msSrcNote").textContent = SER.data_note || "";
   } catch (e) {
     $("msSrcNote").textContent = "Failed to load chart data: " + e.message;
@@ -559,6 +704,7 @@ async function loadChain() {
     CHAIN = await (await fetch(`/api/ms/chain?sym=${encodeURIComponent(SYM)}&expiry=${encodeURIComponent(B_EXP)}`, {cache: "no-store"})).json();
     B_EXP = CHAIN.expiry;
     updateTopLabels();
+    renderBuilderStrip();
     renderExpiries();
     renderBuilderModes();
     renderChain();
@@ -600,6 +746,52 @@ function sliceRange() {
   const i0 = Math.max(0, Math.min(n - 2, Math.floor(VIEW_START * n)));
   const i1 = Math.max(i0 + 1, Math.min(n - 1, Math.ceil(VIEW_END * n) - 1));
   return {i0, i1, n};
+}
+
+function drawTimeAxis(ctx, w, h, candles, i0, i1, padR, padT, padB, xOf) {
+  if (!candles || !candles.length) return;
+  const mutCol = cssVar("--muted", "#8b9bb4");
+  const sepCol = cssVar("--line", "rgba(255,255,255,.12)");
+  ctx.save();
+  // Vertical dashed day dividers when plotting multiple days
+  let prevDay = candles[i0] ? candles[i0].day : "";
+  ctx.strokeStyle = sepCol;
+  ctx.setLineDash([3, 3]);
+  ctx.lineWidth = 1;
+  for (let i = i0 + 1; i <= i1; i++) {
+    if (candles[i] && candles[i].day !== prevDay) {
+      const dx = xOf(i);
+      ctx.beginPath(); ctx.moveTo(dx, padT); ctx.lineTo(dx, h - padB); ctx.stroke();
+      prevDay = candles[i].day;
+    }
+  }
+  ctx.setLineDash([]);
+  // X-axis time labels (max 4-5 cleanly spaced ticks)
+  ctx.font = '600 9.5px "JetBrains Mono", monospace';
+  ctx.fillStyle = mutCol;
+  ctx.textBaseline = "bottom";
+  const count = Math.max(1, i1 - i0);
+  const ticks = Math.min(5, Math.max(2, Math.floor((w - padR) / 68)));
+  for (let t = 0; t < ticks; t++) {
+    const idx = Math.round(i0 + (t / (ticks - 1)) * count);
+    const lbl = (candles[idx] && (candles[idx].short || candles[idx].lbl)) || "";
+    const tx = xOf(idx);
+    ctx.textAlign = t === 0 ? "left" : (t === ticks - 1 ? "right" : "center");
+    ctx.fillText(lbl, tx, h - 1);
+  }
+  ctx.restore();
+}
+
+function stratPlotSeries(s) {
+  const arr = s.series || [];
+  if (CHART_MODE !== "pnl" || !arr.length) return arr;
+  const lot = Number((SER && SER.lot_size) || 1);
+  const hasSell = (s.legs || []).some(l => l.side === "S");
+  const hasBuy = (s.legs || []).some(l => l.side === "B");
+  // Pure short (straddle/strangle): falling premium = profit; long/mixed: rising net value = profit
+  const sgn = (hasSell && !hasBuy) ? -1 : 1;
+  const base = Number(arr[0] || 0);
+  return arr.map(v => Math.round((Number(v || 0) - base) * sgn * lot));
 }
 
 function drawGridAndAxis(ctx, w, h, mn, mx, padR, padT, padB, fmtFn) {
@@ -645,7 +837,7 @@ function renderMainChart() {
   if (!cv || !SER || !(SER.candles || []).length) return;
   const {ctx, w, h} = setupCanvas(cv);
   ctx.clearRect(0, 0, w, h);
-  const padR = 54, padT = 12, padB = 14;
+  const padR = 58, padT = 12, padB = 22;
   const {i0, i1} = sliceRange();
   const c = SER.candles;
   const xOf = i => ((i - i0) / Math.max(i1 - i0, 1)) * (w - padR - 8) + 4;
@@ -658,15 +850,17 @@ function renderMainChart() {
   const pctAt = ((c[ci].c - open0) / Math.max(open0, 1) * 100);
   $("msLgSpot").innerHTML = `<span class="${pctAt>=0?'up':'dn'}">${fmt(c[ci].c)} (${pctAt>0?'+':''}${pctAt.toFixed(2)}%)</span>`;
 
+  const plotted = visStrats.map(s => ({ s, arr: stratPlotSeries(s) }));
   let mn = Infinity, mx = -Infinity;
   const spotArr = c.map(x => x.c);
-  if (visStrats.length) {
-    visStrats.forEach(s => {
+  if (plotted.length) {
+    plotted.forEach(({arr}) => {
       for (let i = i0; i <= i1; i++) {
-        const v = s.series[i];
+        const v = arr[i];
         if (v != null) { if (v < mn) mn = v; if (v > mx) mx = v; }
       }
     });
+    if (CHART_MODE === "pnl") { mn = Math.min(mn, 0); mx = Math.max(mx, 0); }
   } else {
     for (let i = i0; i <= i1; i++) {
       const v = spotArr[i];
@@ -677,11 +871,17 @@ function renderMainChart() {
   const pad = (mx - mn) * 0.1; mn -= pad; mx += pad;
   const yOf = v => padT + ((mx - v) / Math.max(mx - mn, 1e-4)) * (h - padT - padB);
 
-  drawGridAndAxis(ctx, w, h, mn, mx, padR, padT, padB, v => visStrats.length ? Math.round(v) : Math.round(v));
+  const yFmt = v => (plotted.length && CHART_MODE === "pnl") ? ((v >= 0 ? "+" : "") + Math.round(v)) : Math.round(v);
+  drawGridAndAxis(ctx, w, h, mn, mx, padR, padT, padB, yFmt);
+  drawTimeAxis(ctx, w, h, c, i0, i1, padR, padT, padB, xOf);
+  if (plotted.length && CHART_MODE === "pnl") {
+    ctx.save(); ctx.strokeStyle = "rgba(148,163,184,.45)"; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(0, yOf(0)); ctx.lineTo(w - padR, yOf(0)); ctx.stroke(); ctx.restore();
+  }
 
   // Plot underlying spot dashed line (normalized onto chart Y scale when strategies exist)
   const spotColor = cssVar("--spot", "#d946ef");
-  if (visStrats.length) {
+  if (plotted.length) {
     let sMin = Infinity, sMax = -Infinity;
     for (let i = i0; i <= i1; i++) { sMin = Math.min(sMin, spotArr[i]); sMax = Math.max(sMax, spotArr[i]); }
     const sSpan = Math.max(sMax - sMin, 1);
@@ -692,7 +892,7 @@ function renderMainChart() {
   }
 
   // Plot each visible strategy line
-  visStrats.forEach(s => drawLine(ctx, s.series, i0, i1, xOf, yOf, s.color || "#38bdf8", 2.2));
+  plotted.forEach(({s, arr}) => drawLine(ctx, arr, i0, i1, xOf, yOf, s.color || "#38bdf8", 2.2));
 
   // Crosshair line + dot
   if (ci >= i0 && ci <= i1) {
@@ -700,14 +900,14 @@ function renderMainChart() {
     ctx.strokeStyle = "rgba(226,232,240,.45)";
     ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, h - padB); ctx.stroke();
-    if (!visStrats.length) {
+    if (!plotted.length) {
       const cy = yOf(spotArr[ci]);
       ctx.fillStyle = cssVar("--card", "#141a22");
       ctx.strokeStyle = spotColor; ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     } else {
-      visStrats.forEach(s => {
-        const v = s.series[ci]; if (v == null) return;
+      plotted.forEach(({s, arr}) => {
+        const v = arr[ci]; if (v == null) return;
         ctx.fillStyle = cssVar("--card", "#141a22");
         ctx.strokeStyle = s.color; ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.arc(cx, yOf(v), 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
@@ -823,6 +1023,124 @@ function computeMerged() {
   return {vis, count: vis.length, legCount, series: totalSeries, vwap_series: vwapSeries, call_oi_series: callOiSeries, put_oi_series: putOiSeries};
 }
 
+function computeMergeGreeks(m) {
+  let d = 0, g = 0, t = 0, v = 0;
+  for (const s of (m && m.vis || [])) {
+    const gr = s.greeks || {};
+    d += Number(gr.delta || 0);
+    g += Number(gr.gamma || 0);
+    t += Number(gr.theta || 0);
+    v += Number(gr.vega || 0);
+  }
+  return { delta: d, gamma: g, theta: t, vega: v };
+}
+
+function renderMergeOiChart(m) {
+  const cv = document.getElementById("msMergeOiCv");
+  const c = (SER && SER.candles) || [];
+  if (!cv || !m || !c.length) return;
+  const {ctx, w, h} = setupCanvas(cv);
+  ctx.clearRect(0, 0, w, h);
+  const {i0, i1} = sliceRange();
+  const ci = CROSS_IDX != null ? Math.max(0, Math.min(c.length - 1, CROSS_IDX)) : c.length - 1;
+  const padR = 56, padT = 10, padB = 22;
+  const xOf = i => ((i - i0) / Math.max(i1 - i0, 1)) * (w - padR - 8) + 4;
+  let mn = Infinity, mx = -Infinity;
+  for (let i = i0; i <= i1; i++) {
+    mn = Math.min(mn, m.call_oi_series[i], m.put_oi_series[i]);
+    mx = Math.max(mx, m.call_oi_series[i], m.put_oi_series[i]);
+  }
+  if (!isFinite(mn) || mn === mx) { mn = 0; mx = 1000000; }
+  const pad = (mx - mn) * 0.1; mn = Math.max(0, mn - pad); mx += pad;
+  const yOf = v => padT + ((mx - v) / Math.max(mx - mn, 1e-4)) * (h - padT - padB);
+  drawGridAndAxis(ctx, w, h, mn, mx, padR, padT, padB, fmtOI);
+  drawTimeAxis(ctx, w, h, c, i0, i1, padR, padT, padB, xOf);
+  drawLine(ctx, m.call_oi_series, i0, i1, xOf, yOf, "#fb7185", 2.0);
+  drawLine(ctx, m.put_oi_series, i0, i1, xOf, yOf, "#22c55e", 2.0);
+  if (ci >= i0 && ci <= i1) {
+    const cx = xOf(ci);
+    ctx.strokeStyle = "rgba(226,232,240,.45)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, h - padB); ctx.stroke();
+  }
+}
+
+function computePayoff(vis, spotNow, lotSz) {
+  const legs = [];
+  for (const s of (vis || [])) {
+    for (const lg of (s.legs || [])) {
+      legs.push({
+        strike: Number(lg.strike),
+        opt_type: lg.opt_type,
+        side: lg.side === "B" ? 1 : -1,
+        qty: Math.max(1, Number(lg.qty || 1)) * lotSz,
+        entry: Number(lg.ltp || (lg.series && lg.series[lg.series.length - 1]) || 0),
+      });
+    }
+  }
+  if (!legs.length || !spotNow) return null;
+  const lo = Math.max(1, spotNow * 0.91);
+  const hi = spotNow * 1.09;
+  const steps = 64;
+  const xs = [], ys = [];
+  let maxP = -Infinity, minP = Infinity;
+  const bes = [];
+  for (let i = 0; i <= steps; i++) {
+    const sx = lo + (i / steps) * (hi - lo);
+    let pnl = 0;
+    for (const l of legs) {
+      const intr = l.opt_type === "CE" ? Math.max(0, sx - l.strike) : Math.max(0, l.strike - sx);
+      pnl += l.side * (intr - l.entry) * l.qty;
+    }
+    xs.push(sx); ys.push(pnl);
+    if (pnl > maxP) maxP = pnl;
+    if (pnl < minP) minP = pnl;
+    if (i > 0 && ((ys[i - 1] < 0 && pnl >= 0) || (ys[i - 1] > 0 && pnl <= 0))) {
+      const denom = Math.abs(pnl - ys[i - 1]) || 1;
+      const be = xs[i - 1] + (Math.abs(ys[i - 1]) / denom) * (sx - xs[i - 1]);
+      bes.push(Math.round(be));
+    }
+  }
+  return {xs, ys, maxP: Math.round(maxP), minP: Math.round(minP), bes, spotNow};
+}
+
+function renderMergePayoffChart(m) {
+  const cv = document.getElementById("msMergePayoffCv");
+  if (!cv || !m || !SER) return;
+  const po = computePayoff(m.vis, Number(SER.spot || 0), Number(SER.lot_size || 1));
+  if (!po) return;
+  const {ctx, w, h} = setupCanvas(cv);
+  ctx.clearRect(0, 0, w, h);
+  const padR = 58, padT = 10, padB = 18;
+  const mn = Math.min(...po.ys, 0), mx = Math.max(...po.ys, 0);
+  const pad = Math.max((mx - mn) * 0.12, 100);
+  const yMn = mn - pad, yMx = mx + pad;
+  const xOf = i => (i / (po.xs.length - 1)) * (w - padR - 8) + 4;
+  const yOf = v => padT + ((yMx - v) / Math.max(yMx - yMn, 1)) * (h - padT - padB);
+  drawGridAndAxis(ctx, w, h, yMn, yMx, padR, padT, padB, v => (v >= 0 ? "+" : "") + Math.round(v / 1000) + "k");
+  const y0 = yOf(0);
+  ctx.save();
+  ctx.strokeStyle = "rgba(148,163,184,.5)"; ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(0, y0); ctx.lineTo(w - padR, y0); ctx.stroke();
+  // Spot marker line
+  const sIdx = ((po.spotNow - po.xs[0]) / Math.max(po.xs[po.xs.length - 1] - po.xs[0], 1)) * (po.xs.length - 1);
+  ctx.strokeStyle = cssVar("--spot", "#d946ef");
+  ctx.beginPath(); ctx.moveTo(xOf(sIdx), padT); ctx.lineTo(xOf(sIdx), h - padB); ctx.stroke();
+  ctx.setLineDash([]);
+  // Profit / Loss colored segments
+  for (let i = 1; i < po.ys.length; i++) {
+    ctx.strokeStyle = (po.ys[i] + po.ys[i - 1]) >= 0 ? "#22c55e" : "#fb7185";
+    ctx.lineWidth = 2.1;
+    ctx.beginPath(); ctx.moveTo(xOf(i - 1), yOf(po.ys[i - 1])); ctx.lineTo(xOf(i), yOf(po.ys[i])); ctx.stroke();
+  }
+  ctx.font = '600 9px "JetBrains Mono", monospace';
+  ctx.fillStyle = cssVar("--muted", "#8b9bb4");
+  ctx.textBaseline = "bottom";
+  ctx.textAlign = "left"; ctx.fillText(Math.round(po.xs[0]), 4, h - 1);
+  ctx.textAlign = "center"; ctx.fillText("Spot " + Math.round(po.spotNow), xOf(sIdx), h - 1);
+  ctx.textAlign = "right"; ctx.fillText(Math.round(po.xs[po.xs.length - 1]), w - padR - 4, h - 1);
+  ctx.restore();
+}
+
 function renderMergeChart(m) {
   const cv = document.getElementById("msMergeCv");
   const c = (SER && SER.candles) || [];
@@ -831,7 +1149,7 @@ function renderMergeChart(m) {
   ctx.clearRect(0, 0, w, h);
   const {i0, i1} = sliceRange();
   const ci = CROSS_IDX != null ? Math.max(0, Math.min(c.length - 1, CROSS_IDX)) : c.length - 1;
-  const padR = 56, padT = 12, padB = 14;
+  const padR = 56, padT = 12, padB = 22;
   const xOf = i => ((i - i0) / Math.max(i1 - i0, 1)) * (w - padR - 8) + 4;
   let mn = Infinity, mx = -Infinity;
   for (let i = i0; i <= i1; i++) {
@@ -842,6 +1160,7 @@ function renderMergeChart(m) {
   const pad = (mx - mn) * 0.1; mn -= pad; mx += pad;
   const yOf = v => padT + ((mx - v) / Math.max(mx - mn, 1e-4)) * (h - padT - padB);
   drawGridAndAxis(ctx, w, h, mn, mx, padR, padT, padB, v => Math.round(v));
+  drawTimeAxis(ctx, w, h, c, i0, i1, padR, padT, padB, xOf);
 
   // Soft translucent area under merged total line
   ctx.save();
@@ -959,6 +1278,7 @@ function updateMergeValues(m) {
   }
   set("msMCOI", fmtOI(m.call_oi_series[ci]));
   set("msMPOI", fmtOI(m.put_oi_series[ci]));
+  set("msMPCR", m.call_oi_series[ci] > 0 ? (m.put_oi_series[ci] / m.call_oi_series[ci]).toFixed(2) : "–");
   m.vis.forEach((s, idx) => set("msMC" + idx, fmt1(s.series[ci])));
 }
 
@@ -997,28 +1317,44 @@ function renderMerge() {
   const pct = base ? (chg / Math.abs(base)) * 100 : 0;
   const chgCls = chg >= 0 ? "up" : "dn";
   const ohlc = computeDayOhlc(m.series, c, ci);
+  const gr = computeMergeGreeks(m);
+  const po = computePayoff(m.vis, Number((SER && SER.spot) || 0), Number((SER && SER.lot_size) || 1));
+  const pcr = m.call_oi_series[ci] > 0 ? (m.put_oi_series[ci] / m.call_oi_series[ci]).toFixed(2) : "–";
+  const srcLive = SER && SER.source === "nse_live";
+  const al = getMergeAlert();
+  const alTxt = (al && (al.high || al.low)) ? "🔔 Active" : "🔔 Alert";
   const chips = m.vis.map((s, idx) => `<span class="ms-mchip"><i class="ms-dot" style="background:${esc(s.color)};width:8px;height:8px"></i>${esc(shortStratLabel(s))}: <b id="msMC${idx}">${fmt1(s.series[ci])}</b></span>`).join("");
+  const poTxt = po ? `<span>Max P <b class="up">${po.maxP >= 0 ? "+" : ""}₹${po.maxP.toLocaleString("en-IN")}</b></span><span>Max L <b class="dn">₹${po.minP.toLocaleString("en-IN")}</b></span><span>BE <b>${po.bes.length ? po.bes.join(" / ") : "–"}</b></span>` : "";
   wrap.innerHTML = `<div class="ms-merge" id="msMergeCard">
     <div class="ms-mhd" id="msMergeToggle">
       <div class="ms-mhd-top">
-        <div class="ttl">Combined Merge</div>
+        <div class="ttl">Combined Merge <span class="ms-srcbdg ${srcLive ? "live" : "model"}" style="vertical-align:1px">${srcLive ? "LIVE NSE" : "MODEL / BS"}</span></div>
         <div class="ts"><span id="msMTs">${esc(c[ci] ? c[ci].lbl : "")}</span> ${MERGE_OPEN ? "⌃" : "⌄"}</div>
       </div>
     </div>
     <div class="ms-mact">
       <span class="ms-mbdg">${m.count} Strats · ${m.legCount} Legs</span>
-      <button class="ms-pbtn" id="msMergePaper" type="button">+ Paper Trade</button>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="ms-abtn" id="msMergeAlertBtn" type="button">${alTxt}</button>
+        <button class="ms-pbtn" id="msMergePaper" type="button">+ Paper Trade</button>
+      </div>
     </div>
     <div class="ms-mtotal">
       <b id="msMTot">${fmt(tot)}</b>
       <span class="chg ${chgCls}" id="msMChg">${chg >= 0 ? "+" : ""}${fmt(chg)} (${pct >= 0 ? "+" : ""}${pct.toFixed(2)}%)</span>
     </div>
-    <div class="ms-mohlc-cap"><span id="msMOhlcCap">${esc(ohlc.cap)}</span></div>
+    <div class="ms-mohlc-cap"><span id="msMOhlcCap">${esc(ohlc.cap)}</span><span>PCR <b id="msMPCR">${pcr}</b></span></div>
     <div class="ms-mohlc">
       <div class="ms-mkpi"><span>Open</span><b id="msMOpen">${fmt(ohlc.open)}</b></div>
       <div class="ms-mkpi"><span>High</span><b class="up" id="msMHigh">${fmt(ohlc.high)}</b></div>
       <div class="ms-mkpi"><span>Low</span><b class="dn" id="msMLow">${fmt(ohlc.low)}</b></div>
       <div class="ms-mkpi"><span>Close</span><b id="msMClose">${fmt(ohlc.close)}</b></div>
+    </div>
+    <div class="ms-greeks">
+      <div class="ms-gk"><span>Net Δ</span><b>${gr.delta.toFixed(2)}</b></div>
+      <div class="ms-gk"><span>Net Γ</span><b>${gr.gamma.toFixed(4)}</b></div>
+      <div class="ms-gk"><span>Net Θ/d</span><b class="${gr.theta >= 0 ? "up" : "dn"}">${gr.theta >= 0 ? "+" : ""}${gr.theta.toFixed(1)}</b></div>
+      <div class="ms-gk"><span>Net ν</span><b>${gr.vega.toFixed(1)}</b></div>
     </div>
     <div class="ms-mkpis">
       <div class="ms-mkpi"><span>Merged VWAP</span><b id="msMVwap">${fmt(m.vwap_series[ci])}</b></div>
@@ -1034,38 +1370,65 @@ function renderMerge() {
         <div class="lg-l"><span class="ms-dot" style="background:#22c55e"></span>Total Merged Price &nbsp;<span class="ms-dot" style="background:var(--vwap)"></span>VWAP &nbsp;<span class="ms-dot" style="background:var(--spot)"></span>Spot</div>
       </div>
       <div class="ms-cvw sub"><canvas id="msMergeCv"></canvas></div>
+      <div class="ms-oihd" style="margin-top:4px">
+        <span style="display:inline-flex;align-items:center;gap:6px"><span class="ms-dot" style="background:#fb7185"></span>Call OI</span>
+        <span style="display:inline-flex;align-items:center;gap:6px"><span class="ms-dot" style="background:#22c55e"></span>Put OI</span>
+        <span class="muted mono" style="font-size:10.5px">PCR ${pcr}</span>
+      </div>
+      <div class="ms-cvw sub" style="height:145px"><canvas id="msMergeOiCv"></canvas></div>
+      <div class="ms-pof-hd"><span>Expiry Payoff (1x Lot)</span><div class="ms-pof-kpis">${poTxt}</div></div>
+      <div class="ms-cvw sub" style="height:140px"><canvas id="msMergePayoffCv"></canvas></div>
       <div class="ms-qbar"><span class="muted" style="font-size:11px">Toggle eye icons below to include/exclude strategies</span><button class="ms-link" id="msMJump" type="button">Jump to Latest ▷|</button></div>
     </div>
   </div>`;
 
   const tog = $("msMergeToggle");
   if (tog) tog.addEventListener("click", () => { MERGE_OPEN = !MERGE_OPEN; renderMerge(); });
+  const ab = $("msMergeAlertBtn");
+  if (ab) ab.addEventListener("click", e => { e.stopPropagation(); openAlertModal(tot); });
   const pb = $("msMergePaper");
-  if (pb) pb.addEventListener("click", e => { e.stopPropagation(); openPaperBasket(); });
+  if (pb) pb.addEventListener("click", e => { e.stopPropagation(); openPaperBasket(null); });
   const jb = $("msMJump");
   if (jb) jb.addEventListener("click", jumpLatest);
   if (MERGE_OPEN) {
-    requestAnimationFrame(() => renderMergeChart(m));
+    requestAnimationFrame(() => {
+      renderMergeChart(m);
+      renderMergeOiChart(m);
+      renderMergePayoffChart(m);
+    });
     const mcv = document.getElementById("msMergeCv");
     if (mcv) bindCrosshair(mcv);
+    const mocv = document.getElementById("msMergeOiCv");
+    if (mocv) bindCrosshair(mocv);
   }
 }
 
-// ---------- Combined Merge Paper Trade Basket ----------
+// ---------- Combined Merge / Single Strategy Paper Trade Basket ----------
 let PM_SIDE = "auto";
+let PM_ONLY_ID = null;
 function pmLots() { return Math.max(1, Math.min(50, Math.round(Number($("msPMLots").value) || 1))); }
 function pmSlPct() { return Math.max(0, Math.min(95, Number($("msPMSl").value) || 0)); }
 function pmTgtPct() { return Math.max(0, Math.min(200, Number($("msPMTgt").value) || 0)); }
 
-function buildPaperOrders() {
+function pmTargetStrategies() {
+  if (PM_ONLY_ID) {
+    const one = ((SER && SER.strategies) || []).find(x => x.id === PM_ONLY_ID);
+    return one ? [one] : [];
+  }
   const m = computeMerged();
-  if (!m || !SER) return [];
+  return m ? m.vis : [];
+}
+
+function buildPaperOrders() {
+  const vis = pmTargetStrategies();
+  if (!vis.length || !SER) return [];
   const lotSz = Number(SER.lot_size || 65);
   const lotsMul = pmLots();
   const slPct = pmSlPct();
   const tgtPct = pmTgtPct();
+  const srcTag = PM_ONLY_ID ? "Multi-Strat Leg" : "Multi-Strat Merge";
   const orders = [];
-  for (const s of m.vis) {
+  for (const s of vis) {
     const expIso = s.expiry || "";
     const expLbl = s.expiry_label || "";
     for (const lg of (s.legs || [])) {
@@ -1088,7 +1451,7 @@ function buildPaperOrders() {
         entry,
         stop,
         target1,
-        source: "Multi-Strat Merge",
+        source: srcTag,
         label: `${SER.symbol || SYM} ${lg.strike}${lg.opt_type} (${expLbl || side})`.slice(0, 48),
       });
     }
@@ -1097,11 +1460,14 @@ function buildPaperOrders() {
 }
 
 function renderPaperBasket() {
-  const m = computeMerged();
-  if (!m || !SER) return;
+  const vis = pmTargetStrategies();
+  if (!vis.length || !SER) return;
   const orders = buildPaperOrders();
   const lotSz = Number(SER.lot_size || 65);
-  $("msPMSub").textContent = `${SER.symbol || SYM} · ${m.count} Strats · ${orders.length} Legs · Lot ${lotSz}`;
+  const subTxt = PM_ONLY_ID
+    ? `${SER.symbol || SYM} · ${vis[0].type || "Strategy"} · ${orders.length} Legs · Lot ${lotSz}`
+    : `${SER.symbol || SYM} · ${vis.length} Strats · ${orders.length} Legs · Lot ${lotSz}`;
+  $("msPMSub").textContent = subTxt;
   $("msPMList").innerHTML = orders.map(o => `
     <div class="ms-prow">
       <div class="l">
@@ -1119,9 +1485,10 @@ function renderPaperBasket() {
   if (go && !go.dataset.busy) go.textContent = `Place ${orders.length} Orders`;
 }
 
-function openPaperBasket() {
-  const m = computeMerged();
-  if (!m) return;
+function openPaperBasket(onlyId = null) {
+  PM_ONLY_ID = onlyId || null;
+  const vis = pmTargetStrategies();
+  if (!vis.length) return;
   PM_QUEUE = null;
   $("msPMStat").textContent = "";
   $("msPMStat").className = "ms-pstat";
@@ -1201,7 +1568,7 @@ function bindCrosshair(cv) {
     CROSS_IDX = Math.round(i0 + frac * (i1 - i0));
     renderMainChart();
     const mg = computeMerged();
-    if (mg) { updateMergeValues(mg); if (MERGE_OPEN) renderMergeChart(mg); }
+    if (mg) { updateMergeValues(mg); if (MERGE_OPEN) { renderMergeChart(mg); renderMergeOiChart(mg); } }
     updateStratCardPrices();
     const expS = (SER.strategies || []).find(x => x.id === EXPANDED);
     if (expS) { updateSubLegend(expS); renderSubCharts(expS); }
@@ -1227,7 +1594,7 @@ bindCrosshair($("msMainCv"));
     let ns = Math.max(0, Math.min(1 - span, origS + dx));
     VIEW_START = ns; VIEW_END = ns + span;
     renderMini(); renderMainChart();
-    const mg = computeMerged(); if (mg && MERGE_OPEN) renderMergeChart(mg);
+    const mg = computeMerged(); if (mg && MERGE_OPEN) { renderMergeChart(mg); renderMergeOiChart(mg); }
     const expS = (SER && SER.strategies || []).find(x => x.id === EXPANDED);
     if (expS) renderSubCharts(expS);
   });
@@ -1275,6 +1642,13 @@ function renderStrategies() {
         const off = !!LEG_HIDDEN[lk];
         return `<div class="ms-dcell ${off ? "off" : ""}" data-ltog="${esc(lk)}"><span class="dl">${off ? "🙈" : "👁"} ${esc(lg.key)}</span><span class="dv" id="msLgV${idx}">${fmt1(lg.series[ci])}</span></div>`;
       }).join("");
+      const sg = s.greeks || {};
+      const sgHtml = `<div class="ms-greeks" style="margin:6px 0 8px">
+        <div class="ms-gk"><span>Δ</span><b>${Number(sg.delta || 0).toFixed(2)}</b></div>
+        <div class="ms-gk"><span>Γ</span><b>${Number(sg.gamma || 0).toFixed(4)}</b></div>
+        <div class="ms-gk"><span>Θ/d</span><b class="${Number(sg.theta || 0) >= 0 ? "up" : "dn"}">${Number(sg.theta || 0) >= 0 ? "+" : ""}${Number(sg.theta || 0).toFixed(1)}</b></div>
+        <div class="ms-gk"><span>ν</span><b>${Number(sg.vega || 0).toFixed(1)}</b></div>
+      </div>`;
       detHtml = `<div class="ms-det">
         <div class="ms-dhd"><div class="ttl">Strategy Details <button class="ms-ibtn" data-dinfo="1" type="button">i</button></div><div class="ts" id="msSubTs">${esc(c[ci] ? c[ci].lbl : "")}</div></div>
         <div class="ms-dgrid">
@@ -1282,6 +1656,7 @@ function renderStrategies() {
           <div class="ms-dcell"><span class="dl"><span class="ms-dot" style="background:var(--vwap)"></span>VWAP</span><span class="dv" id="msSubVw">${fmt1(s.vwap_series[ci])}</span></div>
           ${legCells}
         </div>
+        ${sgHtml}
         <div class="ms-cvw sub"><canvas id="msVwapCv"></canvas></div>
         <div class="ms-oihd">
           <span style="display:inline-flex;align-items:center;gap:6px"><span class="ms-dot" style="background:#fb7185"></span>Call OI <b class="mono" id="msSubCOI">${fmtOI(s.call_oi_series[ci])}</b></span>
@@ -1291,6 +1666,7 @@ function renderStrategies() {
         <div class="ms-qbar"><span class="muted" style="font-size:11px">Source: ${s.source==='nse_live'?'LIVE NSE':'Model/BS'}</span><button class="ms-link" data-jump="1" type="button">Jump to Latest ▷|</button></div>
       </div>`;
     }
+    const stepLbl = (SER && SER.step) || 50;
     return `<div class="ms-scard">
       <div class="ms-sc-top">
         <div class="ms-sc-l">
@@ -1305,7 +1681,11 @@ function renderStrategies() {
           <div class="ms-sc-menu">
             <button class="ms-icbtn" data-more="${esc(s.id)}" type="button" title="Options">⋮</button>
             <div class="ms-sc-pop ${OPEN_MENU === s.id ? "on" : ""}">
+              <button data-spap="${esc(s.id)}" type="button">+ Paper Trade</button>
               <button data-edit="${esc(s.id)}" type="button">Edit Strategy</button>
+              <button data-sclone="${esc(s.id)}" type="button">Clone Strategy</button>
+              <button data-sshift="+1" data-sid="${esc(s.id)}" type="button">Shift +${stepLbl}</button>
+              <button data-sshift="-1" data-sid="${esc(s.id)}" type="button">Shift −${stepLbl}</button>
               <button class="del" data-del="${esc(s.id)}" type="button">Delete</button>
             </div>
           </div>
@@ -1333,6 +1713,43 @@ $("msStratList").addEventListener("click", e => {
   if (eye) { const id = eye.dataset.eye; HIDDEN[id] = !HIDDEN[id]; renderMainChart(); renderStrategies(); return; }
   const more = e.target.closest("[data-more]");
   if (more) { e.stopPropagation(); OPEN_MENU = OPEN_MENU === more.dataset.more ? null : more.dataset.more; renderStrategies(); return; }
+  const spap = e.target.closest("[data-spap]");
+  if (spap) {
+    const id = spap.dataset.spap;
+    OPEN_MENU = null; renderStrategies();
+    openPaperBasket(id);
+    return;
+  }
+  const scl = e.target.closest("[data-sclone]");
+  if (scl) {
+    const orig = STRATEGIES.find(x => x.id === scl.dataset.sclone);
+    OPEN_MENU = null;
+    if (orig) {
+      STRATEGIES.push({
+        id: "st_" + Date.now() + "_" + Math.floor(Math.random() * 99),
+        type: orig.type,
+        mode: orig.mode,
+        expiry: orig.expiry,
+        color: pickColor(),
+        legs: (orig.legs || []).map(l => ({...l})),
+      });
+      saveStore(); loadSeries();
+    }
+    return;
+  }
+  const ssh = e.target.closest("[data-sshift]");
+  if (ssh) {
+    const dir = Number(ssh.dataset.sshift) || 0;
+    const step = Number((SER && SER.step) || 50);
+    const id = ssh.dataset.sid;
+    OPEN_MENU = null;
+    STRATEGIES = STRATEGIES.map(s => s.id !== id ? s : {
+      ...s,
+      legs: (s.legs || []).map(l => ({...l, strike: Math.max(step, Number(l.strike) + dir * step)})),
+    });
+    saveStore(); loadSeries();
+    return;
+  }
   const del = e.target.closest("[data-del]");
   if (del) {
     const id = del.dataset.del;
@@ -1380,7 +1797,7 @@ function jumpLatest() {
   CROSS_IDX = n - 1;
   renderMini(); renderMainChart();
   const mg = computeMerged();
-  if (mg) { updateMergeValues(mg); if (MERGE_OPEN) renderMergeChart(mg); }
+  if (mg) { updateMergeValues(mg); if (MERGE_OPEN) { renderMergeChart(mg); renderMergeOiChart(mg); } }
   updateStratCardPrices();
   const es = (SER && SER.strategies || []).find(x => x.id === EXPANDED);
   if (es) { updateSubLegend(es); renderSubCharts(es); }
@@ -1392,7 +1809,7 @@ async function quickAddAtm() {
   const k = CHAIN.atm;
   STRATEGIES.push({
     id: "st_" + Date.now(), type: "Straddle", mode: "Static", expiry: CHAIN.expiry,
-    color: COLORS[STRATEGIES.length % COLORS.length],
+    color: pickColor(),
     legs: [{strike: k, opt_type: "CE", side: "S", qty: 1}, {strike: k, opt_type: "PE", side: "S", qty: 1}],
   });
   saveStore(); loadSeries();
@@ -1458,6 +1875,8 @@ function closeBuilder() {
   $("ms-chart").classList.remove("hide");
   EDIT_ID = null;
   renderMainChart(); renderMini();
+  const mg = computeMerged();
+  if (mg && MERGE_OPEN) { renderMergeChart(mg); renderMergeOiChart(mg); renderMergePayoffChart(mg); }
 }
 $("msFab").addEventListener("click", openBuilder);
 $("mbBack").addEventListener("click", closeBuilder);
@@ -1582,10 +2001,20 @@ function buildLegsFromState() {
 function updateBuilderSummary() {
   const legs = buildLegsFromState();
   $("mbAdd").disabled = legs.length === 0;
-  if (!legs.length) $("mbSum").textContent = "Select a strike to add to chart";
-  else if (B_TAB === "Straddle") $("mbSum").textContent = `Add selected straddle (${B_STRAD_K}) to chart`;
-  else if (B_TAB === "Strangle") $("mbSum").textContent = `Add selected strangle (${legs.length} leg${legs.length>1?"s":""}) to chart`;
-  else $("mbSum").textContent = `${legs.length} strike${legs.length>1?"s":""} selected`;
+  if (!legs.length) { $("mbSum").textContent = "Select a strike to add to chart"; return; }
+  if (B_TAB === "Straddle") {
+    const dup = !EDIT_ID && STRATEGIES.some(s =>
+      s.type === "Straddle" && s.expiry === B_EXP &&
+      (s.legs || []).length === 2 && Number(s.legs[0].strike) === Number(B_STRAD_K)
+    );
+    $("mbSum").textContent = dup
+      ? `Add ${B_STRAD_K} straddle (⚠ duplicate already added)`
+      : `Add selected straddle (${B_STRAD_K}) to chart`;
+  } else if (B_TAB === "Strangle") {
+    $("mbSum").textContent = `Add selected strangle (${legs.length} leg${legs.length>1?"s":""}) to chart`;
+  } else {
+    $("mbSum").textContent = `${legs.length} strike${legs.length>1?"s":""} selected`;
+  }
 }
 
 $("mbChainWrap").addEventListener("click", e => {
@@ -1623,7 +2052,7 @@ $("mbAdd").addEventListener("click", () => {
   const obj = {
     id: EDIT_ID || ("st_" + Date.now()),
     type: B_TAB, mode: B_MODE, expiry: CHAIN.expiry,
-    color: EDIT_ID ? ((STRATEGIES.find(x => x.id === EDIT_ID) || {}).color || COLORS[0]) : COLORS[STRATEGIES.length % COLORS.length],
+    color: EDIT_ID ? ((STRATEGIES.find(x => x.id === EDIT_ID) || {}).color || pickColor()) : pickColor(),
     legs,
   };
   if (EDIT_ID) {
@@ -1637,24 +2066,148 @@ $("mbAdd").addEventListener("click", () => {
   loadSeries();
 });
 
+// ---------- Phase 2 & 3 Controls: Prem/P&L Mode, Zoom, Presets, Alerts ----------
+$("msModeSeg").addEventListener("click", e => {
+  const b = e.target.closest("[data-cm]"); if (!b) return;
+  CHART_MODE = b.dataset.cm;
+  document.querySelectorAll("#msModeSeg button").forEach(x => x.classList.toggle("on", x.dataset.cm === CHART_MODE));
+  renderMainChart();
+});
+
+function applyZoom(scale) {
+  const n = (SER && SER.candles || []).length;
+  if (!n) return;
+  if (scale === "all") { VIEW_START = 0; VIEW_END = 1; }
+  else {
+    const center = (VIEW_START + VIEW_END) / 2;
+    const minSpan = Math.min(1, 10 / Math.max(n, 1));
+    const newSpan = Math.max(minSpan, Math.min(1, (VIEW_END - VIEW_START) * scale));
+    let ns = center - newSpan / 2;
+    let ne = center + newSpan / 2;
+    if (ns < 0) { ne -= ns; ns = 0; }
+    if (ne > 1) { ns -= (ne - 1); ne = 1; }
+    VIEW_START = Math.max(0, ns);
+    VIEW_END = Math.min(1, ne);
+  }
+  renderMini(); renderMainChart();
+  const mg = computeMerged();
+  if (mg && MERGE_OPEN) { renderMergeChart(mg); renderMergeOiChart(mg); }
+  const es = (SER && SER.strategies || []).find(x => x.id === EXPANDED);
+  if (es) renderSubCharts(es);
+}
+$("msZIn").addEventListener("click", () => applyZoom(0.65));
+$("msZOut").addEventListener("click", () => applyZoom(1.5));
+$("msZAll").addEventListener("click", () => applyZoom("all"));
+
+function snapStrike(target) {
+  const rows = (CHAIN && CHAIN.chain) || [];
+  if (!rows.length) return target;
+  let best = rows[0].strike, bestD = Math.abs(best - target);
+  for (const r of rows) {
+    const d = Math.abs(r.strike - target);
+    if (d < bestD) { best = r.strike; bestD = d; }
+  }
+  return best;
+}
+
+$("mbPresets").addEventListener("click", e => {
+  const b = e.target.closest("[data-pre]"); if (!b || !CHAIN) return;
+  const pre = b.dataset.pre;
+  const atm = Number(CHAIN.atm);
+  const step = Number(CHAIN.step || 50);
+  const off200 = Math.max(step, Math.round(200 / step) * step);
+  clearBuilderSel();
+  if (pre === "atm_straddle") {
+    B_TAB = "Straddle";
+    B_STRAD_K = snapStrike(atm);
+  } else if (pre === "strangle200") {
+    B_TAB = "Strangle";
+    B_STRANG_CE.add(snapStrike(atm + off200));
+    B_STRANG_PE.add(snapStrike(atm - off200));
+  } else {
+    B_TAB = "Custom";
+    const addLeg = (k, ot, side) => {
+      const sk = snapStrike(k);
+      B_CUSTOM[`${sk}${ot}`] = {strike: sk, opt_type: ot, side, qty: 1};
+    };
+    if (pre === "iron_fly") {
+      addLeg(atm, "CE", "S"); addLeg(atm, "PE", "S");
+      addLeg(atm + step * 4, "CE", "B"); addLeg(atm - step * 4, "PE", "B");
+    } else if (pre === "iron_condor") {
+      addLeg(atm + step * 2, "CE", "S"); addLeg(atm - step * 2, "PE", "S");
+      addLeg(atm + step * 5, "CE", "B"); addLeg(atm - step * 5, "PE", "B");
+    } else if (pre === "bull_call") {
+      addLeg(atm, "CE", "B"); addLeg(atm + step * 2, "CE", "S");
+    } else if (pre === "bear_put") {
+      addLeg(atm, "PE", "B"); addLeg(atm - step * 2, "PE", "S");
+    }
+  }
+  document.querySelectorAll("#mbTabs button").forEach(x => x.classList.toggle("on", x.dataset.st === B_TAB));
+  renderBuilderModes(); renderChain(); updateBuilderSummary();
+});
+
+function openAlertModal(curPx) {
+  const al = getMergeAlert() || {};
+  $("msACur").textContent = `Current merged price (${SYM}): ₹${curPx != null ? fmt(curPx) : "–"}`;
+  $("msAHigh").value = al.high || "";
+  $("msALow").value = al.low || "";
+  $("msAlertModal").classList.add("on");
+}
+function closeAlertModal() { $("msAlertModal").classList.remove("on"); }
+$("msAClose").addEventListener("click", closeAlertModal);
+$("msAlertModal").addEventListener("click", e => { if (e.target === $("msAlertModal")) closeAlertModal(); });
+$("msAClear").addEventListener("click", () => {
+  saveMergeAlert(null);
+  closeAlertModal();
+  renderMerge();
+});
+$("msASave").addEventListener("click", () => {
+  const hi = Number($("msAHigh").value);
+  const lo = Number($("msALow").value);
+  const obj = {};
+  if (hi > 0) obj.high = hi;
+  if (lo > 0) obj.low = lo;
+  saveMergeAlert(Object.keys(obj).length ? obj : null);
+  _MS_LAST_ALERT_TS = 0;
+  closeAlertModal();
+  renderMerge();
+  checkMergeAlert();
+});
+
 window.addEventListener("resize", () => {
   if ($("msc") && $("msc").offsetParent !== null) {
     renderMainChart(); renderMini();
     const mg = computeMerged();
-    if (mg && MERGE_OPEN) renderMergeChart(mg);
+    if (mg && MERGE_OPEN) { renderMergeChart(mg); renderMergeOiChart(mg); renderMergePayoffChart(mg); }
     const es = (SER && SER.strategies || []).find(x => x.id === EXPANDED);
     if (es) renderSubCharts(es);
   }
 });
 
+let _MS_LAST_LOAD = Date.now();
+const _origLoadSeries = loadSeries;
+loadSeries = async function() {
+  _MS_LAST_LOAD = Date.now();
+  return _origLoadSeries();
+};
+
 loadStore();
 loadSeries();
 setInterval(() => {
+  if (document.hidden) return;
   const el = $("msc");
   if (!el || el.offsetParent === null) return;
   if ($("ms-builder").classList.contains("on")) return;
+  if (SER && SER.market_open === false && (Date.now() - _MS_LAST_LOAD) < 120000) return;
   loadSeries();
 }, 45000);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) return;
+  const el = $("msc");
+  if (!el || el.offsetParent === null) return;
+  if ($("ms-builder").classList.contains("on")) return;
+  if ((Date.now() - _MS_LAST_LOAD) > 30000) loadSeries();
+});
 </script>
 </body>
 </html>

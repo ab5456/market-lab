@@ -48,7 +48,7 @@ html,body{margin:0;background:#edf0f3;-webkit-tap-highlight-color:transparent;ov
 html.dark,html.dark body{background:#000}
 html.dark .divider{background:rgba(255,255,255,.08)}
 /* Smart Money, Picks, 1% Daily, Options 2%, Options Chain, Paper, splash, alerts, drawer and shell bars draw their own true dark theme */
-html.dark body>*:not(#smart-host):not(#picks-host):not(#daily1-host):not(#opt2-host):not(#options-host):not(#paper-host):not(#app-splash):not(#alertm):not(#side-drawer):not(#drawer-backdrop):not(.divider):not(#top):not(#lpm):not(#screen-nav):not(#bottom-nav){filter:invert(1) hue-rotate(180deg)}
+html.dark body>*:not(#smart-host):not(#picks-host):not(#daily1-host):not(#opt2-host):not(#options-host):not(#multistrat-host):not(#paper-host):not(#app-splash):not(#alertm):not(#side-drawer):not(#drawer-backdrop):not(.divider):not(#top):not(#lpm):not(#screen-nav):not(#bottom-nav){filter:invert(1) hue-rotate(180deg)}
 /* Local Alerts & NSE Live Check modal */
 #alertm{--bg:#fff;--bg2:#f6f8fa;--ln:#e1e5ec;--tx:#141a26;--mut:#5b6477;--ac:#2563eb;--ok:#16a34a;--okbg:rgba(22,163,74,.12);--er:#dc2626;--erbg:rgba(220,38,38,.12);
   position:fixed;inset:0;z-index:1250;display:none;align-items:center;justify-content:center;background:rgba(5,8,14,.68);padding:16px;font:13.5px/1.45 Inter,system-ui,sans-serif;color:var(--tx)}
@@ -77,7 +77,7 @@ html.dark #alertm{--bg:#0c1018;--bg2:#121824;--ln:rgba(255,255,255,.11);--tx:#f1
 #alertm .alog small{color:var(--mut);display:block;font-size:10.5px}
 body.modal-open{overflow:hidden;touch-action:none}
 /* pure black page in dark mode: the inverted parts get a white base, which turns black */
-html.dark .section:not(#smart-host):not(#picks-host):not(#daily1-host):not(#opt2-host):not(#options-host):not(#paper-host){background:#fff;isolation:isolate}
+html.dark .section:not(#smart-host):not(#picks-host):not(#daily1-host):not(#opt2-host):not(#options-host):not(#multistrat-host):not(#paper-host){background:#fff;isolation:isolate}
 html.dark #src{background:#000;border-bottom:1px solid rgba(255,255,255,.08)}
 html.dark #disc{background:#050505;border-bottom-color:rgba(255,255,255,.08);color:#c9b26a}
 .section.tab-hidden,.divider.tab-hidden{display:none!important}
@@ -339,6 +339,7 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
     <button class="sd-it" data-tab="daily1" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 5L5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></svg><span>1% Daily Scanner<small>Tech + Fundamental + News</small></span></button>
     <button class="sd-it" data-tab="opt2" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg><span>Options 2% Daily<small>NIFTY &amp; BANKNIFTY scalps</small></span></button>
     <button class="sd-it" data-tab="options" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19h16M4 15l4-4 4 3 4-6 4 2"/><circle cx="16" cy="8" r="1.5"/></svg><span>Option Chain<small>OI, PCR, Max Pain &amp; Greeks</small></span></button>
+    <button class="sd-it" data-tab="multistrat" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l5-5 4 3 5-7 4 4"/><path d="M3 11l5 4 4-3 5-3 4 2" stroke-dasharray="3 3"/></svg><span>Multi-Strategy Chart<small>Straddles, Strangles &amp; VWAP/OI</small></span></button>
     <button class="sd-it" data-tab="paper" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 15l3-3 3 2 4-5"/></svg><span>Paper Simulator<small>Practice P&amp;L, auto SL / T1</small></span></button>
     <div class="sd-lbl">Market Analysis</div>
     <button class="sd-it" data-tab="smart" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg><span>Smart Money<small>Live tape &amp; SMC board</small></span></button>
@@ -351,7 +352,7 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
     <button class="sd-it" data-act="brokers" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg><span>Connect Broker API<small>Zerodha, Angel, Upstox &amp; more</small></span></button>
     <button class="sd-it" data-act="theme" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Switch Dark / Light<small>Toggle OLED dark mode</small></span></button>
   </div>
-  <div class="sd-ft"><span>Market Lab</span><span id="sd-ver">v1.0.8</span></div>
+  <div class="sd-ft"><span>Market Lab</span><span id="sd-ver">v1.0.9</span></div>
 </aside>
 <nav id="screen-nav" aria-label="Dashboard screens">
   <button class="nav-act" id="nav-menu" type="button" aria-label="Open menu">☰ Menu</button>
@@ -360,6 +361,7 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
   <button class="ntab" data-tab="daily1" type="button">1% Daily</button>
   <button class="ntab" data-tab="opt2" type="button">Options 2%</button>
   <button class="ntab" data-tab="options" type="button">Chain</button>
+  <button class="ntab" data-tab="multistrat" type="button">Multi-Strat</button>
   <button class="ntab" data-tab="paper" type="button">Paper</button>
   <button class="ntab" data-tab="smart" type="button">Smart Money</button>
   <button class="ntab" data-tab="sector" type="button">Sectors</button>
@@ -379,6 +381,8 @@ html.dark #lpm{--bg:#0a0c10;--bg2:#11141b;--ln:rgba(255,255,255,.1);--tx:#e8ebf1
 <div class="section" id="opt2-host"></div>
 <div class="divider" id="div-0"></div>
 <div class="section" id="options-host"></div>
+<div class="divider" id="div-7"></div>
+<div class="section" id="multistrat-host"></div>
 <div class="divider" id="div-6"></div>
 <div class="section" id="paper-host"></div>
 <div class="divider" id="div-3"></div>
@@ -585,13 +589,14 @@ window.mlShowTab = function(tab, opts) {
   const lpm = document.getElementById("lpm"); if (lpm) lpm.classList.remove("on");
   window.mlCloseDrawer();
   document.body.classList.remove("modal-open");
-  const valid = ["picks", "daily1", "opt2", "options", "paper", "smart", "sector", "lab", "all"];
+  const valid = ["picks", "daily1", "opt2", "options", "multistrat", "paper", "smart", "sector", "lab", "all"];
   const t = valid.includes(tab) ? tab : "picks";
   const hosts = {
     picks: "picks-host",
     daily1: "daily1-host",
     opt2: "opt2-host",
     options: "options-host",
+    multistrat: "multistrat-host",
     paper: "paper-host",
     smart: "smart-host",
     sector: "sector-host",
@@ -601,7 +606,7 @@ window.mlShowTab = function(tab, opts) {
     const el = document.getElementById(id);
     if (el) el.classList.toggle("tab-hidden", t !== "all" && t !== k);
   });
-  ["div-0", "div-1", "div-2", "div-3", "div-4", "div-5", "div-6"].forEach(id => {
+  ["div-0", "div-1", "div-2", "div-3", "div-4", "div-5", "div-6", "div-7"].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.classList.toggle("tab-hidden", t !== "all");
   });
@@ -659,7 +664,7 @@ window.mlShowTab = function(tab, opts) {
 
   const hashTab = (location.hash || "").replace("#", "");
   const saved = (() => { try { return sessionStorage.getItem("ml-active-tab"); } catch (e) { return null; } })();
-  const valid = ["picks", "daily1", "opt2", "options", "paper", "smart", "sector", "lab", "all"];
+  const valid = ["picks", "daily1", "opt2", "options", "multistrat", "paper", "smart", "sector", "lab", "all"];
   const initial = valid.includes(hashTab) ? hashTab : (valid.includes(saved) ? saved : "picks");
   window.mlShowTab(initial, {keepHash: true, noScroll: true});
 })();
@@ -696,8 +701,9 @@ window.mlShowTab = function(tab, opts) {
     setSt("Loading 1% Daily & Options 2%…");
     await mount("daily1-host", "/daily1.html");
     await mount("opt2-host", "/opt2.html");
-    setSt("Loading Options Chain & Paper…");
+    setSt("Loading Options Chain & Multi-Strat…");
     await mount("options-host", "/options.html");
+    await mount("multistrat-host", "/multistrat.html");
     await mount("paper-host", "/paper.html");
     setSt("Loading Sector Map & Lab…");
     await mount("sector-host", "/sector.html");

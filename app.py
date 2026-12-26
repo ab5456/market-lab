@@ -18,6 +18,7 @@ import pandas as pd
 
 from sm import daily1 as D1
 from sm import feed as F
+from sm import multistrat as MS
 from sm import opt2 as O2
 from sm import options as OPT
 from sm import paper as PP
@@ -479,7 +480,7 @@ class Handler(SimpleHTTPRequestHandler):
         if not self._local():
             return self.send_json({"error": "forbidden"}, 403)
         try:
-            n = min(int(self.headers.get("Content-Length") or 0), 10000)
+            n = min(int(self.headers.get("Content-Length") or 0), 32000)
             body = json.loads(self.rfile.read(n) or b"{}") if n else {}
             if u.path == "/api/rt/keys":
                 url = AN.save_keys(body)                  # daily brokers: the address of their login page
@@ -508,6 +509,13 @@ class Handler(SimpleHTTPRequestHandler):
                 ))
             if u.path == "/api/paper/reset":
                 return self.send_json(PP.reset_account(float(body.get("capital") or 100000)))
+            if u.path == "/api/ms/series":
+                return self.send_json(MS.compute_series(
+                    str(body.get("symbol") or "NIFTY"),
+                    str(body.get("tf") or "15m"),
+                    bool(body.get("intraday", True)),
+                    list(body.get("strategies") or []),
+                ))
         except ValueError as e:
             return self.send_json({"ok": False, "error": str(e)}, 400)
         except Exception as e:
@@ -543,6 +551,10 @@ class Handler(SimpleHTTPRequestHandler):
                     float(q.get("target_pct", "2") or 2),
                     float(q.get("sl_pct", "0") or 0),
                 ))
+            if u.path == "/api/ms/instruments":
+                return self.send_json(MS.list_instruments(q.get("q", "")))
+            if u.path == "/api/ms/chain":
+                return self.send_json(MS.get_chain(q.get("sym", "NIFTY").upper(), q.get("expiry", "")))
             if u.path == "/api/paper/state":
                 return self.send_json(PP.get_state())
             if u.path == "/api/nse/check":

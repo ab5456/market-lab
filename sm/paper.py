@@ -59,7 +59,14 @@ def _save(d: dict[str, Any]) -> None:
 
 def _charges(pos: dict[str, Any], exit_price: float) -> float:
     if pos.get("kind") == "OPTION":
-        lot = OPT.INDEX_CFG.get(pos.get("sym", "NIFTY"), {}).get("lot_size", 65)
+        sym = str(pos.get("sym") or "NIFTY").upper()
+        lot = OPT.INDEX_CFG.get(sym, {}).get("lot_size")
+        if not lot:
+            try:
+                from . import multistrat as MS
+                lot = MS.MS_CFG.get(sym, {}).get("lot_size", 65)
+            except Exception:
+                lot = 65
         lots = max(1, int(round(int(pos.get("qty") or lot) / max(lot, 1))))
         return round(lots * OPT_LOT_COST, 2)
     turnover_val = float(pos.get("qty") or 1) * max(float(pos.get("entry") or exit_price), float(exit_price))
@@ -69,12 +76,18 @@ def _charges(pos: dict[str, Any], exit_price: float) -> float:
 def _live_price(pos: dict[str, Any], eq_map: dict[str, dict[str, Any]], opt_chains: dict[str, dict[str, Any]]) -> tuple[float | None, str]:
     if pos.get("kind") == "OPTION":
         sym = pos.get("sym", "NIFTY").upper()
-        if sym not in opt_chains:
+        exp = str(pos.get("expiry") or "")
+        ckey = f"{sym}:{exp}" if exp else sym
+        if ckey not in opt_chains:
             try:
-                opt_chains[sym] = OPT.get_chain(sym)
+                if sym in OPT.INDEX_CFG and not exp:
+                    opt_chains[ckey] = OPT.get_chain(sym)
+                else:
+                    from . import multistrat as MS
+                    opt_chains[ckey] = MS.get_chain(sym, exp)
             except Exception:
-                opt_chains[sym] = {}
-        ch = opt_chains.get(sym) or {}
+                opt_chains[ckey] = {}
+        ch = opt_chains.get(ckey) or {}
         strike = int(pos.get("strike") or 0)
         otype = str(pos.get("opt_type") or "CE").lower()
         for row in (ch.get("chain") or []):
@@ -172,6 +185,7 @@ def place_order(body: dict[str, Any]) -> dict[str, Any]:
     target2 = float(body.get("target2") or 0) or None
     strike = int(body.get("strike") or 0) if kind == "OPTION" else None
     opt_type = str(body.get("opt_type") or "CE").upper() if kind == "OPTION" else None
+    expiry = str(body.get("expiry") or "").strip()[:12] if kind == "OPTION" else None
 
     label = str(body.get("label") or (f"{sym} {strike} {opt_type}" if kind == "OPTION" else f"{sym} {side}"))[:48]
     pos = {
@@ -180,6 +194,7 @@ def place_order(body: dict[str, Any]) -> dict[str, Any]:
         "sym": sym,
         "strike": strike,
         "opt_type": opt_type,
+        "expiry": expiry or None,
         "side": side,
         "qty": qty,
         "entry": round(entry, 2),

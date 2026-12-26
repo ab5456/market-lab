@@ -97,10 +97,15 @@ button{font-family:inherit;color:inherit}
 .ms-dcell.off{opacity:.42}
 .ms-oihd{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;margin-top:8px}
 .ms-merge{background:var(--card);border-bottom:1px solid var(--line);margin-top:8px;border-top:1px solid var(--line)}
-.ms-mhd{display:flex;justify-content:space-between;align-items:center;padding:10px 12px 6px;gap:8px;cursor:pointer;user-select:none}
-.ms-mhd .ttl{display:flex;align-items:center;gap:6px;font:800 12.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.35px;min-width:0;white-space:nowrap}
-.ms-mhd .ts{white-space:nowrap;flex:none}
-.ms-mbdg{font:800 10px Inter,sans-serif;padding:2px 7px;border-radius:999px;background:var(--upbg);color:var(--up);border:1px solid rgba(34,197,94,.32);white-space:nowrap;flex:none}
+.ms-mhd{display:flex;flex-direction:column;gap:5px;padding:10px 12px 6px;cursor:pointer;user-select:none}
+.ms-mhd-top{display:flex;justify-content:space-between;align-items:center;gap:10px;min-width:0}
+.ms-mhd-top .ttl{font:800 12.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.35px;white-space:nowrap;flex:none}
+.ms-mhd-top .ts{font:600 11.5px "JetBrains Mono",monospace;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right;min-width:0}
+.ms-mact{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 12px 8px;flex-wrap:wrap}
+.ms-mbdg{font:800 10px Inter,sans-serif;padding:3px 8px;border-radius:999px;background:var(--upbg);color:var(--up);border:1px solid rgba(34,197,94,.32);white-space:nowrap;flex:none}
+.ms-pbtn{border:1px solid rgba(34,197,94,.42);background:var(--upbg);color:var(--up);border-radius:8px;padding:6px 11px;font:700 12px Inter,sans-serif;cursor:pointer;touch-action:manipulation;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.ms-pbtn:active{opacity:.85}
+.ms-pbtn:disabled{opacity:.6;cursor:default}
 .ms-mtotal{display:flex;justify-content:space-between;align-items:baseline;padding:2px 12px 6px;gap:8px;flex-wrap:wrap}
 .ms-mtotal b{font:800 21px "JetBrains Mono",monospace;letter-spacing:-.3px}
 .ms-mtotal .chg{font:700 13px "JetBrains Mono",monospace}
@@ -116,6 +121,24 @@ button{font-family:inherit;color:inherit}
 .ms-mchip{display:inline-flex;align-items:center;gap:6px;font:600 11px "JetBrains Mono",monospace;padding:4px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--line)}
 .ms-sc-ts{font:600 10px "JetBrains Mono",monospace;color:var(--blue);margin-left:2px}
 .ms-mbody.hide{display:none}
+.ms-pseg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card2);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.ms-pseg button{border:0;background:none;padding:7px 4px;font:700 11.5px Inter,sans-serif;color:var(--muted);cursor:pointer}
+.ms-pseg button.on{background:var(--blue);color:#08111e}
+.ms-pinps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ms-pinp label{display:block;font:700 10px Inter,sans-serif;color:var(--muted);text-transform:uppercase;margin-bottom:3px}
+.ms-pinp input{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:8px;color:var(--ink);padding:7px 8px;font:700 12.5px "JetBrains Mono",monospace;outline:none}
+.ms-plist{display:grid;gap:5px;max-height:195px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.ms-prow{display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:11.5px}
+.ms-prow .l{display:flex;align-items:center;gap:6px;min-width:0;font:700 11.5px "JetBrains Mono",monospace}
+.ms-prow .r{text-align:right;font:600 11px "JetBrains Mono",monospace;white-space:nowrap}
+.ms-prow .r small{display:block;font-size:9.5px;color:var(--muted)}
+.ms-side-b{font:800 9.5px Inter,sans-serif;padding:2px 6px;border-radius:999px;background:var(--bluebg);color:var(--blue)}
+.ms-side-s{font:800 9.5px Inter,sans-serif;padding:2px 6px;border-radius:999px;background:var(--dnbg);color:var(--dn)}
+.ms-psum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:11px}
+.ms-psum span{display:block;font-size:9px;color:var(--muted);text-transform:uppercase}
+.ms-psum b{font:700 12px "JetBrains Mono",monospace}
+.ms-pstat{font-size:11.5px;font-weight:600;color:var(--up);min-height:16px}
+.ms-pstat.err{color:var(--dn)}
 .ms-empty{text-align:center;padding:24px 16px;color:var(--muted);font-size:12.5px}
 .ms-qadd{margin-top:10px;border:1px solid var(--blue);background:var(--bluebg);color:var(--blue);border-radius:9px;padding:9px 16px;font:700 12.5px Inter,sans-serif;cursor:pointer}
 
@@ -344,6 +367,41 @@ button{font-family:inherit;color:inherit}
         • <b>VWAP:</b> Intraday Volume-Weighted Average Price of the combined strategy.<br>
         • <b>Data Transparency:</b> Underlying OHLC candles are real Yahoo Finance prices. Because free public feeds don't expose historical intraday option-by-strike candles or OI history, option curves &amp; OI trends are reconstructed with Black-Scholes anchored to live NSE (when available) or modeled Spot + India VIX.<br><br>
         <i>Educational software only — NOT SEBI-registered investment advice.</i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Combined Merge Paper Trade Basket Modal -->
+  <div class="ms-mask center" id="msPaperModal">
+    <div class="ms-modal">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div>
+          <b style="font-size:15px">Paper Trade Combined Basket</b>
+          <div id="msPMSub" style="font-size:11px;color:var(--muted)"></div>
+        </div>
+        <button class="ms-icbtn" id="msPMClose" type="button">×</button>
+      </div>
+      <div class="ms-pseg" id="msPMSide">
+        <button data-pside="auto" class="on" type="button">As Built</button>
+        <button data-pside="BUY" type="button">Buy All</button>
+        <button data-pside="SELL" type="button">Sell All</button>
+      </div>
+      <div class="ms-pinps">
+        <div class="ms-pinp"><label>Lots / Leg</label><input id="msPMLots" type="number" min="1" max="50" step="1" value="1"></div>
+        <div class="ms-pinp"><label>SL %</label><input id="msPMSl" type="number" min="0" max="95" step="1" value="25"></div>
+        <div class="ms-pinp"><label>Target %</label><input id="msPMTgt" type="number" min="0" max="200" step="1" value="20"></div>
+      </div>
+      <div class="ms-plist" id="msPMList"></div>
+      <div class="ms-psum">
+        <div><span>Total Legs</span><b id="msPMCount">0</b></div>
+        <div><span>Est. Entry Prem</span><b id="msPMPrem">₹0</b></div>
+        <div><span>Est. Charges</span><b id="msPMChg">₹0</b></div>
+      </div>
+      <div class="ms-pstat" id="msPMStat"></div>
+      <div style="font-size:10px;color:var(--muted);line-height:1.35">100% simulated paper trade using latest bar prices. Never places real broker orders. Educational use only.</div>
+      <div class="mb-fbtns">
+        <button class="mb-btn cl" id="msPMCancel" type="button">Cancel</button>
+        <button class="mb-btn add" id="msPMGo" type="button">Place Paper Orders</button>
       </div>
     </div>
   </div>
@@ -942,8 +1000,14 @@ function renderMerge() {
   const chips = m.vis.map((s, idx) => `<span class="ms-mchip"><i class="ms-dot" style="background:${esc(s.color)};width:8px;height:8px"></i>${esc(shortStratLabel(s))}: <b id="msMC${idx}">${fmt1(s.series[ci])}</b></span>`).join("");
   wrap.innerHTML = `<div class="ms-merge" id="msMergeCard">
     <div class="ms-mhd" id="msMergeToggle">
-      <div class="ttl">Combined Merge <span class="ms-mbdg">${m.count} Strats · ${m.legCount} Legs</span></div>
-      <div class="ts" style="font:600 11.5px 'JetBrains Mono',monospace;color:var(--muted)"><span id="msMTs">${esc(c[ci] ? c[ci].lbl : "")}</span> ${MERGE_OPEN ? "⌃" : "⌄"}</div>
+      <div class="ms-mhd-top">
+        <div class="ttl">Combined Merge</div>
+        <div class="ts"><span id="msMTs">${esc(c[ci] ? c[ci].lbl : "")}</span> ${MERGE_OPEN ? "⌃" : "⌄"}</div>
+      </div>
+    </div>
+    <div class="ms-mact">
+      <span class="ms-mbdg">${m.count} Strats · ${m.legCount} Legs</span>
+      <button class="ms-pbtn" id="msMergePaper" type="button">+ Paper Trade</button>
     </div>
     <div class="ms-mtotal">
       <b id="msMTot">${fmt(tot)}</b>
@@ -976,6 +1040,8 @@ function renderMerge() {
 
   const tog = $("msMergeToggle");
   if (tog) tog.addEventListener("click", () => { MERGE_OPEN = !MERGE_OPEN; renderMerge(); });
+  const pb = $("msMergePaper");
+  if (pb) pb.addEventListener("click", e => { e.stopPropagation(); openPaperBasket(); });
   const jb = $("msMJump");
   if (jb) jb.addEventListener("click", jumpLatest);
   if (MERGE_OPEN) {
@@ -984,6 +1050,144 @@ function renderMerge() {
     if (mcv) bindCrosshair(mcv);
   }
 }
+
+// ---------- Combined Merge Paper Trade Basket ----------
+let PM_SIDE = "auto";
+function pmLots() { return Math.max(1, Math.min(50, Math.round(Number($("msPMLots").value) || 1))); }
+function pmSlPct() { return Math.max(0, Math.min(95, Number($("msPMSl").value) || 0)); }
+function pmTgtPct() { return Math.max(0, Math.min(200, Number($("msPMTgt").value) || 0)); }
+
+function buildPaperOrders() {
+  const m = computeMerged();
+  if (!m || !SER) return [];
+  const lotSz = Number(SER.lot_size || 65);
+  const lotsMul = pmLots();
+  const slPct = pmSlPct();
+  const tgtPct = pmTgtPct();
+  const orders = [];
+  for (const s of m.vis) {
+    const expIso = s.expiry || "";
+    const expLbl = s.expiry_label || "";
+    for (const lg of (s.legs || [])) {
+      const side = PM_SIDE === "auto" ? (lg.side === "B" ? "BUY" : "SELL") : PM_SIDE;
+      const entry = Math.max(0.05, Math.round(Number(lg.ltp || (lg.series && lg.series[lg.series.length - 1]) || 0) * 100) / 100);
+      const legLots = Math.max(1, Number(lg.qty || 1)) * lotsMul;
+      const qty = legLots * lotSz;
+      let stop = null, target1 = null;
+      if (slPct > 0) stop = Math.max(0.05, Math.round((side === "BUY" ? entry * (1 - slPct / 100) : entry * (1 + slPct / 100)) * 100) / 100);
+      if (tgtPct > 0) target1 = Math.max(0.05, Math.round((side === "BUY" ? entry * (1 + tgtPct / 100) : entry * (1 - tgtPct / 100)) * 100) / 100);
+      orders.push({
+        kind: "OPTION",
+        sym: SER.symbol || SYM,
+        strike: Number(lg.strike),
+        opt_type: lg.opt_type,
+        expiry: expIso || undefined,
+        side,
+        qty,
+        lots: legLots,
+        entry,
+        stop,
+        target1,
+        source: "Multi-Strat Merge",
+        label: `${SER.symbol || SYM} ${lg.strike}${lg.opt_type} (${expLbl || side})`.slice(0, 48),
+      });
+    }
+  }
+  return orders;
+}
+
+function renderPaperBasket() {
+  const m = computeMerged();
+  if (!m || !SER) return;
+  const orders = buildPaperOrders();
+  const lotSz = Number(SER.lot_size || 65);
+  $("msPMSub").textContent = `${SER.symbol || SYM} · ${m.count} Strats · ${orders.length} Legs · Lot ${lotSz}`;
+  $("msPMList").innerHTML = orders.map(o => `
+    <div class="ms-prow">
+      <div class="l">
+        <span class="${o.side === "BUY" ? "ms-side-b" : "ms-side-s"}">${o.side}</span>
+        <span>${esc(o.strike)}${esc(o.opt_type)} <span class="muted">×${o.lots}L (${o.qty})</span></span>
+      </div>
+      <div class="r">₹${fmt(o.entry)}<small>SL ${o.stop != null ? "₹" + fmt1(o.stop) : "Off"} · T1 ${o.target1 != null ? "₹" + fmt1(o.target1) : "Off"}</small></div>
+    </div>`).join("");
+  const totalPrem = orders.reduce((a, o) => a + o.entry * o.qty, 0);
+  const totalLots = orders.reduce((a, o) => a + o.lots, 0);
+  $("msPMCount").textContent = `${orders.length} Legs`;
+  $("msPMPrem").textContent = "₹" + Math.round(totalPrem).toLocaleString("en-IN");
+  $("msPMChg").textContent = "₹" + Math.round(totalLots * 55).toLocaleString("en-IN");
+  const go = $("msPMGo");
+  if (go && !go.dataset.busy) go.textContent = `Place ${orders.length} Orders`;
+}
+
+function openPaperBasket() {
+  const m = computeMerged();
+  if (!m) return;
+  PM_QUEUE = null;
+  $("msPMStat").textContent = "";
+  $("msPMStat").className = "ms-pstat";
+  const go = $("msPMGo");
+  go.disabled = false; delete go.dataset.busy;
+  renderPaperBasket();
+  $("msPaperModal").classList.add("on");
+}
+
+function closePaperBasket() {
+  $("msPaperModal").classList.remove("on");
+}
+
+async function placeSinglePaperOrder(order) {
+  if (window.mlPaperOrder) return window.mlPaperOrder(order);
+  const r = await fetch("/api/paper/order", {
+    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(order),
+  });
+  const d = await r.json();
+  if (!r.ok || d.ok === false) throw new Error(d.error || "Order failed");
+  return d;
+}
+
+let PM_QUEUE = null;
+async function submitPaperBasket() {
+  if (!PM_QUEUE || !PM_QUEUE.length) PM_QUEUE = buildPaperOrders();
+  const orders = PM_QUEUE;
+  if (!orders.length) return;
+  const go = $("msPMGo"), stat = $("msPMStat");
+  go.disabled = true; go.dataset.busy = "1";
+  stat.className = "ms-pstat";
+  let placed = 0;
+  try {
+    while (orders.length > 0) {
+      go.textContent = `Placing ${placed + 1}/${placed + orders.length}…`;
+      const payload = {...orders[0]};
+      delete payload.lots;
+      await placeSinglePaperOrder(payload);
+      orders.shift();
+      placed++;
+    }
+    PM_QUEUE = null;
+    stat.innerHTML = `✓ Placed ${placed} simulated orders. <button class="ms-link" id="msPMOpenTab" type="button" style="font-size:11.5px;padding:0">Open Paper Screen →</button>`;
+    const ot = $("msPMOpenTab");
+    if (ot) ot.addEventListener("click", () => { closePaperBasket(); if (window.mlShowTab) window.mlShowTab("paper"); });
+    go.textContent = "✓ Placed";
+    delete go.dataset.busy;
+  } catch (err) {
+    stat.className = "ms-pstat err";
+    stat.textContent = `Error after ${placed} order(s) (${orders.length} left): ${err.message || err}`;
+    go.disabled = false; delete go.dataset.busy;
+    go.textContent = `Retry ${orders.length} Remaining`;
+  }
+}
+
+$("msPMClose").addEventListener("click", closePaperBasket);
+$("msPMCancel").addEventListener("click", closePaperBasket);
+$("msPaperModal").addEventListener("click", e => { if (e.target === $("msPaperModal")) closePaperBasket(); });
+$("msPMGo").addEventListener("click", submitPaperBasket);
+$("msPMSide").addEventListener("click", e => {
+  const b = e.target.closest("[data-pside]"); if (!b) return;
+  PM_SIDE = b.dataset.pside; PM_QUEUE = null;
+  document.querySelectorAll("#msPMSide button").forEach(x => x.classList.toggle("on", x.dataset.pside === PM_SIDE));
+  renderPaperBasket();
+});
+["msPMLots", "msPMSl", "msPMTgt"].forEach(id => $(id).addEventListener("input", () => { PM_QUEUE = null; renderPaperBasket(); }));
 
 function bindCrosshair(cv) {
   const move = clientX => {

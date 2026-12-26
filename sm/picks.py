@@ -61,15 +61,26 @@ def _score_stock(
     sell_pts = 0
     buy_reasons: list[str] = []
     sell_reasons: list[str] = []
+    buy_items: list[dict[str, Any]] = []
+    sell_items: list[dict[str, Any]] = []
     cautions: list[str] = []
 
     # 1. Intraday move from open & displacement
     if fo > 0.15:
-        buy_pts += 22 if abs_disp >= 0.7 else 15 if abs_disp >= 0.35 else 8
+        p1 = 22 if abs_disp >= 0.7 else 15 if abs_disp >= 0.35 else 8
+        buy_pts += p1
         buy_reasons.append(f"Intraday strength {fo:+.2f}% from open (disp {disp:+.2f})")
+        buy_items.append({"label": "Intraday Move & Displacement", "pts": p1, "max": 22, "detail": f"{fo:+.2f}% from open · disp {disp:+.2f}"})
+        sell_items.append({"label": "Intraday Move & Displacement", "pts": 0, "max": 22, "detail": f"Move is bullish ({fo:+.2f}% from open)"})
     elif fo < -0.15:
-        sell_pts += 22 if abs_disp >= 0.7 else 15 if abs_disp >= 0.35 else 8
+        p1 = 22 if abs_disp >= 0.7 else 15 if abs_disp >= 0.35 else 8
+        sell_pts += p1
         sell_reasons.append(f"Intraday weakness {fo:+.2f}% from open (disp {disp:+.2f})")
+        sell_items.append({"label": "Intraday Move & Displacement", "pts": p1, "max": 22, "detail": f"{fo:+.2f}% from open · disp {disp:+.2f}"})
+        buy_items.append({"label": "Intraday Move & Displacement", "pts": 0, "max": 22, "detail": f"Move is bearish ({fo:+.2f}% from open)"})
+    else:
+        buy_items.append({"label": "Intraday Move & Displacement", "pts": 0, "max": 22, "detail": f"Flat move ({fo:+.2f}% from open)"})
+        sell_items.append({"label": "Intraday Move & Displacement", "pts": 0, "max": 22, "detail": f"Flat move ({fo:+.2f}% from open)"})
 
     # 2. Structure (BOS / CHoCH)
     if struct:
@@ -79,11 +90,18 @@ def _score_stock(
         if st_dir == "bull":
             buy_pts += 22
             buy_reasons.append(f"Bullish {st_type} at {st_time}")
+            buy_items.append({"label": "5m Market Structure (BOS/CHoCH)", "pts": 22, "max": 22, "detail": f"Bullish {st_type} at {st_time}"})
             sell_pts -= 8
+            sell_items.append({"label": "5m Market Structure (BOS/CHoCH)", "pts": -8, "max": 22, "detail": f"Opposing bullish {st_type} at {st_time}"})
         elif st_dir == "bear":
             sell_pts += 22
             sell_reasons.append(f"Bearish {st_type} at {st_time}")
+            sell_items.append({"label": "5m Market Structure (BOS/CHoCH)", "pts": 22, "max": 22, "detail": f"Bearish {st_type} at {st_time}"})
             buy_pts -= 8
+            buy_items.append({"label": "5m Market Structure (BOS/CHoCH)", "pts": -8, "max": 22, "detail": f"Opposing bearish {st_type} at {st_time}"})
+    else:
+        buy_items.append({"label": "5m Market Structure (BOS/CHoCH)", "pts": 0, "max": 22, "detail": "No recent BOS/CHoCH"})
+        sell_items.append({"label": "5m Market Structure (BOS/CHoCH)", "pts": 0, "max": 22, "detail": "No recent BOS/CHoCH"})
 
     # 3. Order Block alignment & proximity
     aligned_ob_buy = None
@@ -91,26 +109,41 @@ def _score_stock(
     if ob:
         dist = abs(float(ob.get("dist_pct") or 0))
         tested = bool(ob.get("tested"))
+        tag = "untested" if not tested else "retested"
+        ob_p = 18 + (6 if not tested else 2) + (6 if dist <= 0.6 else 0)
         if ob.get("dir") == 1:
             aligned_ob_buy = ob
-            buy_pts += 18 + (6 if not tested else 2) + (6 if dist <= 0.6 else 0)
-            tag = "untested" if not tested else "retested"
+            buy_pts += ob_p
             buy_reasons.append(f"Bullish OB ₹{ob['lo']}–{ob['hi']} ({tag}, {dist:.2f}% away)")
+            buy_items.append({"label": "Order Block Alignment", "pts": ob_p, "max": 30, "detail": f"Bullish OB ₹{ob['lo']}–{ob['hi']} · {tag} · {dist:.2f}% away"})
+            sell_items.append({"label": "Order Block Alignment", "pts": 0, "max": 30, "detail": "Nearest OB is bullish"})
         elif ob.get("dir") == -1:
             aligned_ob_sell = ob
-            sell_pts += 18 + (6 if not tested else 2) + (6 if dist <= 0.6 else 0)
-            tag = "untested" if not tested else "retested"
+            sell_pts += ob_p
             sell_reasons.append(f"Bearish OB ₹{ob['lo']}–{ob['hi']} ({tag}, {dist:.2f}% away)")
+            sell_items.append({"label": "Order Block Alignment", "pts": ob_p, "max": 30, "detail": f"Bearish OB ₹{ob['lo']}–{ob['hi']} · {tag} · {dist:.2f}% away"})
+            buy_items.append({"label": "Order Block Alignment", "pts": 0, "max": 30, "detail": "Nearest OB is bearish"})
+    else:
+        buy_items.append({"label": "Order Block Alignment", "pts": 0, "max": 30, "detail": "No active Order Block"})
+        sell_items.append({"label": "Order Block Alignment", "pts": 0, "max": 30, "detail": "No active Order Block"})
 
     # 4. Fair Value Gap alignment
     if fvg:
         f_status = fvg.get("status", "")
+        fp = 12 if "untouched" in f_status else 7
         if fvg.get("dir") == 1:
-            buy_pts += 12 if "untouched" in f_status else 7
+            buy_pts += fp
             buy_reasons.append(f"Bullish FVG ₹{fvg['lo']}–{fvg['hi']} ({f_status})")
+            buy_items.append({"label": "Fair Value Gap (FVG)", "pts": fp, "max": 12, "detail": f"Bullish ₹{fvg['lo']}–{fvg['hi']} ({f_status})"})
+            sell_items.append({"label": "Fair Value Gap (FVG)", "pts": 0, "max": 12, "detail": "Nearest FVG is bullish"})
         elif fvg.get("dir") == -1:
-            sell_pts += 12 if "untouched" in f_status else 7
+            sell_pts += fp
             sell_reasons.append(f"Bearish FVG ₹{fvg['lo']}–{fvg['hi']} ({f_status})")
+            sell_items.append({"label": "Fair Value Gap (FVG)", "pts": fp, "max": 12, "detail": f"Bearish ₹{fvg['lo']}–{fvg['hi']} ({f_status})"})
+            buy_items.append({"label": "Fair Value Gap (FVG)", "pts": 0, "max": 12, "detail": "Nearest FVG is bearish"})
+    else:
+        buy_items.append({"label": "Fair Value Gap (FVG)", "pts": 0, "max": 12, "detail": "No active FVG"})
+        sell_items.append({"label": "Fair Value Gap (FVG)", "pts": 0, "max": 12, "detail": "No active FVG"})
 
     # 5. Sector breadth confirmation
     sec_n = max(int(sec_info.get("n") or 0), 1)
@@ -120,36 +153,66 @@ def _score_stock(
     if sec_pct > 0.15 and sec_up / sec_n >= 0.55:
         buy_pts += 10
         buy_reasons.append(f"{sector} sector supportive ({sec_pct:+.2f}%, {sec_up}/{sec_n} up)")
+        buy_items.append({"label": "Sector Breadth", "pts": 10, "max": 10, "detail": f"{sector} {sec_pct:+.2f}% ({sec_up}/{sec_n} up)"})
+        sell_items.append({"label": "Sector Breadth", "pts": 0, "max": 10, "detail": f"{sector} supportive ({sec_pct:+.2f}%)"})
     elif sec_pct < -0.15 and sec_dn / sec_n >= 0.55:
         sell_pts += 10
         sell_reasons.append(f"{sector} sector weak ({sec_pct:+.2f}%, {sec_dn}/{sec_n} down)")
+        sell_items.append({"label": "Sector Breadth", "pts": 10, "max": 10, "detail": f"{sector} {sec_pct:+.2f}% ({sec_dn}/{sec_n} down)"})
+        buy_items.append({"label": "Sector Breadth", "pts": 0, "max": 10, "detail": f"{sector} weak ({sec_pct:+.2f}%)"})
+    else:
+        buy_items.append({"label": "Sector Breadth", "pts": 0, "max": 10, "detail": f"{sector} neutral ({sec_pct:+.2f}%)"})
+        sell_items.append({"label": "Sector Breadth", "pts": 0, "max": 10, "detail": f"{sector} neutral ({sec_pct:+.2f}%)"})
 
     # 6. NIFTY alignment
     if nifty_fo > 0.1:
         buy_pts += 8
         buy_reasons.append(f"Aligned with NIFTY ({nifty_fo:+.2f}% from open)")
+        buy_items.append({"label": "NIFTY 50 Alignment", "pts": 8, "max": 8, "detail": f"NIFTY {nifty_fo:+.2f}% from open"})
+        sell_items.append({"label": "NIFTY 50 Alignment", "pts": 0, "max": 8, "detail": f"NIFTY bullish ({nifty_fo:+.2f}%)"})
     elif nifty_fo < -0.1:
         sell_pts += 8
         sell_reasons.append(f"Aligned with NIFTY ({nifty_fo:+.2f}% from open)")
+        sell_items.append({"label": "NIFTY 50 Alignment", "pts": 8, "max": 8, "detail": f"NIFTY {nifty_fo:+.2f}% from open"})
+        buy_items.append({"label": "NIFTY 50 Alignment", "pts": 0, "max": 8, "detail": f"NIFTY bearish ({nifty_fo:+.2f}%)"})
+    else:
+        buy_items.append({"label": "NIFTY 50 Alignment", "pts": 0, "max": 8, "detail": f"NIFTY flat ({nifty_fo:+.2f}%)"})
+        sell_items.append({"label": "NIFTY 50 Alignment", "pts": 0, "max": 8, "detail": f"NIFTY flat ({nifty_fo:+.2f}%)"})
 
     # 7. Momentum continuation vs trail (15 min ago)
     if trail is not None:
         if fo > float(trail) + 0.05:
             buy_pts += 6
+            buy_items.append({"label": "15m Momentum Trail", "pts": 6, "max": 6, "detail": f"Accelerating ({float(trail):+.2f}% → {fo:+.2f}%)"})
+            sell_items.append({"label": "15m Momentum Trail", "pts": 0, "max": 6, "detail": "Momentum pushing upward"})
         elif fo < float(trail) - 0.05:
             sell_pts += 6
+            sell_items.append({"label": "15m Momentum Trail", "pts": 6, "max": 6, "detail": f"Weakening ({float(trail):+.2f}% → {fo:+.2f}%)"})
+            buy_items.append({"label": "15m Momentum Trail", "pts": 0, "max": 6, "detail": "Momentum pushing downward"})
+        else:
+            buy_items.append({"label": "15m Momentum Trail", "pts": 0, "max": 6, "detail": f"Steady vs 15m ago ({float(trail):+.2f}%)"})
+            sell_items.append({"label": "15m Momentum Trail", "pts": 0, "max": 6, "detail": f"Steady vs 15m ago ({float(trail):+.2f}%)"})
+    else:
+        buy_items.append({"label": "15m Momentum Trail", "pts": 0, "max": 6, "detail": "No trail snapshot yet"})
+        sell_items.append({"label": "15m Momentum Trail", "pts": 0, "max": 6, "detail": "No trail snapshot yet"})
 
     # Pick dominant direction only if meaningful separation and score
     if buy_pts >= sell_pts + 10 and buy_pts >= 38:
         action = "BUY"
+        raw_pts = buy_pts
+        opp_pts = sell_pts
         score = min(98, max(0, buy_pts))
         reasons = buy_reasons
         ref_ob = aligned_ob_buy
+        bd_items = buy_items
     elif sell_pts >= buy_pts + 10 and sell_pts >= 38:
         action = "SELL"
+        raw_pts = sell_pts
+        opp_pts = buy_pts
         score = min(98, max(0, sell_pts))
         reasons = sell_reasons
         ref_ob = aligned_ob_sell
+        bd_items = sell_items
     else:
         return None  # Choppy / conflicted
 
@@ -301,6 +364,14 @@ def _score_stock(
         "fvg": fvg,
         "reasons": reasons[:5],
         "cautions": cautions[:3],
+        "score_breakdown": {
+            "total": int(score),
+            "raw_total": int(raw_pts),
+            "opp_total": int(opp_pts),
+            "max": 98,
+            "capped": raw_pts > 98,
+            "items": bd_items,
+        },
         "src": r.get("src") or "yahoo",
     }
 

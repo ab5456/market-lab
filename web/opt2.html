@@ -45,8 +45,13 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
 .o2-btn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:6px 11px;font:700 12px Inter,sans-serif;cursor:pointer;touch-action:manipulation}
 .o2-btn.on{background:var(--blue);border-color:var(--blue);color:#fff}
 .o2-in{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;color:var(--muted)}
-.o2-in label{display:inline-flex;align-items:center;gap:5px}
-.o2-in input{width:92px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--card2);color:var(--ink);font:700 12.5px "JetBrains Mono",monospace}
+.o2-in label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.o2-in input{width:84px;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:var(--card2);color:var(--ink);font:700 12.5px "JetBrains Mono",monospace}
+.o2-in input.sm{width:64px}
+.o2-pre{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:11px;color:var(--muted)}
+.o2-chip{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:3px 9px;font:700 11px "JetBrains Mono",monospace;cursor:pointer;touch-action:manipulation}
+.o2-chip.on{background:var(--bluebg);border-color:var(--blue);color:var(--blue)}
+.o2-chip.sl.on{background:var(--dnbg);border-color:var(--dnbd);color:var(--dn)}
 
 .o2-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:9px;min-width:0}
@@ -122,15 +127,15 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
   <div class="o2-wrap">
     <div class="o2-top">
       <div>
-        <h1>OPTIONS <span>2% DAILY</span> SCANNER</h1>
-        <div class="o2-sub">NIFTY &amp; BANKNIFTY CE/PE scalp setups · +2.0% net target, Greeks, OI Walls &amp; Macro News</div>
+        <h1>OPTIONS <span id="o2HdrPct">2%</span> DAILY</h1>
+        <div class="o2-sub">NIFTY &amp; BANKNIFTY CE/PE setups · Custom Target % &amp; SL % analysis, Greeks, OI Walls &amp; Macro News</div>
       </div>
       <div class="muted mono" style="font-size:11.5px" id="o2Time">Scanning…</div>
     </div>
 
-    <div class="o2-honest">
-      <b>Honest Option Rule:</b> Target 1 is <b>+2.0% NET</b> after ~₹55/lot est. round-trip F&amp;O charges.
-      Options have theta decay and sharp reversals — <b>2% daily is NOT guaranteed</b>. Always trade defined risk &amp; confirm live premiums with your broker.
+    <div class="o2-honest" id="o2Honest">
+      <b>Honest Option Rule:</b> Target 1 is calculated <b>NET</b> after ~₹55/lot est. round-trip F&amp;O charges. Set your own <b>Target %</b> and <b>SL %</b> below (leave SL at 0 for auto delta-based 8%/10%).
+      Options have theta decay and sharp reversals — <b>daily profit is NOT guaranteed</b>. Confirm live premiums with your broker.
     </div>
 
     <div class="o2-sums" id="o2Sums"></div>
@@ -148,8 +153,22 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
         </div>
       </div>
       <div class="o2-in">
-        <label>Option Capital ₹ <input id="o2Cap" type="number" min="5000" step="5000" value="25000" inputmode="numeric"></label>
-        <label>Max Risk/Trade ₹ <input id="o2Risk" type="number" min="300" step="200" value="1500" inputmode="numeric"></label>
+        <label>Capital ₹ <input id="o2Cap" type="number" min="5000" step="5000" value="25000" inputmode="numeric"></label>
+        <label>Max Risk ₹ <input id="o2Risk" type="number" min="300" step="200" value="1500" inputmode="numeric"></label>
+        <label>Target % (net) <input id="o2Tgt" class="sm" type="number" min="0.5" max="100" step="0.5" value="2" inputmode="decimal"></label>
+        <label>SL % (0=Auto) <input id="o2Sl" class="sm" type="number" min="0" max="50" step="0.5" value="0" inputmode="decimal"></label>
+      </div>
+      <div class="o2-pre">
+        <span>Target:</span>
+        <button class="o2-chip on" data-tpct="2" type="button">2%</button>
+        <button class="o2-chip" data-tpct="5" type="button">5%</button>
+        <button class="o2-chip" data-tpct="10" type="button">10%</button>
+        <button class="o2-chip" data-tpct="15" type="button">15%</button>
+        <span style="margin-left:6px">SL:</span>
+        <button class="o2-chip sl on" data-spct="0" type="button">Auto</button>
+        <button class="o2-chip sl" data-spct="5" type="button">5%</button>
+        <button class="o2-chip sl" data-spct="8" type="button">8%</button>
+        <button class="o2-chip sl" data-spct="12" type="button">12%</button>
       </div>
     </div>
 
@@ -181,13 +200,40 @@ function syncTheme() {
 syncTheme();
 new MutationObserver(syncTheme).observe(document.documentElement, {attributes: true, attributeFilter: ["class"]});
 
+const PREF_KEY = "ml-opt2-prefs";
+function loadPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PREF_KEY) || "{}");
+    if (p.cap) $("o2Cap").value = p.cap;
+    if (p.risk) $("o2Risk").value = p.risk;
+    if (p.tgt != null) $("o2Tgt").value = p.tgt;
+    if (p.sl != null) $("o2Sl").value = p.sl;
+  } catch (e) {}
+}
+function savePrefs() {
+  try {
+    localStorage.setItem(PREF_KEY, JSON.stringify({cap: capVal(), risk: riskVal(), tgt: tgtVal(), sl: slVal()}));
+  } catch (e) {}
+}
 function capVal() { return Math.max(5000, Number($("o2Cap").value || 25000)); }
 function riskVal() { return Math.max(300, Number($("o2Risk").value || 1500)); }
+function tgtVal() { const v = Number($("o2Tgt").value || 2); return Math.max(0.5, Math.min(100, isFinite(v) ? v : 2)); }
+function slVal() { const raw = $("o2Sl").value; if (raw === "" || Number(raw) <= 0) return 0; const v = Number(raw); return Math.max(1, Math.min(50, isFinite(v) ? v : 0)); }
+
+function syncChips() {
+  const t = tgtVal(), s = slVal();
+  document.querySelectorAll("[data-tpct]").forEach(b => b.classList.toggle("on", Number(b.dataset.tpct) === t));
+  document.querySelectorAll("[data-spct]").forEach(b => b.classList.toggle("on", Number(b.dataset.spct) === s));
+  const hp = $("o2HdrPct"); if (hp) hp.textContent = `${t}%`;
+}
+loadPrefs();
+syncChips();
 
 function cardHtml(x) {
   const g = x.greeks || {};
   const scCol = x.score >= 70 ? "var(--up)" : x.score >= 55 ? "var(--warn)" : "var(--dn)";
   const warnHtml = (x.cautions || []).length ? `<div class="warn-box">${x.cautions.map(c => "• " + esc(c)).join("<br>")}</div>` : "";
+  const slTag = x.sl_mode === "CUSTOM" ? `-${x.sl_pct}% custom` : `-${x.sl_pct}% auto`;
   return `<div class="card ${esc(x.opt_type)}">
     <div class="c-head">
       <div>
@@ -208,9 +254,9 @@ function cardHtml(x) {
     </div>
 
     <div class="lv-grid">
-      <div class="lv"><div class="l">Entry LTP</div><div class="v">₹${fmt(x.entry)}</div><div class="s">~${x.idx_pts_needed} idx pts</div></div>
-      <div class="lv"><div class="l">Stop-Loss</div><div class="v dn">₹${fmt(x.stop)}</div><div class="s">-${x.sl_pct}% prem</div></div>
-      <div class="lv"><div class="l">T1 (+2% net)</div><div class="v up">₹${fmt(x.target1)}</div><div class="s">+${x.t1_gross_pct}% gross</div></div>
+      <div class="lv"><div class="l">Entry LTP</div><div class="v">₹${fmt(x.entry)}</div><div class="s">~${x.idx_pts_needed} pts (${x.idx_pct_needed ?? "–"}%)</div></div>
+      <div class="lv"><div class="l">Stop-Loss</div><div class="v dn">₹${fmt(x.stop)}</div><div class="s">${esc(slTag)}</div></div>
+      <div class="lv"><div class="l">T1 (+${x.t1_net_pct}% net)</div><div class="v up">₹${fmt(x.target1)}</div><div class="s">+${x.t1_gross_pct}% gross</div></div>
       <div class="lv"><div class="l">T2 (Runner)</div><div class="v up">₹${fmt(x.target2)}</div><div class="s">+${x.t2_gross_pct}% gross</div></div>
     </div>
 
@@ -218,7 +264,7 @@ function cardHtml(x) {
       <span>${x.lots} lot (${x.qty} qty): <b>₹${fmt0(x.cap_used)}</b></span>
       <span>T1 Net: <b class="up">+₹${fmt0(x.net_profit_t1)}</b></span>
       <span>SL Loss: <b class="dn">-₹${fmt0(x.max_loss_sl)}</b></span>
-      <span>Charges ≈ <b>₹${fmt0(x.est_charges)}</b> (${x.charge_pct}%)</span>
+      <span>R:R <b>${esc(x.rr_net || "–")}</b> · Chg ≈ <b>₹${fmt0(x.est_charges)}</b></span>
       <span>${esc(x.buildup)}</span>
     </div>
 
@@ -237,23 +283,31 @@ function showModal(id) {
   const bd = x.score_breakdown || {};
   $("o2MTitle").textContent = `${x.contract} · ${x.score}/100 Breakdown`;
   const row = it => {
-    const p = Number(it.pts || 0);
-    const cls = p > 0 ? "pos" : p < 0 ? "neg" : "";
-    return `<div class="srow"><div><b>${esc(it.label)}</b><small>${esc(it.detail)}</small></div><span class="spts ${cls}">${p>0?'+':''}${p}${it.max?`/${it.max}`:''}</span></div>`;
+    const p = it.pts != null ? Number(it.pts) : null;
+    const cls = p != null ? (p > 0 ? "pos" : p < 0 ? "neg" : "") : "";
+    const txt = p != null ? `${p>0?'+':''}${p}${it.max?`/${it.max}`:''}` : "info";
+    return `<div class="srow"><div><b>${esc(it.label)}</b><small>${esc(it.detail)}</small></div><span class="spts ${cls}">${esc(txt)}</span></div>`;
   };
   const sec = (t, tot, mx, list) => `<div class="ssec"><div class="sst"><span>${esc(t)}</span><span class="mono">${tot}/${mx}</span></div>${(list||[]).map(row).join("")}</div>`;
   $("o2MBody").innerHTML = sec("Structure & Spot", bd.tech_total ?? x.tech_pts, 40, bd.tech)
     + sec("Option Chain & Greeks", bd.chain_total ?? x.chain_pts, 35, bd.chain)
     + sec("Macro News & Timing", bd.macro_total ?? x.macro_pts, 25, bd.macro);
+  const mb = $("o2MBody"); if (mb) mb.scrollTop = 0;
   $("o2Modal").classList.add("on");
+  document.body.classList.add("modal-open");
 }
-$("o2MClose").addEventListener("click", () => $("o2Modal").classList.remove("on"));
-$("o2Modal").addEventListener("click", e => { if (e.target === $("o2Modal")) $("o2Modal").classList.remove("on"); });
+function closeModal() {
+  $("o2Modal").classList.remove("on");
+  document.body.classList.remove("modal-open");
+}
+$("o2MClose").addEventListener("click", closeModal);
+$("o2Modal").addEventListener("click", e => { if (e.target === $("o2Modal")) closeModal(); });
 
 function render() {
   if (!DATA) return;
   const d = DATA;
   $("o2Time").textContent = d.ist_time || "";
+  if (d.target_net_pct != null && $("o2HdrPct")) $("o2HdrPct").textContent = `${d.target_net_pct}%`;
   $("o2Sums").innerHTML = Object.entries(d.summaries || {}).map(([s, v]) => `
     <div class="sumcard">
       <div class="sum-hd"><b>${esc(s)} · <span class="mono">${fmt(v.spot)}</span></b><span class="badge ${v.source==='nse_live'?'LIVE':'MODEL'}">${v.source==='nse_live'?'LIVE NSE':'MODEL / BS'}</span></div>
@@ -284,7 +338,7 @@ $("o2Body").addEventListener("click", async e => {
       await window.mlPaperOrder({
         kind: "OPTION", sym: x.sym, strike: x.strike, opt_type: x.opt_type,
         side: "BUY", qty: x.qty, entry: x.entry, stop: x.stop, target1: x.target1, target2: x.target2,
-        source: "Options 2%", label: `${x.contract} (${x.lots}L)`,
+        source: `Options ${x.t1_net_pct}%`, label: `${x.contract} (${x.lots}L)`,
       });
       pb.textContent = "✓ Added";
       setTimeout(() => { pb.disabled = false; pb.textContent = "+ Paper Trade"; }, 1800);
@@ -296,9 +350,12 @@ $("o2Body").addEventListener("click", async e => {
 });
 
 async function load() {
+  savePrefs();
+  syncChips();
   $("o2Refresh").textContent = "Scanning…";
   try {
-    const r = await fetch(`/api/options/daily2?sym=${SYM}&capital=${capVal()}&risk=${riskVal()}`, {cache: "no-store"});
+    const url = `/api/options/daily2?sym=${SYM}&capital=${capVal()}&risk=${riskVal()}&target_pct=${tgtVal()}&sl_pct=${slVal()}`;
+    const r = await fetch(url, {cache: "no-store"});
     DATA = await r.json();
     render();
   } catch (e) {
@@ -310,8 +367,18 @@ document.querySelectorAll("[data-sym]").forEach(b => b.addEventListener("click",
   document.querySelectorAll("[data-sym]").forEach(x => x.classList.remove("on"));
   b.classList.add("on"); SYM = b.dataset.sym; load();
 }));
+document.querySelectorAll("[data-tpct]").forEach(b => b.addEventListener("click", () => {
+  $("o2Tgt").value = b.dataset.tpct; load();
+}));
+document.querySelectorAll("[data-spct]").forEach(b => b.addEventListener("click", () => {
+  $("o2Sl").value = b.dataset.spct; load();
+}));
 let tm = null;
-["o2Cap", "o2Risk"].forEach(id => $(id).addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(load, 400); }));
+["o2Cap", "o2Risk", "o2Tgt", "o2Sl"].forEach(id => $(id).addEventListener("input", () => {
+  syncChips();
+  clearTimeout(tm);
+  tm = setTimeout(load, 400);
+}));
 $("o2Refresh").addEventListener("click", load);
 $("o2Alerts").addEventListener("click", () => { if (window.mlOpenAlerts) window.mlOpenAlerts(); });
 

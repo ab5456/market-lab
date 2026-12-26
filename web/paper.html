@@ -66,6 +66,21 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
 .pm-msg{font-size:12px;padding:7px 10px;border-radius:8px;background:var(--bluebg);color:var(--blue);display:none}
 .pm-msg.on{display:block}
 .pm-msg.err{background:var(--dnbg);color:var(--dn)}
+.mon-badge{display:inline-flex;align-items:center;gap:6px;font:700 10.8px "JetBrains Mono",monospace;padding:3px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+.mon-badge i{width:7px;height:7px;border-radius:50%;background:var(--muted);display:inline-block}
+.mon-badge.live{color:var(--up);background:var(--upbg);border-color:var(--upbd)}
+.mon-badge.live i{background:var(--up);animation:pmPulse 1.4s ease-in-out infinite}
+@keyframes pmPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.85)}}
+.p-gauge{position:relative;height:7px;border-radius:999px;background:rgba(148,163,184,.22);overflow:visible;margin:2px 0}
+.p-gauge .gfill{height:100%;border-radius:999px;transition:width .25s ease}
+.p-gauge .gdot{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid var(--blue);transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.45);transition:left .25s ease}
+.p-dist{display:flex;justify-content:space-between;font:600 10.5px "JetBrains Mono",monospace;color:var(--muted)}
+.p-acts{display:flex;gap:6px;align-items:center}
+.p-edit{display:none;gap:6px;flex-wrap:wrap;align-items:center;padding-top:6px;border-top:1px dashed var(--line)}
+.p-edit.on{display:flex}
+.p-edit label{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--muted);font-weight:700}
+.p-edit input{width:78px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:700 12px "JetBrains Mono",monospace}
+.pm-note{font-size:11px;color:var(--muted);line-height:1.45;padding:7px 10px;border-radius:9px;background:var(--card2);border:1px solid var(--line)}
 .ev-list{display:grid;gap:5px;font-size:11.5px}
 .ev-item{display:flex;justify-content:space-between;gap:8px;padding:6px 9px;border-radius:8px;background:var(--card2);border:1px solid var(--line)}
 .empty{text-align:center;padding:18px;color:var(--muted);font-size:12.5px}
@@ -114,8 +129,8 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
     </div>
 
     <div class="pm-card">
-      <div class="pm-hd"><h2>Open Positions (<span id="pmOpenCnt">0</span>)</h2><span class="muted" style="font-size:11px">Auto-updates every 15s</span></div>
-      <div id="pmOpen"><div class="empty">No open paper positions yet. Tap <b>+ Paper Trade</b> on 1% Daily or Options 2%, or use Quick Order above.</div></div>
+      <div class="pm-hd"><h2>Open Positions (<span id="pmOpenCnt">0</span>)</h2><span class="mon-badge" id="pmMon"><i></i><span id="pmMonTxt">Checking…</span></span></div>
+      <div id="pmOpen"><div class="empty">No open paper positions yet. Tap <b>+ Paper Trade</b> on Picks, 1% Daily or Options 2%, or use Quick Order above.</div></div>
     </div>
 
     <div class="pm-card">
@@ -126,6 +141,10 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
     <div class="pm-card">
       <div class="pm-hd"><h2>Trigger Activity Log</h2></div>
       <div class="ev-list" id="pmEvents"><div class="empty">Waiting for your first simulated trade.</div></div>
+    </div>
+
+    <div class="pm-note">
+      <b>Real-Time Auto-Exit:</b> Open positions are monitored continuously by the local server every <b>3 seconds</b> (and <b>250 ms</b> via broker WebSocket ticks when connected). As soon as LTP hits or crosses your <b>SL</b> or <b>Target 1</b>, the trade auto-exits immediately, records net P&amp;L after est. charges, and sends a phone notification (even if you're on another tab). Simulated market exit — real broker slippage/freeze limits are not modeled.
     </div>
   </div>
 </div>
@@ -163,11 +182,67 @@ const post = async (url, body) => {
 };
 
 let STATE = null;
+let OPEN_EDIT_ID = null;
+let SEEN_CLOSED = new Set();
+let INITIAL_LOADED = false;
+let LAST_SYNC = 0;
+
+function notifyExit(c) {
+  const title = `Paper ${c.reason}: ${c.label || c.sym}`;
+  const body = `Auto-exited @ ₹${fmt(c.exit)} (${money(c.net_pnl)} net after est. charges)`;
+  say(`${title} — ${body}`, c.net_pnl < 0);
+  if (window.MLAndroid && typeof window.MLAndroid.notify === "function") {
+    try { window.MLAndroid.notify(title, body, "paper"); } catch (e) {}
+  } else if ("Notification" in window && Notification.permission === "granted") {
+    try { new Notification(title, {body, icon: "/icons/icon-192.png"}); } catch (e) {}
+  }
+}
+
+function checkNewExits(s) {
+  const closed = s.closed || [];
+  if (!INITIAL_LOADED) {
+    closed.forEach(c => { if (c.id) SEEN_CLOSED.add(c.id); });
+    INITIAL_LOADED = true;
+    return;
+  }
+  for (const c of closed) {
+    if (!c.id || SEEN_CLOSED.has(c.id)) continue;
+    SEEN_CLOSED.add(c.id);
+    if (c.reason === "SL HIT" || c.reason === "TARGET 1 HIT") {
+      notifyExit(c);
+    }
+  }
+}
+
+function gaugeHtml(p) {
+  if (p.stop == null || p.target1 == null) return "";
+  const isBuy = p.side === "BUY";
+  const lo = isBuy ? Number(p.stop) : Number(p.target1);
+  const hi = isBuy ? Number(p.target1) : Number(p.stop);
+  const span = Math.max(hi - lo, 0.01);
+  const pct = Math.max(0, Math.min(100, ((Number(p.ltp) - lo) / span) * 100));
+  const posPct = isBuy ? pct : 100 - pct; // left = SL, right = T1
+  const col = posPct >= 50 ? "var(--up)" : "var(--dn)";
+  const slDist = p.dist_sl_pct != null ? `SL ${p.dist_sl_pct}% away` : "";
+  const t1Dist = p.dist_t1_pct != null ? `T1 ${p.dist_t1_pct}% away` : "";
+  return `
+    <div class="p-gauge"><div class="gfill" style="width:${posPct.toFixed(1)}%;background:${col}"></div><div class="gdot" style="left:${posPct.toFixed(1)}%;border-color:${col}"></div></div>
+    <div class="p-dist"><span class="dn">${esc(slDist)}</span><span class="up">${esc(t1Dist)}</span></div>
+  `;
+}
 
 function render() {
   if (!STATE) return;
   const s = STATE;
   $("pmTime").textContent = s.ist_time || "";
+  const mon = $("pmMon"), monTxt = $("pmMonTxt");
+  if (mon && monTxt) {
+    const active = (s.positions || []).length > 0;
+    mon.classList.toggle("live", active);
+    monTxt.textContent = !active
+      ? "Idle · no open trades"
+      : (s.monitor_live_broker ? "BROKER LIVE · 250ms auto-SL" : "LIVE WATCH · 3s auto-SL");
+  }
   const eqCol = s.realized_pnl + s.unrealized_pnl >= 0 ? "up" : "dn";
   $("pmKpis").innerHTML = `
     <div class="kpi"><div class="l">Account Equity</div><div class="v ${eqCol}">₹${fmt0(s.equity)}</div><div class="s ${eqCol}">${s.return_pct>=0?'+':''}${s.return_pct}% vs ₹${fmt0(s.starting_capital)}</div></div>
@@ -178,27 +253,39 @@ function render() {
 
   $("pmOpenCnt").textContent = (s.positions || []).length;
   $("pmOpen").innerHTML = (s.positions || []).length
-    ? `<div class="pos-grid">${s.positions.map(p => `
-      <div class="pcard ${esc(p.side)}">
+    ? `<div class="pos-grid">${s.positions.map(p => {
+      const editing = OPEN_EDIT_ID === p.id;
+      return `
+      <div class="pcard ${esc(p.side)}" data-pid="${esc(p.id)}">
         <div class="p-hd">
           <div>
             <b>${esc(p.label || p.sym)}</b> <span class="badge ${esc(p.side)}">${esc(p.side)}</span> <span class="badge">${esc(p.kind)}</span>
             <div class="muted" style="font-size:11px">${p.qty} qty · ${esc(p.source)} · ${esc(p.opened_at)}</div>
           </div>
-          <div class="p-pnl ${p.net_pnl>=0?'up':'dn'}">${money(p.net_pnl)}<small>${p.pnl_pct>=0?'+':''}${p.pnl_pct}%</small></div>
+          <div class="p-pnl ${p.net_pnl>=0?'up':'dn'}" data-pnl="${esc(p.id)}">${money(p.net_pnl)}<small>${p.pnl_pct>=0?'+':''}${p.pnl_pct}%</small></div>
         </div>
         <div class="p-lv">
           <div><span>Entry</span><b>₹${fmt(p.entry)}</b></div>
-          <div><span>Live LTP</span><b>₹${fmt(p.ltp)}</b></div>
-          <div><span>SL</span><b class="dn">${p.stop ? '₹' + fmt(p.stop) : '–'}</b></div>
+          <div><span>Live LTP</span><b data-ltp="${esc(p.id)}">₹${fmt(p.ltp)}</b></div>
+          <div><span>SL (Auto)</span><b class="dn">${p.stop ? '₹' + fmt(p.stop) : '–'}</b></div>
           <div><span>Target 1</span><b class="up">${p.target1 ? '₹' + fmt(p.target1) : '–'}</b></div>
         </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px">
+        <div data-gauge="${esc(p.id)}">${gaugeHtml(p)}</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px">
           <span class="muted">Charges ≈ ₹${fmt0(p.charges)} · Feed: ${esc(p.price_src || "live")}</span>
-          <button class="pm-btn r" data-close="${esc(p.id)}" type="button" style="padding:5px 10px">Exit Now</button>
+          <div class="p-acts">
+            <button class="pm-btn" data-edit="${esc(p.id)}" type="button" style="padding:5px 9px">${editing ? "Cancel" : "Edit SL/T1"}</button>
+            <button class="pm-btn r" data-close="${esc(p.id)}" type="button" style="padding:5px 10px">Exit Now</button>
+          </div>
         </div>
-      </div>`).join("")}</div>`
-    : `<div class="empty">No open paper positions yet. Tap <b>+ Paper Trade</b> on 1% Daily or Options 2%, or use Quick Order above.</div>`;
+        <div class="p-edit ${editing ? "on" : ""}" data-ebox="${esc(p.id)}">
+          <label>SL ₹ <input type="number" step="0.05" data-esl="${esc(p.id)}" value="${p.stop ?? ""}"></label>
+          <label>T1 ₹ <input type="number" step="0.05" data-et1="${esc(p.id)}" value="${p.target1 ?? ""}"></label>
+          <button class="pm-btn p" data-esave="${esc(p.id)}" type="button" style="padding:5px 10px">Save</button>
+        </div>
+      </div>`;
+    }).join("")}</div>`
+    : `<div class="empty">No open paper positions yet. Tap <b>+ Paper Trade</b> on Picks, 1% Daily or Options 2%, or use Quick Order above.</div>`;
 
   $("pmClosedCnt").textContent = (s.closed || []).length;
   $("pmClosed").innerHTML = (s.closed || []).length
@@ -208,25 +295,70 @@ function render() {
           <div><b>${esc(c.label || c.sym)}</b> <span class="badge ${c.net_pnl>=0?'ok':'bad'}">${esc(c.reason)}</span><div class="muted" style="font-size:11px">${c.qty} qty · ${esc(c.closed_at)}</div></div>
           <div class="p-pnl ${c.net_pnl>=0?'up':'dn'}">${money(c.net_pnl)}<small>${c.pnl_pct>=0?'+':''}${c.pnl_pct}%</small></div>
         </div>
-        <div class="muted mono" style="font-size:11px">₹${fmt(c.entry)} → ₹${fmt(c.exit)} · Charges ₹${fmt0(c.charges)}</div>
+        <div class="muted mono" style="font-size:11px">₹${fmt(c.entry)} → ₹${fmt(c.exit)} · Charges ₹${fmt0(c.charges)} · ${esc(c.exit_src || "")}</div>
       </div>`).join("")}</div>`
     : `<div class="empty">No closed trades yet.</div>`;
 
   $("pmEvents").innerHTML = (s.events || []).length
-    ? s.events.slice(0, 12).map(e => `<div class="ev-item"><span class="${e.ok?'up':'dn'}">${esc(e.text)}</span><span class="muted mono">${esc(e.time)}</span></div>`).join("")
+    ? s.events.slice(0, 14).map(e => `<div class="ev-item"><span class="${e.ok?'up':'dn'}">${esc(e.text)}</span><span class="muted mono">${esc(e.time)}</span></div>`).join("")
     : `<div class="empty">Waiting for your first simulated trade.</div>`;
 }
 
-async function load() {
+async function load(force) {
+  if (!force && OPEN_EDIT_ID) return; // don't clobber inline SL/T1 input while user types
   try {
-    STATE = await (await fetch("/api/paper/state", {cache: "no-store"})).json();
+    LAST_SYNC = Date.now();
+    const s = await (await fetch("/api/paper/state", {cache: "no-store"})).json();
+    STATE = s;
+    checkNewExits(s);
     render();
   } catch (e) {}
 }
 
+// Instant sub-second update from broker WebSocket SSE stream (when connected)
+window.addEventListener("rt", e => {
+  if (!STATE || !(STATE.positions || []).length) return;
+  const ticks = e.detail || {};
+  let crossed = false;
+  for (const p of STATE.positions) {
+    if (p.kind !== "EQUITY") continue;
+    const t = ticks[p.sym];
+    if (!t || !t.ltp) continue;
+    const cur = Number(t.ltp);
+    p.ltp = cur;
+    p.price_src = "live_broker";
+    const isBuy = p.side === "BUY";
+    const gross = isBuy ? (cur - p.entry) * p.qty : (p.entry - cur) * p.qty;
+    p.net_pnl = Math.round((gross - Number(p.charges || 0)) * 100) / 100;
+    p.pnl_pct = Math.round(((cur - p.entry) / Math.max(p.entry, 0.01) * 100) * (isBuy ? 1 : -1) * 100) / 100;
+    if (p.stop != null) {
+      p.dist_sl_pct = Math.round(Math.max(0, ((isBuy ? cur - p.stop : p.stop - cur) / Math.max(cur, 0.01)) * 100) * 100) / 100;
+      if ((isBuy && cur <= p.stop) || (!isBuy && cur >= p.stop)) crossed = true;
+    }
+    if (p.target1 != null) {
+      p.dist_t1_pct = Math.round(Math.max(0, ((isBuy ? p.target1 - cur : cur - p.target1) / Math.max(cur, 0.01)) * 100) * 100) / 100;
+      if ((isBuy && cur >= p.target1) || (!isBuy && cur <= p.target1)) crossed = true;
+    }
+    // Live-patch DOM without rebuilding inputs
+    const ltpEl = document.querySelector(`[data-ltp="${p.id}"]`);
+    if (ltpEl) ltpEl.textContent = "₹" + fmt(cur);
+    const pnlEl = document.querySelector(`[data-pnl="${p.id}"]`);
+    if (pnlEl) {
+      pnlEl.className = "p-pnl " + (p.net_pnl >= 0 ? "up" : "dn");
+      pnlEl.innerHTML = `${money(p.net_pnl)}<small>${p.pnl_pct>=0?'+':''}${p.pnl_pct}%</small>`;
+    }
+    const gEl = document.querySelector(`[data-gauge="${p.id}"]`);
+    if (gEl) gEl.innerHTML = gaugeHtml(p);
+  }
+  if (crossed && Date.now() - LAST_SYNC > 800) {
+    load(true); // immediately trigger server auto-exit
+  }
+});
+
 window.mlPaperOrder = async order => {
   const res = await post("/api/paper/order", order);
   STATE = res.state;
+  checkNewExits(STATE);
   render();
   say(`Simulated order opened: ${res.position.label} (${res.position.qty} qty @ ₹${fmt(res.position.entry)})`);
   return res;
@@ -258,31 +390,76 @@ $("pmForm").addEventListener("submit", async e => {
 });
 
 $("pmOpen").addEventListener("click", async e => {
+  const eb = e.target.closest("[data-edit]");
+  if (eb) {
+    OPEN_EDIT_ID = OPEN_EDIT_ID === eb.dataset.edit ? null : eb.dataset.edit;
+    render();
+    return;
+  }
+  const sb = e.target.closest("[data-esave]");
+  if (sb) {
+    const id = sb.dataset.esave;
+    const slEl = document.querySelector(`[data-esl="${id}"]`);
+    const t1El = document.querySelector(`[data-et1="${id}"]`);
+    sb.disabled = true; sb.textContent = "Saving…";
+    try {
+      const res = await post("/api/paper/modify", {
+        id,
+        stop: slEl && slEl.value !== "" ? Number(slEl.value) : 0,
+        target1: t1El && t1El.value !== "" ? Number(t1El.value) : 0,
+      });
+      OPEN_EDIT_ID = null;
+      STATE = res.state;
+      checkNewExits(STATE);
+      render();
+      say("Updated SL / Target 1 live.");
+    } catch (err) { say(err.message, true); sb.disabled = false; sb.textContent = "Save"; }
+    return;
+  }
   const b = e.target.closest("[data-close]");
   if (!b) return;
   b.disabled = true; b.textContent = "Closing…";
   try {
     const res = await post("/api/paper/close", {id: b.dataset.close});
+    if (res.closed && res.closed.id) SEEN_CLOSED.add(res.closed.id);
     STATE = res.state;
+    OPEN_EDIT_ID = null;
     render();
     say(`Closed ${res.closed.label}: ${money(res.closed.net_pnl)} net`);
   } catch (err) { say(err.message, true); b.disabled = false; b.textContent = "Exit Now"; }
 });
 
+let resetArm = null;
 $("pmReset").addEventListener("click", async () => {
-  if (!confirm("Reset paper account to ₹1,00,000 and clear open/closed trades?")) return;
+  if (!resetArm) {
+    $("pmReset").textContent = "Tap again to reset";
+    resetArm = setTimeout(() => { resetArm = null; $("pmReset").textContent = "Reset ₹1L"; }, 3500);
+    return;
+  }
+  clearTimeout(resetArm); resetArm = null;
+  $("pmReset").textContent = "Reset ₹1L";
   try {
     const res = await post("/api/paper/reset", {capital: 100000});
+    SEEN_CLOSED.clear();
+    OPEN_EDIT_ID = null;
     STATE = res.state;
     render();
     say("Paper account reset to ₹1,00,000.");
   } catch (err) { say(err.message, true); }
 });
 
-$("pmRefresh").addEventListener("click", load);
+$("pmRefresh").addEventListener("click", () => load(true));
 
-load();
-setInterval(() => { const el = $("pm"); if (!el || el.offsetParent === null) return; load(); }, 15000);
+load(true);
+// Real-time auto-SL watch: 3s while on Paper tab with open positions, 8s in background so SL/T1 alerts fire on any tab
+setInterval(() => {
+  const el = $("pm");
+  const visible = !!(el && el.offsetParent !== null);
+  const hasOpen = !!(STATE && (STATE.positions || []).length > 0);
+  if (!hasOpen && !visible) return;
+  if (!visible && Date.now() - LAST_SYNC < 7500) return;
+  load(false);
+}, 3000);
 </script>
 </body>
 </html>

@@ -69,14 +69,17 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
 .badge.WATCH{background:var(--warnbg);color:var(--warn);border:1px solid var(--warnbd)}
 .badge.LATE{background:var(--dnbg);color:var(--dn);border:1px solid var(--dnbd)}
 .badge.LIVE{background:var(--bluebg);color:var(--blue)}
-.c-score{text-align:right;white-space:nowrap}
+.c-score{cursor:pointer;padding:4px 9px;border-radius:10px;border:1px solid var(--line);background:var(--card2);text-align:right;white-space:nowrap;touch-action:manipulation;transition:border-color .15s,background .15s}
+.c-score:hover,.c-score:active{border-color:var(--blue);background:var(--bluebg)}
 .c-score b{font:800 18px "JetBrains Mono",monospace;display:block;line-height:1.1}
-.c-score span{font-size:10px;color:var(--muted);text-transform:uppercase}
+.c-score span{font-size:9.5px;color:var(--blue);font-weight:700;text-transform:uppercase}
 
-.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.pil{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
-.pil .ph{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted);font-weight:700}
-.pil .ph b{color:var(--ink);font-family:"JetBrains Mono",monospace}
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;cursor:pointer}
+.pil{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 7px;min-width:0;transition:border-color .15s}
+.pil:hover,.pil:active{border-color:var(--blue)}
+.pil .ph{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:10.5px;color:var(--muted);font-weight:700}
+.pil .ph span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pil .ph b{color:var(--ink);font-family:"JetBrains Mono",monospace;white-space:nowrap;font-size:10.5px}
 .pbar{height:5px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden;margin-top:4px}
 .pbar i{display:block;height:100%;border-radius:999px}
 .pbar.t i{background:var(--blue)}.pbar.f i{background:var(--pur)}.pbar.n i{background:var(--up)}
@@ -110,8 +113,27 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
 .next-box.READY b{color:var(--up)}.next-box.LATE b{color:var(--dn)}.next-box.WATCH b{color:var(--warn)}
 
 .c-foot{display:flex;gap:8px;align-items:center}
-.open-btn{flex:1;border:1px solid var(--blue);background:var(--bluebg);color:var(--blue);border-radius:8px;padding:8px 10px;font:700 12.5px Inter,sans-serif;cursor:pointer;touch-action:manipulation}
+.open-btn{flex:1;border:1px solid var(--blue);background:var(--bluebg);color:var(--blue);border-radius:8px;padding:8px 10px;font:700 12px Inter,sans-serif;cursor:pointer;touch-action:manipulation}
 .open-btn:active{opacity:.85}
+.paper-btn{border:1px solid var(--upbd);background:var(--upbg);color:var(--up);border-radius:8px;padding:8px 12px;font:700 12px Inter,sans-serif;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.paper-btn:active{opacity:.85}
+.paper-btn:disabled{opacity:.7;cursor:default}
+
+#scModal{position:fixed;inset:0;z-index:1300;display:none;align-items:center;justify-content:center;background:rgba(4,7,12,.74);padding:14px}
+#scModal.on{display:flex}
+#scModal .sbox{width:min(520px,100%);max-height:86dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 28px 80px -20px rgba(0,0,0,.75)}
+#scModal .shd{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line)}
+#scModal .shd h3{margin:0;font:800 16px Inter,sans-serif}
+#scModal .sx{border:0;background:none;color:var(--muted);font-size:26px;line-height:1;padding:2px 8px;cursor:pointer;touch-action:manipulation}
+#scModal .sbd{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:13px 15px 18px;display:grid;gap:11px}
+#scModal .ssec{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;display:grid;gap:7px}
+#scModal .sst{display:flex;justify-content:space-between;align-items:center;font:800 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.35px}
+#scModal .srow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:12px;border-top:1px solid var(--line);padding-top:6px}
+#scModal .srow:first-of-type{border-top:0;padding-top:0}
+#scModal .srow small{display:block;color:var(--muted);font-size:10.8px;margin-top:1px}
+#scModal .spts{font:800 11.5px "JetBrains Mono",monospace;white-space:nowrap;padding:2px 7px;border-radius:6px;background:var(--card);border:1px solid var(--line)}
+#scModal .spts.pos{color:var(--up);background:var(--upbg);border-color:var(--upbd)}
+#scModal .spts.neg{color:var(--dn);background:var(--dnbg);border-color:var(--dnbd)}
 
 .d1-empty{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--muted)}
 .d1-disc{font-size:11px;color:var(--muted);text-align:center;padding:6px 10px 4px;line-height:1.45}
@@ -220,8 +242,8 @@ function cardHtml(x) {
     </div>
 
     <div class="pillars" data-score="${esc(x.sym)}">
-      <div class="pil"><div class="ph"><span>Technical</span><b>${x.tech_pts}/50</b></div><div class="pbar t"><i style="width:${(x.tech_pts/50)*100}%"></i></div></div>
-      <div class="pil"><div class="ph"><span>Fundmntl</span><b>${x.fund_pts}/25</b></div><div class="pbar f"><i style="width:${(x.fund_pts/25)*100}%"></i></div></div>
+      <div class="pil"><div class="ph"><span>Tech</span><b>${x.tech_pts}/50</b></div><div class="pbar t"><i style="width:${(x.tech_pts/50)*100}%"></i></div></div>
+      <div class="pil"><div class="ph"><span>Fund</span><b>${x.fund_pts}/25</b></div><div class="pbar f"><i style="width:${(x.fund_pts/25)*100}%"></i></div></div>
       <div class="pil"><div class="ph"><span>News</span><b>${x.news_pts}/25</b></div><div class="pbar n"><i style="width:${(x.news_pts/25)*100}%"></i></div></div>
     </div>
 
@@ -290,9 +312,14 @@ function showScoreModal(sym) {
     ${sec("Fundamental Quality", bd.fund_total ?? x.fund_pts, 25, bd.fund, bd.fund_source === "filings" ? "From cached NSE quarterly filings." : "From live snapshot (open 5m Chart to load full NSE filings).")}
     ${sec("News & Catalysts", bd.news_total ?? x.news_pts, 25, bd.news, "Latest Google News India headlines (15-min cache).")}
   `;
+  const sbd = $("scBody"); if (sbd) sbd.scrollTop = 0;
   $("scModal").classList.add("on");
+  document.body.classList.add("modal-open");
 }
-function closeScoreModal() { $("scModal").classList.remove("on"); }
+function closeScoreModal() {
+  $("scModal").classList.remove("on");
+  document.body.classList.remove("modal-open");
+}
 $("scClose").addEventListener("click", closeScoreModal);
 $("scModal").addEventListener("click", e => { if (e.target === $("scModal")) closeScoreModal(); });
 

@@ -500,6 +500,12 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(PP.place_order(body))
             if u.path == "/api/paper/close":
                 return self.send_json(PP.close_trade(str(body.get("id") or "")))
+            if u.path == "/api/paper/modify":
+                return self.send_json(PP.update_position(
+                    str(body.get("id") or ""),
+                    body.get("stop") if "stop" in body else None,
+                    body.get("target1") if "target1" in body else None,
+                ))
             if u.path == "/api/paper/reset":
                 return self.send_json(PP.reset_account(float(body.get("capital") or 100000)))
         except ValueError as e:
@@ -534,6 +540,8 @@ class Handler(SimpleHTTPRequestHandler):
                     q.get("sym", "ALL").upper(),
                     float(q.get("capital", "25000") or 25000),
                     float(q.get("risk", "1500") or 1500),
+                    float(q.get("target_pct", "2") or 2),
+                    float(q.get("sl_pct", "0") or 0),
                 ))
             if u.path == "/api/paper/state":
                 return self.send_json(PP.get_state())
@@ -653,6 +661,7 @@ def boot():
                 log(f"news: {e}")
             time.sleep(600)
     threading.Thread(target=warm, daemon=True).start()
+    PP.ensure_monitor()
 
 
 class Server(ThreadingHTTPServer):

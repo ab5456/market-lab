@@ -25,6 +25,12 @@ EQ_COST_PCT = 0.08
 OPT_LOT_COST = 55.0
 
 
+_QCACHE: dict[str, tuple[float, float, str]] = {}
+_MON_STARTED = False
+_MON_LOCK = threading.Lock()
+_MON_LAST_TS = 0
+
+
 def _default_state() -> dict[str, Any]:
     return {"starting_capital": DEFAULT_CAPITAL, "positions": [], "closed": [], "events": []}
 
@@ -80,15 +86,35 @@ def _live_price(pos: dict[str, Any], eq_map: dict[str, dict[str, Any]], opt_chai
         return None, ch.get("source") or "model"
 
     sym = str(pos.get("sym") or "").upper()
-    row = eq_map.get(sym)
-    if row and row.get("ltp"):
-        return float(row["ltp"]), "live_broker" if row.get("live") else "yahoo"
+    # 1. Direct broker WebSocket tick (sub-second, zero HTTP cost)
+    try:
+        from lab import prices as AN
+        if AN.STATUS.get("state") == "live" and AN.HUB:
+            tick = AN.HUB.get(sym)
+            if tick and tick.get("ltp"):
+                return float(tick["ltp"]), "live_broker"
+    except Exception:
+        pass
+
+    # 2. Cached fresh Yahoo 1m quote (10s TTL) for responsive SL monitoring on free data
+    now = time.time()
+    qc = _QCACHE.get(sym)
+    if qc and (now - qc[0]) < 10.0:
+        return qc[1], qc[2]
     try:
         q = F.quote(sym)
         if q and q.get("ltp"):
-            return float(q["ltp"]), "live_broker" if q.get("live") else "yahoo"
+            src = "live_broker" if q.get("live") else "yahoo_1m"
+            px = float(q["ltp"])
+            _QCACHE[sym] = (now, px, src)
+            return px, src
     except Exception:
         pass
+
+    # 3. Fallback to Smart Money snapshot
+    row = eq_map.get(sym)
+    if row and row.get("ltp"):
+        return float(row["ltp"]), "live_broker" if row.get("live") else "yahoo"
     return None, "unavailable"
 
 
@@ -178,6 +204,33 @@ def place_order(body: dict[str, Any]) -> dict[str, Any]:
         })
         st["events"] = st["events"][:20]
         _save(st)
+    ensure_monitor()
+    return {"ok": True, "position": pos, "state": get_state()}
+
+
+def update_position(pos_id: str, stop: Any = None, target1: Any = None) -> dict[str, Any]:
+    with LOCK:
+        st = _load()
+        pos = next((p for p in st["positions"] if p.get("id") == pos_id), None)
+        if pos is None:
+            raise ValueError("Position not found.")
+        changes = []
+        if stop is not None:
+            sv = float(stop or 0)
+            pos["stop"] = round(sv, 2) if sv > 0 else None
+            changes.append(f"SL ₹{pos['stop']:.2f}" if pos["stop"] else "SL cleared")
+        if target1 is not None:
+            tv = float(target1 or 0)
+            pos["target1"] = round(tv, 2) if tv > 0 else None
+            changes.append(f"T1 ₹{pos['target1']:.2f}" if pos["target1"] else "T1 cleared")
+        if changes:
+            st["events"].insert(0, {
+                "time": M.now_ist().strftime("%H:%M IST"),
+                "text": f"UPDATED {pos.get('label') or pos['sym']}: {', '.join(changes)}",
+                "ok": True,
+            })
+            st["events"] = st["events"][:20]
+            _save(st)
     return {"ok": True, "position": pos, "state": get_state()}
 
 
@@ -207,11 +260,40 @@ def reset_account(starting_capital: float = DEFAULT_CAPITAL) -> dict[str, Any]:
     return {"ok": True, "state": get_state()}
 
 
+def _monitor_loop() -> None:
+    global _MON_LAST_TS
+    while True:
+        try:
+            with LOCK:
+                has_open = bool(_load().get("positions"))
+            if has_open:
+                get_state()
+                _MON_LAST_TS = int(time.time())
+                time.sleep(3.0)
+            else:
+                time.sleep(8.0)
+        except Exception:
+            time.sleep(5.0)
+
+
+def ensure_monitor() -> None:
+    global _MON_STARTED
+    with _MON_LOCK:
+        if _MON_STARTED:
+            return
+        _MON_STARTED = True
+        t = threading.Thread(target=_monitor_loop, name="paper-sl-monitor", daemon=True)
+        t.start()
+
+
 def get_state() -> dict[str, Any]:
+    global _MON_LAST_TS
+    ensure_monitor()
     with LOCK:
         st = _load()
         positions = list(st["positions"])
         changed = False
+        has_broker_live = False
         if positions:
             snap = F.snapshot(paths=False)
             eq_map = {r["sym"]: r for r in (snap.get("stocks") or [])}
@@ -219,10 +301,12 @@ def get_state() -> dict[str, Any]:
             still_open: list[dict[str, Any]] = []
             for p in positions:
                 lp, src = _live_price(p, eq_map, opt_chains)
+                if src == "live_broker":
+                    has_broker_live = True
                 cur = float(lp if lp is not None else (p.get("ltp") or p["entry"]))
                 p["ltp"] = round(cur, 2)
                 p["price_src"] = src
-                # Check SL / Target 1 auto-trigger
+                # Check SL / Target 1 auto-trigger (immediate market exit simulation)
                 trig = None
                 side = p["side"]
                 sl = p.get("stop")
@@ -249,8 +333,19 @@ def get_state() -> dict[str, Any]:
                 p["charges"] = chg
                 p["net_pnl"] = round(gross - chg, 2)
                 p["pnl_pct"] = round(((cur - float(p["entry"])) / max(float(p["entry"]), 0.01) * 100.0) * (1 if side == "BUY" else -1), 2)
+                if sl is not None:
+                    d_sl = ((cur - float(sl)) if side == "BUY" else (float(sl) - cur)) / max(cur, 0.01) * 100.0
+                    p["dist_sl_pct"] = round(max(0.0, d_sl), 2)
+                else:
+                    p["dist_sl_pct"] = None
+                if t1 is not None:
+                    d_t1 = ((float(t1) - cur) if side == "BUY" else (cur - float(t1))) / max(cur, 0.01) * 100.0
+                    p["dist_t1_pct"] = round(max(0.0, d_t1), 2)
+                else:
+                    p["dist_t1_pct"] = None
                 still_open.append(p)
             st["positions"] = still_open
+            _MON_LAST_TS = int(time.time())
             if changed:
                 _save(st)
 
@@ -266,7 +361,7 @@ def get_state() -> dict[str, Any]:
         win_rate = round((wins / total_closed) * 100.0, 1) if total_closed else None
 
         return {
-            "ist_time": M.now_ist().strftime("%d %b %Y, %H:%M IST"),
+            "ist_time": M.now_ist().strftime("%d %b %Y, %H:%M:%S IST"),
             "starting_capital": round(start_cap, 0),
             "cash": cash,
             "invested": invested,
@@ -277,6 +372,9 @@ def get_state() -> dict[str, Any]:
             "wins": wins,
             "losses": losses,
             "win_rate": win_rate,
+            "monitor_active": bool(st["positions"]),
+            "monitor_live_broker": has_broker_live,
+            "monitor_last_ts": _MON_LAST_TS,
             "positions": st["positions"],
             "closed": st["closed"],
             "events": st["events"],

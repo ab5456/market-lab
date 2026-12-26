@@ -72,9 +72,10 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
 .pc-act.BUY{background:var(--upbg);color:var(--up);border:1px solid var(--upbd)}
 .pc-act.SELL{background:var(--dnbg);color:var(--dn);border:1px solid var(--dnbd)}
 .pc-tag{font:600 10.5px Inter,sans-serif;padding:2px 7px;border-radius:6px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
-.pc-score{text-align:right;white-space:nowrap}
-.pc-score b{font:800 16px "JetBrains Mono",monospace;display:block}
-.pc-score span{font-size:10.5px;color:var(--muted)}
+.pc-score{cursor:pointer;padding:4px 9px;border-radius:10px;border:1px solid var(--line);background:var(--card2);text-align:right;white-space:nowrap;touch-action:manipulation;transition:border-color .15s,background .15s}
+.pc-score:hover,.pc-score:active{border-color:var(--blue);background:var(--bluebg)}
+.pc-score b{font:800 16px "JetBrains Mono",monospace;display:block;line-height:1.1}
+.pc-score span{font-size:9.5px;color:var(--blue);font-weight:700;text-transform:uppercase}
 
 .pc-px{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:6px;font-size:12.5px}
 .pc-px strong{font:700 15px "JetBrains Mono",monospace}
@@ -109,7 +110,29 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
 .next-box.STRETCHED b{color:var(--warn)}
 .next-box.FRESH{background:var(--upbg);border-color:var(--upbd);color:var(--ink)}
 .next-box.FRESH b{color:var(--up)}
-.pc-foot{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--blue);font-weight:600;padding-top:2px}
+.pc-meta{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:6px}
+.pc-foot{display:flex;gap:8px;align-items:center;padding-top:2px}
+.open-btn{flex:1;border:1px solid var(--blue);background:var(--bluebg);color:var(--blue);border-radius:8px;padding:8px 10px;font:700 12px Inter,sans-serif;cursor:pointer;touch-action:manipulation}
+.open-btn:active{opacity:.85}
+.paper-btn{border:1px solid var(--upbd);background:var(--upbg);color:var(--up);border-radius:8px;padding:8px 12px;font:700 12px Inter,sans-serif;cursor:pointer;touch-action:manipulation;white-space:nowrap}
+.paper-btn:active{opacity:.85}
+.paper-btn:disabled{opacity:.7;cursor:default}
+
+#pkModal{position:fixed;inset:0;z-index:1300;display:none;align-items:center;justify-content:center;background:rgba(4,7,12,.74);padding:14px}
+#pkModal.on{display:flex}
+#pkModal .sbox{width:min(520px,100%);max-height:86dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;box-shadow:0 28px 80px -20px rgba(0,0,0,.75)}
+#pkModal .shd{flex:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid var(--line)}
+#pkModal .shd h3{margin:0;font:800 16px Inter,sans-serif}
+#pkModal .sx{border:0;background:none;color:var(--muted);font-size:26px;line-height:1;padding:2px 8px;cursor:pointer;touch-action:manipulation}
+#pkModal .sbd{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:13px 15px 18px;display:grid;gap:11px}
+#pkModal .ssec{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;display:grid;gap:7px}
+#pkModal .sst{display:flex;justify-content:space-between;align-items:center;font:800 12px Inter,sans-serif;text-transform:uppercase;letter-spacing:.35px}
+#pkModal .srow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;font-size:12px;border-top:1px solid var(--line);padding-top:6px}
+#pkModal .srow:first-of-type{border-top:0;padding-top:0}
+#pkModal .srow small{display:block;color:var(--muted);font-size:10.8px;margin-top:1px}
+#pkModal .spts{font:800 11.5px "JetBrains Mono",monospace;white-space:nowrap;padding:2px 7px;border-radius:6px;background:var(--card);border:1px solid var(--line)}
+#pkModal .spts.pos{color:var(--up);background:var(--upbg);border-color:var(--upbd)}
+#pkModal .spts.neg{color:var(--dn);background:var(--dnbg);border-color:var(--dnbd)}
 
 .pk-empty{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;text-align:center;color:var(--muted)}
 .pk-disc{font-size:11px;color:var(--muted);text-align:center;padding:8px 10px 4px;line-height:1.45}
@@ -170,6 +193,12 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
     <div id="pkBody"><div class="pk-empty">Scanning current market data for BUY / SELL setups…</div></div>
     <div class="pk-disc" id="pkDisc"></div>
   </div>
+  <div id="pkModal" role="dialog" aria-modal="true">
+    <div class="sbox">
+      <div class="shd"><h3 id="pkMTitle">Score Breakdown</h3><button class="sx" id="pkMClose" type="button" aria-label="Close">×</button></div>
+      <div class="sbd" id="pkMBody"></div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -211,9 +240,9 @@ function cardHtml(p) {
           </div>
           <div class="pc-name">${esc(p.name)} · ${esc(p.setup_type)}</div>
         </div>
-        <div class="pc-score">
+        <div class="pc-score" data-score="${esc(p.sym)}" role="button" tabindex="0" title="Tap for score breakdown">
           <b class="${clr}">${p.score}/100</b>
-          <span>${esc(p.confidence)} conf.</span>
+          <span>Details · ${esc(p.confidence)}</span>
         </div>
       </div>
 
@@ -250,9 +279,13 @@ function cardHtml(p) {
       ${(p.reasons && p.reasons.length) ? `<ul class="pc-why">${p.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
       ${(p.cautions && p.cautions.length) ? `<div class="pc-warn">⚠ ${p.cautions.map(esc).join(" · ")}</div>` : ""}
 
+      <div class="pc-meta">
+        <span>${p.pdh ? `PDH ₹${fmt(p.pdh)}` : ""}${p.pdh && p.pdl ? " · " : ""}${p.pdl ? `PDL ₹${fmt(p.pdl)}` : ""}</span>
+        <span>${esc(p.setup_type)}</span>
+      </div>
       <div class="pc-foot">
-        <span class="muted" style="font-weight:500">${p.pdh ? `PDH ₹${fmt(p.pdh)}` : ""}${p.pdh && p.pdl ? " · " : ""}${p.pdl ? `PDL ₹${fmt(p.pdl)}` : ""}</span>
-        <span>Open Chart &amp; OB/FVG →</span>
+        <button class="open-btn" data-open="${esc(p.sym)}" type="button">Open Chart &amp; OB/FVG →</button>
+        <button class="paper-btn" data-paper="${esc(p.sym)}" type="button">+ Paper Trade</button>
       </div>
     </div>`;
 }
@@ -317,10 +350,77 @@ function render() {
   $("pkDisc").textContent = d.disclaimer || "";
 }
 
-$("pkBody").addEventListener("click", e => {
-  const el = e.target && e.target.closest ? e.target.closest(".pcard") : null;
+function findPick(sym) {
+  if (!DATA) return null;
+  return (DATA.buy_picks || []).concat(DATA.sell_picks || []).find(p => p.sym === sym) || null;
+}
+
+function showScoreModal(sym) {
+  const p = findPick(sym);
+  if (!p) return;
+  const bd = p.score_breakdown || {};
+  $("pkMTitle").textContent = `${p.sym} · ${p.score}/100 Breakdown`;
+  const row = it => {
+    const pts = Number(it.pts || 0);
+    const cls = pts > 0 ? "pos" : pts < 0 ? "neg" : "";
+    const txt = (pts > 0 ? "+" : "") + pts + (it.max ? `/${it.max}` : "");
+    return `<div class="srow"><div><b>${esc(it.label)}</b><small>${esc(it.detail || "")}</small></div><span class="spts ${cls}">${esc(txt)}</span></div>`;
+  };
+  const capNote = bd.capped ? ` (raw total ${bd.raw_total}, capped at 98)` : "";
+  const timingNote = p.ext_flag === "EXTENDED"
+    ? "⚠ High score does NOT mean early entry — this stock is already Extended. Wait for pullback."
+    : p.ext_flag === "STRETCHED"
+    ? "◐ Getting stretched — prefer pullback/limit entry instead of market order."
+    : "✓ Fresh timing — confirm structure on the 5m chart before entry.";
+  $("pkMBody").innerHTML = `
+    <div class="muted" style="font-size:11.5px;line-height:1.4">
+      Direction: <b>${esc(p.action)}</b> · Opposing score: <b>${bd.opp_total ?? "–"}</b> · Setup: <b>${esc(p.setup_type)}</b>${esc(capNote)}
+    </div>
+    <div class="ssec">
+      <div class="sst"><span>Confluence Rules</span><span class="mono">${p.score}/98 max</span></div>
+      ${(bd.items || []).map(row).join("") || `<div class="muted" style="font-size:11.5px">${(p.reasons || []).map(r => "• " + esc(r)).join("<br>")}</div>`}
+    </div>
+    <div class="ssec">
+      <div class="sst"><span>Entry Timing Check</span><span class="mono">${esc(p.ext_flag || "")}</span></div>
+      <div style="font-size:11.8px;line-height:1.4">${esc(timingNote)}<br><span class="muted">${esc(p.ext_reason || "")}</span></div>
+    </div>
+  `;
+  const bdEl = $("pkMBody"); if (bdEl) bdEl.scrollTop = 0;
+  $("pkModal").classList.add("on");
+  document.body.classList.add("modal-open");
+}
+function closeScoreModal() {
+  $("pkModal").classList.remove("on");
+  document.body.classList.remove("modal-open");
+}
+$("pkMClose").addEventListener("click", closeScoreModal);
+$("pkModal").addEventListener("click", e => { if (e.target === $("pkModal")) closeScoreModal(); });
+
+$("pkBody").addEventListener("click", async e => {
+  const sc = e.target && e.target.closest ? e.target.closest("[data-score]") : null;
+  if (sc) { e.stopPropagation(); showScoreModal(sc.dataset.score); return; }
+  const pb = e.target && e.target.closest ? e.target.closest("[data-paper]") : null;
+  if (pb) {
+    e.stopPropagation();
+    const p = findPick(pb.dataset.paper);
+    if (!p || !window.mlPaperOrder) return;
+    pb.disabled = true; pb.textContent = "Placing…";
+    try {
+      await window.mlPaperOrder({
+        kind: "EQUITY", sym: p.sym, side: p.action, qty: p.suggested_qty || 1,
+        entry: p.entry, stop: p.stop, target1: p.target1, target2: p.target2,
+        source: "Today's Picks", label: `${p.sym} ${p.action} (Pick)`,
+      });
+      pb.textContent = "✓ Added";
+      setTimeout(() => { pb.disabled = false; pb.textContent = "+ Paper Trade"; }, 1800);
+    } catch (err) {
+      pb.disabled = false; pb.textContent = "Retry";
+    }
+    return;
+  }
+  const el = e.target && e.target.closest ? e.target.closest("[data-open], .pcard") : null;
   if (!el) return;
-  const sym = el.dataset.sym;
+  const sym = el.dataset.open || el.dataset.sym;
   if (typeof window.labShow === "function") {
     window.labShow(sym, "candidate", "5m");
   } else {

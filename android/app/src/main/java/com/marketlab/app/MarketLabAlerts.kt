@@ -432,6 +432,34 @@ object MarketLabAlerts {
             }
         }
 
+        val pp = fetchJson("http://127.0.0.1:$port/api/paper/state", timeoutMs = 10_000)
+        val ppClosed = pp?.optJSONArray("closed")
+        if (ppClosed != null) {
+            for (i in 0 until minOf(ppClosed.length(), 10)) {
+                val c = ppClosed.optJSONObject(i) ?: continue
+                val reason = c.optString("reason")
+                if (reason != "SL HIT" && reason != "TARGET 1 HIT") continue
+                val cid = c.optString("id")
+                val cts = c.optLong("closed_ts", 0L)
+                if (cid.isBlank() || now / 1000L - cts > 86_400L) continue
+                val k = "pp:$cid"
+                if (!keys.has(k)) {
+                    keys.put(k, 1)
+                    val lbl = c.optString("label").ifBlank { c.optString("sym") }
+                    val exitPx = c.optString("exit")
+                    val net = c.optDouble("net_pnl", 0.0)
+                    val netTxt = if (net >= 0) "+₹${net.toInt()}" else "-₹${kotlin.math.abs(net).toInt()}"
+                    postAlert(
+                        context,
+                        "Paper $reason: $lbl",
+                        "Auto-exited @ ₹$exitPx ($netTxt net after est. charges)",
+                        "paper"
+                    )
+                    found++
+                }
+            }
+        }
+
         prefs(context).edit().putString(KEY_SEEN, seen.toString()).apply()
         if (manual && found == 0) {
             postAlert(

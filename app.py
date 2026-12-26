@@ -503,11 +503,18 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(PP.close_trade(str(body.get("id") or "")))
             if u.path == "/api/paper/close_all":
                 return self.send_json(PP.close_all_trades(str(body.get("kind") or "ALL")))
+            if u.path == "/api/paper/close_basket":
+                return self.send_json(PP.close_basket(str(body.get("key") or "")))
+            if u.path == "/api/paper/settings":
+                return self.send_json(PP.update_settings(body))
             if u.path == "/api/paper/modify":
                 return self.send_json(PP.update_position(
                     str(body.get("id") or ""),
                     body.get("stop") if "stop" in body else None,
                     body.get("target1") if "target1" in body else None,
+                    body.get("target2") if "target2" in body else None,
+                    body.get("trail_pct") if "trail_pct" in body else None,
+                    body.get("note") if "note" in body else None,
                 ))
             if u.path == "/api/paper/reset":
                 return self.send_json(PP.reset_account(float(body.get("capital") or 100000)))
@@ -559,6 +566,18 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(MS.get_chain(q.get("sym", "NIFTY").upper(), q.get("expiry", "")))
             if u.path == "/api/paper/state":
                 return self.send_json(PP.get_state())
+            if u.path == "/api/paper/lot_info":
+                return self.send_json(PP.lot_info(q.get("sym", "NIFTY").upper()))
+            if u.path == "/api/paper/export":
+                csv_data = PP.export_csv().encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/csv; charset=utf-8")
+                self.send_header("Content-Disposition", 'attachment; filename="marketlab-paper-trades.csv"')
+                self.send_header("Content-Length", str(len(csv_data)))
+                self.send_header("Cache-Control", "no-store")
+                self.end_headers()
+                self.wfile.write(csv_data)
+                return
             if u.path == "/api/nse/check":
                 def _check_nse():
                     import urllib.request

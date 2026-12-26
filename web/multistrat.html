@@ -1147,7 +1147,10 @@ async function placeSinglePaperOrder(order) {
 
 let PM_QUEUE = null;
 async function submitPaperBasket() {
-  if (!PM_QUEUE || !PM_QUEUE.length) PM_QUEUE = buildPaperOrders();
+  if (!PM_QUEUE || !PM_QUEUE.length) {
+    const bTag = `MS-${(SER && SER.symbol) || SYM}-${new Date().toTimeString().slice(0,5).replace(":","")}`;
+    PM_QUEUE = buildPaperOrders().map(o => ({...o, basket_id: bTag}));
+  }
   const orders = PM_QUEUE;
   if (!orders.length) return;
   const go = $("msPMGo"), stat = $("msPMStat");

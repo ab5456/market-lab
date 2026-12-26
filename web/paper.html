@@ -24,49 +24,77 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
 #pm{background:var(--bg);color:var(--ink);min-height:100vh;padding:14px 18px 34px}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace}
 .up{color:var(--up)}.dn{color:var(--dn)}.muted{color:var(--muted)}
-.pm-wrap{max-width:1440px;margin:0 auto;display:grid;gap:12px}
+.pm-wrap{max-width:1440px;margin:0 auto;display:grid;gap:11px}
 .pm-top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px}
 .pm-top h1{margin:0;font:800 22px Inter,sans-serif;letter-spacing:-.3px}
 .pm-top h1 span{color:var(--up)}
-.pm-sub{font-size:12px;color:var(--muted);margin-top:3px}
+.pm-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+.pm-warnban{display:none;background:var(--warnbg);border:1px solid var(--warnbd);color:var(--warn);border-radius:10px;padding:8px 12px;font:700 12px Inter,sans-serif}
+.pm-warnban.on{display:block}
 
-.pm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.kpi .l{font-size:10px;text-transform:uppercase;color:var(--muted);letter-spacing:.4px}
-.kpi .v{font:800 16.5px "JetBrains Mono",monospace;margin-top:2px}
-.kpi .s{font-size:11px;color:var(--muted);margin-top:1px}
+.pm-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px}
+.kpi .l{font-size:9.5px;text-transform:uppercase;color:var(--muted);letter-spacing:.4px}
+.kpi .v{font:800 16px "JetBrains Mono",monospace;margin-top:2px}
+.kpi .s{font-size:10.5px;color:var(--muted);margin-top:1px}
 
-.pm-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:10px}
+.pm-an{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px;align-items:center}
+.pm-an-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.akpi{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.akpi span{display:block;font-size:9px;color:var(--muted);text-transform:uppercase}
+.akpi b{display:block;font:700 12.5px "JetBrains Mono",monospace;margin-top:1px}
+.pm-curve{background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;height:66px;position:relative}
+.pm-curve svg{width:100%;height:100%;display:block}
+.pm-curve .clbl{position:absolute;left:8px;top:4px;font:700 9px Inter,sans-serif;color:var(--muted);text-transform:uppercase;letter-spacing:.35px}
+
+.pm-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 13px;display:grid;gap:9px}
 .pm-hd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.pm-hd h2{margin:0;font:800 13.5px Inter,sans-serif;text-transform:uppercase;letter-spacing:.45px}
-.pm-btn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:7px 12px;font:700 12px Inter,sans-serif;cursor:pointer;touch-action:manipulation}
+.pm-hd h2{margin:0;font:800 13px Inter,sans-serif;text-transform:uppercase;letter-spacing:.45px}
+.pm-btn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:6px 10px;font:700 11.5px Inter,sans-serif;cursor:pointer;touch-action:manipulation;white-space:nowrap}
 .pm-btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
 .pm-btn.g{background:var(--up);border-color:var(--up);color:#052e16}
 .pm-btn.r{background:var(--dnbg);border-color:var(--dnbd);color:var(--dn)}
+.pm-btn:disabled{opacity:.6;cursor:default}
 
-.pm-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;align-items:end}
-.pm-form label{display:grid;gap:3px;font-size:11px;color:var(--muted);font-weight:700}
-.pm-form input,.pm-form select{padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card2);color:var(--ink);font:600 12.5px "JetBrains Mono",monospace;width:100%}
+.pm-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;align-items:end}
+.pm-form.hide{display:none}
+.pm-form label{display:grid;gap:3px;font-size:10.5px;color:var(--muted);font-weight:700}
+.pm-form input,.pm-form select{padding:7px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card2);color:var(--ink);font:600 12px "JetBrains Mono",monospace;width:100%}
+.pm-opt-hint{font-size:10.5px;color:var(--muted);grid-column:1 / -1}
+
+.pm-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
+.pm-pills{display:flex;gap:5px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.pm-pills::-webkit-scrollbar{display:none}
+.pm-pill{flex:none;border:1px solid var(--line);background:var(--card2);color:var(--muted);border-radius:999px;padding:4px 10px;font:700 10.5px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.pm-pill.on{border-color:var(--blue);background:var(--bluebg);color:var(--blue)}
+.pm-sel{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:8px;padding:4px 7px;font:700 11px Inter,sans-serif}
+
+.bsk-list{display:grid;gap:6px}
+.bsk{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card2);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:9px;padding:8px 10px}
+.bsk b{font:800 12.5px Inter,sans-serif}
+.bsk small{display:block;font:600 10.5px "JetBrains Mono",monospace;color:var(--muted)}
 
 .pos-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.pcard{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;display:grid;gap:7px}
+.pcard{background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:10px 11px;display:grid;gap:7px}
 .pcard.BUY{border-left:4px solid var(--up)}
 .pcard.SELL{border-left:4px solid var(--dn)}
 .p-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
-.p-pnl{text-align:right;font:800 16px "JetBrains Mono",monospace}
+.p-pnl{text-align:right;font:800 15.5px "JetBrains Mono",monospace;white-space:nowrap}
 .p-pnl small{display:block;font-size:10.5px;font-weight:700}
-.p-lv{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-.p-lv div{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:5px 6px}
-.p-lv span{display:block;font-size:9.5px;color:var(--muted);text-transform:uppercase}
-.p-lv b{font:700 12px "JetBrains Mono",monospace}
-.badge{font:800 9.5px Inter,sans-serif;padding:2px 6px;border-radius:999px;background:var(--bluebg);color:var(--blue)}
+.p-lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.p-lv div{background:var(--card);border:1px solid var(--line);border-radius:7px;padding:5px 6px;min-width:0}
+.p-lv span{display:block;font-size:8.8px;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+.p-lv b{font:700 11.2px "JetBrains Mono",monospace;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font:800 9px Inter,sans-serif;padding:2px 6px;border-radius:999px;background:var(--bluebg);color:var(--blue);white-space:nowrap}
 .badge.BUY,.badge.ok{background:var(--upbg);color:var(--up)}
 .badge.SELL,.badge.bad{background:var(--dnbg);color:var(--dn)}
+.badge.warn{background:var(--warnbg);color:var(--warn)}
+.p-note-txt{font-size:10.5px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:6px;padding:4px 7px}
 
 .pm-msg{font-size:12px;padding:7px 10px;border-radius:8px;background:var(--bluebg);color:var(--blue);display:none}
 .pm-msg.on{display:block}
 .pm-msg.err{background:var(--dnbg);color:var(--dn)}
-.mon-badge{display:inline-flex;align-items:center;gap:6px;font:700 10.8px "JetBrains Mono",monospace;padding:3px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
+.mon-badge{display:inline-flex;align-items:center;gap:6px;font:700 10.3px "JetBrains Mono",monospace;padding:3px 9px;border-radius:999px;background:var(--card2);border:1px solid var(--line);color:var(--muted)}
 .mon-badge i{width:7px;height:7px;border-radius:50%;background:var(--muted);display:inline-block}
 .mon-badge.live{color:var(--up);background:var(--upbg);border-color:var(--upbd)}
 .mon-badge.live i{background:var(--up);animation:pmPulse 1.4s ease-in-out infinite}
@@ -74,23 +102,37 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
 .p-gauge{position:relative;height:7px;border-radius:999px;background:rgba(148,163,184,.22);overflow:visible;margin:2px 0}
 .p-gauge .gfill{height:100%;border-radius:999px;transition:width .25s ease}
 .p-gauge .gdot{position:absolute;top:50%;width:11px;height:11px;border-radius:50%;background:#fff;border:2.5px solid var(--blue);transform:translate(-50%,-50%);box-shadow:0 1px 4px rgba(0,0,0,.45);transition:left .25s ease}
-.p-dist{display:flex;justify-content:space-between;font:600 10.5px "JetBrains Mono",monospace;color:var(--muted)}
-.p-acts{display:flex;gap:6px;align-items:center}
+.p-dist{display:flex;justify-content:space-between;font:600 10px "JetBrains Mono",monospace;color:var(--muted)}
+.p-acts{display:flex;gap:5px;flex-wrap:wrap;align-items:center}
 .p-edit{display:none;gap:6px;flex-wrap:wrap;align-items:center;padding-top:6px;border-top:1px dashed var(--line)}
 .p-edit.on{display:flex}
-.p-edit label{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;color:var(--muted);font-weight:700}
-.p-edit input{width:78px;padding:5px 7px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:700 12px "JetBrains Mono",monospace}
+.p-edit label{display:inline-flex;align-items:center;gap:4px;font-size:10px;color:var(--muted);font-weight:700}
+.p-edit input{width:72px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:700 11.5px "JetBrains Mono",monospace}
+.p-edit input.note-in{width:140px}
 .pm-note{font-size:11px;color:var(--muted);line-height:1.45;padding:7px 10px;border-radius:9px;background:var(--card2);border:1px solid var(--line)}
 .ev-list{display:grid;gap:5px;font-size:11.5px}
 .ev-item{display:flex;justify-content:space-between;gap:8px;padding:6px 9px;border-radius:8px;background:var(--card2);border:1px solid var(--line)}
 .empty{text-align:center;padding:18px;color:var(--muted);font-size:12.5px}
 
-@media (max-width:900px){.pos-grid{grid-template-columns:1fr}}
+/* Settings & Reset Modal */
+.pm-mask{position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:14px}
+.pm-mask.on{display:flex}
+.pm-modal{width:min(440px,100%);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:15px;display:grid;gap:11px;max-height:85dvh;overflow-y:auto}
+.sw-row{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:12px}
+.sw-row small{display:block;font-size:10px;color:var(--muted)}
+.sw-row input[type=checkbox]{width:19px;height:19px;accent-color:#22c55e;flex:none}
+.cap-chips{display:flex;gap:6px;flex-wrap:wrap}
+
+@media (max-width:960px){
+  .pos-grid{grid-template-columns:1fr}
+  .pm-an{grid-template-columns:1fr}
+}
 @media (max-width:640px){
   #pm{padding:10px 10px 26px}
   .pm-top h1{font-size:19px}
   .pm-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .p-lv{grid-template-columns:repeat(2,1fr)}
+  .pm-an-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .p-lv{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -100,47 +142,95 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
     <div class="pm-top">
       <div>
         <h1>PAPER <span>SIMULATOR</span></h1>
-        <div class="pm-sub">Practice trades with live market prices · Auto Stop-Loss &amp; Target triggers · ₹0 real money at risk</div>
+        <div class="pm-sub">Simulated trading · Auto SL / T1 / T2 / Trailing SL · ₹0 real money at risk</div>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
-        <span class="muted mono" style="font-size:11px" id="pmTime">–</span>
-        <button class="pm-btn" id="pmRefresh" type="button">↻ Update P&amp;L</button>
-        <button class="pm-btn r" id="pmReset" type="button">Reset ₹1L</button>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+        <span class="muted mono" style="font-size:10.5px" id="pmTime">–</span>
+        <button class="pm-btn" id="pmRefresh" type="button">↻ Update</button>
+        <button class="pm-btn" id="pmCsv" type="button">↓ CSV</button>
+        <button class="pm-btn" id="pmSetBtn" type="button">⚙ Settings</button>
       </div>
     </div>
 
+    <div class="pm-warnban" id="pmCashWarn"></div>
     <div class="pm-kpis" id="pmKpis"></div>
 
+    <div class="pm-card" style="padding:10px 12px">
+      <div class="pm-an">
+        <div class="pm-an-kpis" id="pmAnKpis"></div>
+        <div class="pm-curve"><span class="clbl">Realized Equity Curve</span><svg id="pmCurve" viewBox="0 0 260 52" preserveAspectRatio="none"></svg></div>
+      </div>
+    </div>
+
     <div class="pm-card">
-      <div class="pm-hd"><h2>Quick Simulated Order</h2><span class="muted" style="font-size:11px">Leave Entry blank to auto-fill live LTP</span></div>
+      <div class="pm-hd" id="pmFormHd" style="cursor:pointer">
+        <h2>Quick Simulated Order</h2>
+        <button class="pm-btn" id="pmFormTog" type="button" style="padding:4px 9px;font-size:11px">Hide ⌃</button>
+      </div>
       <form class="pm-form" id="pmForm">
         <label>Type<select id="pfKind"><option value="EQUITY">Equity Stock</option><option value="OPTION">F&amp;O Option</option></select></label>
         <label>Symbol<input id="pfSym" placeholder="RELIANCE" value="RELIANCE" autocapitalize="characters"></label>
-        <label id="pfStrikeW" style="display:none">Strike<input id="pfStrike" type="number" placeholder="24000"></label>
+        <label id="pfExpW" style="display:none">Expiry<select id="pfExp"></select></label>
+        <label id="pfStrikeW" style="display:none">Strike<input id="pfStrike" type="number" placeholder="25300"></label>
         <label id="pfOptW" style="display:none">CE/PE<select id="pfOpt"><option value="CE">CE</option><option value="PE">PE</option></select></label>
         <label>Side<select id="pfSide"><option value="BUY">BUY</option><option value="SELL">SELL</option></select></label>
         <label>Qty<input id="pfQty" type="number" min="1" value="10"></label>
         <label>Entry ₹<input id="pfEntry" type="number" step="0.05" placeholder="Live LTP"></label>
         <label>SL ₹<input id="pfSl" type="number" step="0.05" placeholder="Optional"></label>
-        <label>Target ₹<input id="pfTgt" type="number" step="0.05" placeholder="Optional"></label>
-        <button class="pm-btn g" type="submit" style="height:34px">Place Paper Order</button>
+        <label>Target 1 ₹<input id="pfTgt" type="number" step="0.05" placeholder="Optional"></label>
+        <label>Target 2 ₹<input id="pfTgt2" type="number" step="0.05" placeholder="Optional"></label>
+        <label>Trail SL %<input id="pfTrail" type="number" step="0.1" min="0" max="50" placeholder="0 (Off)"></label>
+        <label>Note<input id="pfNote" maxlength="160" placeholder="Reason / setup"></label>
+        <button class="pm-btn g" type="submit" style="height:34px">Place Order</button>
+        <div class="pm-opt-hint" id="pfOptHint"></div>
       </form>
       <div class="pm-msg" id="pmMsg"></div>
     </div>
 
     <div class="pm-card">
-      <div class="pm-hd" style="flex-wrap:wrap;gap:6px">
+      <div class="pm-hd" style="gap:6px">
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <h2 style="margin:0">Open Positions (<span id="pmOpenCnt">0</span>)</h2>
           <span class="mon-badge" id="pmMon"><i></i><span id="pmMonTxt">Checking…</span></span>
         </div>
-        <button class="pm-btn r" id="pmExitAll" type="button" style="display:none;padding:5px 10px;font-size:11.5px">Exit All</button>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="pm-btn r" id="pmExitEq" type="button" style="display:none;padding:4px 8px;font-size:10.5px">Exit Eq</button>
+          <button class="pm-btn r" id="pmExitOpt" type="button" style="display:none;padding:4px 8px;font-size:10.5px">Exit Opt</button>
+          <button class="pm-btn r" id="pmExitAll" type="button" style="display:none;padding:4px 10px;font-size:11px">Exit All</button>
+        </div>
       </div>
-      <div id="pmOpen"><div class="empty">No open paper positions yet. Tap <b>+ Paper Trade</b> on Picks, 1% Daily or Options 2%, or use Quick Order above.</div></div>
+      <div id="pmBaskets" class="bsk-list"></div>
+      <div class="pm-bar">
+        <div class="pm-pills" id="pmOpenFilt">
+          <button class="pm-pill on" data-of="ALL" type="button">All</button>
+          <button class="pm-pill" data-of="EQUITY" type="button">Equity</button>
+          <button class="pm-pill" data-of="OPTION" type="button">Options</button>
+          <button class="pm-pill" data-of="MS" type="button">Multi-Strat</button>
+        </div>
+        <select class="pm-sel" id="pmSort">
+          <option value="new">Newest</option>
+          <option value="pnl_hi">P&amp;L High</option>
+          <option value="pnl_lo">P&amp;L Low</option>
+          <option value="sl">Closest to SL</option>
+        </select>
+      </div>
+      <div id="pmOpen"><div class="empty">No open paper positions yet. Tap <b>+ Paper Trade</b> on Picks, 1% Daily, Options 2%, Smart Money, or Multi-Strategy.</div></div>
     </div>
 
     <div class="pm-card">
-      <div class="pm-hd"><h2>Closed Trades (<span id="pmClosedCnt">0</span>)</h2><span class="muted" style="font-size:11px">Net after est. charges</span></div>
+      <div class="pm-hd">
+        <h2>Closed Trades (<span id="pmClosedCnt">0</span>)</h2>
+        <span class="muted" style="font-size:10.5px">Net after est. charges</span>
+      </div>
+      <div class="pm-bar">
+        <div class="pm-pills" id="pmClosedFilt">
+          <button class="pm-pill on" data-cf="ALL" type="button">All</button>
+          <button class="pm-pill" data-cf="TGT" type="button">Target Hits</button>
+          <button class="pm-pill" data-cf="SL" type="button">SL Hits</button>
+          <button class="pm-pill" data-cf="MAN" type="button">Manual / Exit</button>
+        </div>
+        <button class="pm-btn" id="pmShowAllCl" type="button" style="display:none;padding:4px 8px;font-size:10.5px">Show all</button>
+      </div>
       <div id="pmClosed"><div class="empty">No closed trades yet.</div></div>
     </div>
 
@@ -150,7 +240,40 @@ html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13.5px/1
     </div>
 
     <div class="pm-note">
-      <b>Real-Time Auto-Exit:</b> Open positions are monitored continuously by the local server every <b>3 seconds</b> (and <b>250 ms</b> via broker WebSocket ticks when connected). As soon as LTP hits or crosses your <b>SL</b> or <b>Target 1</b>, the trade auto-exits immediately, records net P&amp;L after est. charges, and sends a phone notification (even if you're on another tab). Simulated market exit — real broker slippage/freeze limits are not modeled.
+      <b>Safety &amp; Realism:</b> By default, auto-SL / T1 / T2 / Trailing SL triggers run <b>only during NSE market hours</b> to avoid false weekend/night exits from stale quotes. Real broker slippage &amp; freeze limits are not modeled. 100% simulated — not investment advice.
+    </div>
+  </div>
+</div>
+
+<!-- Settings & Reset Modal -->
+<div class="pm-mask" id="pmSetModal">
+  <div class="pm-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <b style="font-size:15px">Paper Simulator Settings</b>
+      <button class="pm-btn" id="pmSetClose" type="button" style="padding:4px 9px">×</button>
+    </div>
+    <label class="sw-row"><div><b>Enforce Cash Guard</b><small>Reject new orders if cost exceeds available cash</small></div><input type="checkbox" id="psStrict"></label>
+    <label class="sw-row"><div><b>Market-Hours Auto-SL Only</b><small>Pause auto SL/Target triggers outside 09:15–15:30 IST</small></div><input type="checkbox" id="psHours"></label>
+    <label class="sw-row"><div><b>50% Partial Book at Target 1</b><small>Book half at T1 when T2 is set, move SL to Entry (cost)</small></div><input type="checkbox" id="psPartial"></label>
+    <label class="sw-row"><div><b>Intraday Auto Square-Off</b><small>Exit all open positions at <span id="psSqLbl">15:15</span> IST</small></div><input type="checkbox" id="psSqOff"></label>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12px">
+      <span class="muted">Square-Off Time (IST):</span>
+      <input id="psSqTime" type="time" value="15:15" style="background:var(--card2);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:4px 7px;font:700 12px 'JetBrains Mono',monospace">
+    </div>
+    <button class="pm-btn g" id="psSave" type="button">Save Settings</button>
+    <hr style="border:0;border-top:1px solid var(--line);margin:2px 0">
+    <div>
+      <b style="font-size:13px">Reset Account Capital</b>
+      <div class="cap-chips" style="margin:6px 0">
+        <button class="pm-btn" data-rcap="50000" type="button">₹50K</button>
+        <button class="pm-btn" data-rcap="100000" type="button">₹1L</button>
+        <button class="pm-btn" data-rcap="200000" type="button">₹2L</button>
+        <button class="pm-btn" data-rcap="500000" type="button">₹5L</button>
+      </div>
+      <div style="display:flex;gap:6px">
+        <input id="pmResetCap" type="number" min="10000" step="10000" value="100000" style="flex:1;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card2);color:var(--ink);font:700 12.5px 'JetBrains Mono',monospace">
+        <button class="pm-btn r" id="pmReset" type="button">Reset Account</button>
+      </div>
     </div>
   </div>
 </div>
@@ -173,7 +296,7 @@ function say(t, isErr) {
   const el = $("pmMsg");
   el.textContent = t;
   el.className = "pm-msg on" + (isErr ? " err" : "");
-  setTimeout(() => { el.classList.remove("on"); }, 4500);
+  setTimeout(() => { el.classList.remove("on"); }, 4800);
 }
 
 const post = async (url, body) => {
@@ -192,6 +315,18 @@ let OPEN_EDIT_ID = null;
 let SEEN_CLOSED = new Set();
 let INITIAL_LOADED = false;
 let LAST_SYNC = 0;
+let OPEN_FILT = "ALL";
+let OPEN_SORT = "new";
+let CLOSED_FILT = "ALL";
+let SHOW_ALL_CL = false;
+let FORM_OPEN = window.innerWidth > 640;
+
+function syncFormOpen() {
+  $("pmForm").classList.toggle("hide", !FORM_OPEN);
+  $("pmFormTog").textContent = FORM_OPEN ? "Hide ⌃" : "+ New Order ⌄";
+}
+syncFormOpen();
+$("pmFormHd").addEventListener("click", () => { FORM_OPEN = !FORM_OPEN; syncFormOpen(); });
 
 function notifyExit(c) {
   const title = `Paper ${c.reason}: ${c.label || c.sym}`;
@@ -215,7 +350,7 @@ function checkNewExits(s) {
   for (const c of closed) {
     if (!c.id || SEEN_CLOSED.has(c.id)) continue;
     SEEN_CLOSED.add(c.id);
-    if (c.reason === "SL HIT" || c.reason === "TARGET 1 HIT") {
+    if (["SL HIT", "TARGET 1 HIT", "PARTIAL T1 HIT", "TARGET 2 HIT", "AUTO SQ-OFF"].includes(c.reason)) {
       notifyExit(c);
     }
   }
@@ -224,18 +359,107 @@ function checkNewExits(s) {
 function gaugeHtml(p) {
   if (p.stop == null || p.target1 == null) return "";
   const isBuy = p.side === "BUY";
-  const lo = isBuy ? Number(p.stop) : Number(p.target1);
-  const hi = isBuy ? Number(p.target1) : Number(p.stop);
+  const tgt = (p.t1_booked && p.target2 != null) ? Number(p.target2) : Number(p.target1);
+  const lo = isBuy ? Number(p.stop) : tgt;
+  const hi = isBuy ? tgt : Number(p.stop);
   const span = Math.max(hi - lo, 0.01);
   const pct = Math.max(0, Math.min(100, ((Number(p.ltp) - lo) / span) * 100));
-  const posPct = isBuy ? pct : 100 - pct; // left = SL, right = T1
+  const posPct = isBuy ? pct : 100 - pct;
   const col = posPct >= 50 ? "var(--up)" : "var(--dn)";
   const slDist = p.dist_sl_pct != null ? `SL ${p.dist_sl_pct}% away` : "";
-  const t1Dist = p.dist_t1_pct != null ? `T1 ${p.dist_t1_pct}% away` : "";
+  const tLbl = p.t1_booked && p.target2 != null ? "T2" : "T1";
+  const tDist = (!p.t1_booked && p.dist_t1_pct != null) ? `${tLbl} ${p.dist_t1_pct}% away` : (p.target2 != null ? `T2 ₹${fmt(p.target2)}` : "");
   return `
     <div class="p-gauge"><div class="gfill" style="width:${posPct.toFixed(1)}%;background:${col}"></div><div class="gdot" style="left:${posPct.toFixed(1)}%;border-color:${col}"></div></div>
-    <div class="p-dist"><span class="dn">${esc(slDist)}</span><span class="up">${esc(t1Dist)}</span></div>
+    <div class="p-dist"><span class="dn">${esc(slDist)}</span><span class="up">${esc(tDist)}</span></div>
   `;
+}
+
+function renderCurve(curve, startCap) {
+  const svg = $("pmCurve");
+  if (!svg) return;
+  const pts = (curve || []).map(x => Number(x.eq || 0));
+  if (pts.length < 2) {
+    svg.innerHTML = `<line x1="0" y1="30" x2="260" y2="30" stroke="var(--line)" stroke-dasharray="3 3"/>`;
+    return;
+  }
+  const mn = Math.min(...pts, startCap), mx = Math.max(...pts, startCap);
+  const span = Math.max(mx - mn, 1);
+  const W = 260, H = 52, padT = 14, padB = 4;
+  const xy = pts.map((v, i) => [
+    (i / Math.max(pts.length - 1, 1)) * W,
+    padT + ((mx - v) / span) * (H - padT - padB),
+  ]);
+  const line = xy.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(" ");
+  const y0 = padT + ((mx - startCap) / span) * (H - padT - padB);
+  const col = pts[pts.length - 1] >= startCap ? "var(--up)" : "var(--dn)";
+  svg.innerHTML = `
+    <line x1="0" y1="${y0.toFixed(1)}" x2="${W}" y2="${y0.toFixed(1)}" stroke="var(--muted)" stroke-opacity=".35" stroke-dasharray="3 3"/>
+    <path d="${line} L${W},${H} L0,${H} Z" fill="${col}" fill-opacity=".14"/>
+    <path d="${line}" fill="none" stroke="${col}" stroke-width="2"/>`;
+}
+
+function renderKpis(s) {
+  const eqCol = (s.realized_pnl + s.unrealized_pnl) >= 0 ? "up" : "dn";
+  $("pmKpis").innerHTML = `
+    <div class="kpi"><div class="l">Account Equity</div><div class="v ${eqCol}" id="kpEq">₹${fmt0(s.equity)}</div><div class="s ${eqCol}" id="kpRet">${s.return_pct>=0?'+':''}${s.return_pct}% vs ₹${fmt0(s.starting_capital)}</div></div>
+    <div class="kpi"><div class="l">Live Open P&amp;L</div><div class="v ${s.unrealized_pnl>=0?'up':'dn'}" id="kpUnr">${money(s.unrealized_pnl)}</div><div class="s">Invested ₹${fmt0(s.invested)}</div></div>
+    <div class="kpi"><div class="l">Realized P&amp;L</div><div class="v ${s.realized_pnl>=0?'up':'dn'}">${money(s.realized_pnl)}</div><div class="s">Cash ₹${fmt0(s.cash)}</div></div>
+    <div class="kpi"><div class="l">Win Rate</div><div class="v">${s.win_rate != null ? s.win_rate + "%" : "–"}</div><div class="s">${s.wins}W / ${s.losses}L · Fees ₹${fmt0(s.total_charges)}</div></div>
+  `;
+  $("pmAnKpis").innerHTML = `
+    <div class="akpi"><span>Avg Win</span><b class="up">${money(s.avg_win)}</b></div>
+    <div class="akpi"><span>Avg Loss</span><b class="dn">${money(s.avg_loss)}</b></div>
+    <div class="akpi"><span>Profit Factor</span><b>${s.profit_factor != null ? s.profit_factor : "–"}</b></div>
+    <div class="akpi"><span>Max Drawdown</span><b class="dn">₹${fmt0(s.max_drawdown)}</b></div>
+  `;
+  renderCurve(s.equity_curve, Number(s.starting_capital || 100000));
+  const warn = $("pmCashWarn");
+  if (s.cash_warning) {
+    warn.classList.add("on");
+    warn.textContent = `⚠ Negative available cash (₹${fmt0(s.cash)}). Open trades exceed starting capital + realized P&L — consider closing positions or raising Reset capital.`;
+  } else {
+    warn.classList.remove("on");
+  }
+}
+
+function filteredPositions(list) {
+  let out = (list || []).filter(p => {
+    if (OPEN_FILT === "EQUITY") return p.kind === "EQUITY";
+    if (OPEN_FILT === "OPTION") return p.kind === "OPTION";
+    if (OPEN_FILT === "MS") return String(p.source || "").startsWith("Multi-Strat") || String(p.basket_id || "").startsWith("MS-");
+    return true;
+  });
+  out = out.slice();
+  if (OPEN_SORT === "pnl_hi") out.sort((a, b) => Number(b.net_pnl || 0) - Number(a.net_pnl || 0));
+  else if (OPEN_SORT === "pnl_lo") out.sort((a, b) => Number(a.net_pnl || 0) - Number(b.net_pnl || 0));
+  else if (OPEN_SORT === "sl") out.sort((a, b) => Number(a.dist_sl_pct ?? 999) - Number(b.dist_sl_pct ?? 999));
+  return out;
+}
+
+function filteredClosed(list) {
+  return (list || []).filter(c => {
+    const r = String(c.reason || "");
+    if (CLOSED_FILT === "TGT") return r.includes("TARGET");
+    if (CLOSED_FILT === "SL") return r.includes("SL HIT");
+    if (CLOSED_FILT === "MAN") return r.includes("MANUAL") || r.includes("EXIT") || r.includes("SQ-OFF");
+    return true;
+  });
+}
+
+function patchLiveCardsOnly(s) {
+  renderKpis(s);
+  for (const p of (s.positions || [])) {
+    const ltpEl = document.querySelector(`[data-ltp="${p.id}"]`);
+    if (ltpEl) ltpEl.textContent = "₹" + fmt(p.ltp);
+    const pnlEl = document.querySelector(`[data-pnl="${p.id}"]`);
+    if (pnlEl) {
+      pnlEl.className = "p-pnl " + (p.net_pnl >= 0 ? "up" : "dn");
+      pnlEl.innerHTML = `${money(p.net_pnl)}<small>${p.pnl_pct>=0?'+':''}${p.pnl_pct}%</small>`;
+    }
+    const gEl = document.querySelector(`[data-gauge="${p.id}"]`);
+    if (gEl) gEl.innerHTML = gaugeHtml(p);
+  }
 }
 
 function render() {
@@ -245,36 +469,53 @@ function render() {
   const mon = $("pmMon"), monTxt = $("pmMonTxt");
   if (mon && monTxt) {
     const active = (s.positions || []).length > 0;
-    mon.classList.toggle("live", active);
+    const cfg = s.settings || {};
+    mon.classList.toggle("live", active && (s.market_open || !cfg.check_hours_only));
     monTxt.textContent = !active
       ? "Idle · no open trades"
-      : (s.monitor_live_broker ? "BROKER LIVE · 250ms auto-SL" : "LIVE WATCH · 3s auto-SL");
+      : (!s.market_open && cfg.check_hours_only
+          ? "Mkt Closed · SL paused"
+          : (s.monitor_live_broker ? "BROKER LIVE · auto-SL" : "LIVE WATCH · 3s auto-SL"));
   }
-  const eqCol = s.realized_pnl + s.unrealized_pnl >= 0 ? "up" : "dn";
-  $("pmKpis").innerHTML = `
-    <div class="kpi"><div class="l">Account Equity</div><div class="v ${eqCol}">₹${fmt0(s.equity)}</div><div class="s ${eqCol}">${s.return_pct>=0?'+':''}${s.return_pct}% vs ₹${fmt0(s.starting_capital)}</div></div>
-    <div class="kpi"><div class="l">Live Open P&amp;L</div><div class="v ${s.unrealized_pnl>=0?'up':'dn'}">${money(s.unrealized_pnl)}</div><div class="s">Invested ₹${fmt0(s.invested)}</div></div>
-    <div class="kpi"><div class="l">Realized P&amp;L</div><div class="v ${s.realized_pnl>=0?'up':'dn'}">${money(s.realized_pnl)}</div><div class="s">Cash ₹${fmt0(s.cash)}</div></div>
-    <div class="kpi"><div class="l">Win Rate</div><div class="v">${s.win_rate != null ? s.win_rate + "%" : "–"}</div><div class="s">${s.wins}W / ${s.losses}L closed</div></div>
-  `;
+  renderKpis(s);
 
-  const openLen = (s.positions || []).length;
+  const allOpen = s.positions || [];
+  const openLen = allOpen.length;
+  const eqLen = allOpen.filter(p => p.kind === "EQUITY").length;
+  const optLen = allOpen.filter(p => p.kind === "OPTION").length;
   $("pmOpenCnt").textContent = openLen;
-  const exBtn = $("pmExitAll");
-  if (exBtn && !exBtn.dataset.armed) {
-    exBtn.style.display = openLen > 0 ? "" : "none";
-    exBtn.disabled = false;
-    exBtn.textContent = `Exit All (${openLen})`;
-  }
-  $("pmOpen").innerHTML = openLen
-    ? `<div class="pos-grid">${s.positions.map(p => {
+  const setEx = (id, len, lbl) => {
+    const b = $(id);
+    if (!b || b.dataset.armed) return;
+    b.style.display = len > 0 ? "" : "none";
+    b.disabled = false;
+    b.textContent = `${lbl} (${len})`;
+  };
+  setEx("pmExitAll", openLen, "Exit All");
+  setEx("pmExitEq", eqLen, "Exit Eq");
+  setEx("pmExitOpt", optLen, "Exit Opt");
+
+  // Grouped Baskets (Multi-Strategy / >= 2 legs)
+  const bsks = s.baskets || [];
+  $("pmBaskets").innerHTML = bsks.map(b => `
+    <div class="bsk">
+      <div><b>${esc(b.label)} <span class="badge">${b.count} Legs</span></b><small>Invested ₹${fmt0(b.invested)}</small></div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <b class="mono ${b.net_pnl>=0?'up':'dn'}" style="font-size:14px">${money(b.net_pnl)}</b>
+        <button class="pm-btn r" data-bclose="${esc(b.key)}" type="button" style="padding:4px 9px;font-size:10.5px">Exit Basket</button>
+      </div>
+    </div>`).join("");
+
+  const viewOpen = filteredPositions(allOpen);
+  $("pmOpen").innerHTML = viewOpen.length
+    ? `<div class="pos-grid">${viewOpen.map(p => {
       const editing = OPEN_EDIT_ID === p.id;
       return `
       <div class="pcard ${esc(p.side)}" data-pid="${esc(p.id)}">
         <div class="p-hd">
-          <div>
-            <b>${esc(p.label || p.sym)}</b> <span class="badge ${esc(p.side)}">${esc(p.side)}</span> <span class="badge">${esc(p.kind)}</span>
-            <div class="muted" style="font-size:11px">${p.qty} qty · ${esc(p.source)} · ${esc(p.opened_at)}</div>
+          <div style="min-width:0">
+            <b>${esc(p.label || p.sym)}</b> <span class="badge ${esc(p.side)}">${esc(p.side)}</span> <span class="badge">${esc(p.kind)}</span>${p.trail_pct ? ` <span class="badge warn">TSL ${p.trail_pct}%</span>` : ""}${p.t1_booked ? ` <span class="badge ok">T1 50% Booked</span>` : ""}
+            <div class="muted" style="font-size:10.5px">${p.qty} qty · ${esc(p.source)} · ${esc(p.opened_at)}</div>
           </div>
           <div class="p-pnl ${p.net_pnl>=0?'up':'dn'}" data-pnl="${esc(p.id)}">${money(p.net_pnl)}<small>${p.pnl_pct>=0?'+':''}${p.pnl_pct}%</small></div>
         </div>
@@ -283,61 +524,80 @@ function render() {
           <div><span>Live LTP</span><b data-ltp="${esc(p.id)}">₹${fmt(p.ltp)}</b></div>
           <div><span>SL (Auto)</span><b class="dn">${p.stop ? '₹' + fmt(p.stop) : '–'}</b></div>
           <div><span>Target 1</span><b class="up">${p.target1 ? '₹' + fmt(p.target1) : '–'}</b></div>
+          <div><span>Target 2</span><b class="up">${p.target2 ? '₹' + fmt(p.target2) : '–'}</b></div>
         </div>
         <div data-gauge="${esc(p.id)}">${gaugeHtml(p)}</div>
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:11px">
-          <span class="muted">Charges ≈ ₹${fmt0(p.charges)} · Feed: ${esc(p.price_src || "live")}</span>
+        ${p.note ? `<div class="p-note-txt">📝 ${esc(p.note)}</div>` : ""}
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;font-size:10.5px">
+          <span class="muted">Fees ≈ ₹${fmt0(p.charges)} · ${esc(p.price_src || "live")}</span>
           <div class="p-acts">
-            <button class="pm-btn" data-edit="${esc(p.id)}" type="button" style="padding:5px 9px">${editing ? "Cancel" : "Edit SL/T1"}</button>
-            <button class="pm-btn r" data-close="${esc(p.id)}" type="button" style="padding:5px 10px">Exit Now</button>
+            <button class="pm-btn" data-chart="${esc(p.sym)}" type="button" style="padding:4px 8px;font-size:10.5px">Chart</button>
+            <button class="pm-btn" data-be="${esc(p.id)}" type="button" style="padding:4px 8px;font-size:10.5px" title="Move SL to Entry">SL→Cost</button>
+            <button class="pm-btn" data-edit="${esc(p.id)}" type="button" style="padding:4px 8px;font-size:10.5px">${editing ? "Cancel" : "Edit"}</button>
+            <button class="pm-btn r" data-close="${esc(p.id)}" type="button" style="padding:4px 9px;font-size:10.5px">Exit</button>
           </div>
         </div>
         <div class="p-edit ${editing ? "on" : ""}" data-ebox="${esc(p.id)}">
           <label>SL ₹ <input type="number" step="0.05" data-esl="${esc(p.id)}" value="${p.stop ?? ""}"></label>
           <label>T1 ₹ <input type="number" step="0.05" data-et1="${esc(p.id)}" value="${p.target1 ?? ""}"></label>
-          <button class="pm-btn p" data-esave="${esc(p.id)}" type="button" style="padding:5px 10px">Save</button>
+          <label>T2 ₹ <input type="number" step="0.05" data-et2="${esc(p.id)}" value="${p.target2 ?? ""}"></label>
+          <label>TSL % <input type="number" step="0.1" min="0" data-etsl="${esc(p.id)}" value="${p.trail_pct ?? ""}"></label>
+          <label>Note <input class="note-in" maxlength="160" data-enote="${esc(p.id)}" value="${esc(p.note || "")}"></label>
+          <button class="pm-btn" data-epct="${esc(p.id)}:sl:-1" type="button" style="padding:4px 6px;font-size:10px">SL 1%</button>
+          <button class="pm-btn" data-epct="${esc(p.id)}:t1:2" type="button" style="padding:4px 6px;font-size:10px">T1 2%</button>
+          <button class="pm-btn p" data-esave="${esc(p.id)}" type="button" style="padding:4px 10px;font-size:11px">Save</button>
         </div>
       </div>`;
     }).join("")}</div>`
-    : `<div class="empty">No open paper positions yet. Tap <b>+ Paper Trade</b> on Picks, 1% Daily or Options 2%, or use Quick Order above.</div>`;
+    : `<div class="empty">${openLen ? "No open positions match this filter." : "No open paper positions yet. Tap <b>+ Paper Trade</b> on Picks, 1% Daily, Options 2%, Smart Money, or Multi-Strategy."}</div>`;
 
+  const closedAll = filteredClosed(s.closed || []);
   $("pmClosedCnt").textContent = (s.closed || []).length;
-  $("pmClosed").innerHTML = (s.closed || []).length
-    ? `<div class="pos-grid">${s.closed.slice(0, 20).map(c => `
+  const sa = $("pmShowAllCl");
+  if (sa) {
+    sa.style.display = closedAll.length > 20 ? "" : "none";
+    sa.textContent = SHOW_ALL_CL ? "Show latest 20" : `Show all (${closedAll.length})`;
+  }
+  const clSlice = SHOW_ALL_CL ? closedAll : closedAll.slice(0, 20);
+  $("pmClosed").innerHTML = clSlice.length
+    ? `<div class="pos-grid">${clSlice.map(c => `
       <div class="pcard ${esc(c.side)}">
         <div class="p-hd">
-          <div><b>${esc(c.label || c.sym)}</b> <span class="badge ${c.net_pnl>=0?'ok':'bad'}">${esc(c.reason)}</span><div class="muted" style="font-size:11px">${c.qty} qty · ${esc(c.closed_at)}</div></div>
+          <div><b>${esc(c.label || c.sym)}</b> <span class="badge ${c.net_pnl>=0?'ok':'bad'}">${esc(c.reason)}</span><div class="muted" style="font-size:10.5px">${c.qty} qty · ${esc(c.closed_at)}</div></div>
           <div class="p-pnl ${c.net_pnl>=0?'up':'dn'}">${money(c.net_pnl)}<small>${c.pnl_pct>=0?'+':''}${c.pnl_pct}%</small></div>
         </div>
-        <div class="muted mono" style="font-size:11px">₹${fmt(c.entry)} → ₹${fmt(c.exit)} · Charges ₹${fmt0(c.charges)} · ${esc(c.exit_src || "")}</div>
+        <div class="muted mono" style="font-size:10.5px">₹${fmt(c.entry)} → ₹${fmt(c.exit)} · Fees ₹${fmt0(c.charges)} · ${esc(c.exit_src || "")}</div>
+        ${c.note ? `<div class="p-note-txt">📝 ${esc(c.note)}</div>` : ""}
       </div>`).join("")}</div>`
-    : `<div class="empty">No closed trades yet.</div>`;
+    : `<div class="empty">No closed trades match this filter.</div>`;
 
   $("pmEvents").innerHTML = (s.events || []).length
-    ? s.events.slice(0, 14).map(e => `<div class="ev-item"><span class="${e.ok?'up':'dn'}">${esc(e.text)}</span><span class="muted mono">${esc(e.time)}</span></div>`).join("")
+    ? s.events.slice(0, 20).map(e => `<div class="ev-item"><span class="${e.ok?'up':'dn'}">${esc(e.text)}</span><span class="muted mono">${esc(e.time)}</span></div>`).join("")
     : `<div class="empty">Waiting for your first simulated trade.</div>`;
 }
 
 async function load(force) {
-  if (!force && OPEN_EDIT_ID) return; // don't clobber inline SL/T1 input while user types
+  if (!force && document.hidden) return;
   try {
     LAST_SYNC = Date.now();
     const s = await (await fetch("/api/paper/state", {cache: "no-store"})).json();
     STATE = s;
     checkNewExits(s);
-    render();
+    if (!force && OPEN_EDIT_ID) patchLiveCardsOnly(s);
+    else render();
   } catch (e) {}
 }
 
-// Instant sub-second update from broker WebSocket SSE stream (when connected)
+// Instant sub-second update from broker WebSocket SSE stream (updates cards AND KPIs!)
 window.addEventListener("rt", e => {
   if (!STATE || !(STATE.positions || []).length) return;
   const ticks = e.detail || {};
-  let crossed = false;
+  let crossed = false, touched = false;
   for (const p of STATE.positions) {
     if (p.kind !== "EQUITY") continue;
     const t = ticks[p.sym];
     if (!t || !t.ltp) continue;
+    touched = true;
     const cur = Number(t.ltp);
     p.ltp = cur;
     p.price_src = "live_broker";
@@ -349,11 +609,13 @@ window.addEventListener("rt", e => {
       p.dist_sl_pct = Math.round(Math.max(0, ((isBuy ? cur - p.stop : p.stop - cur) / Math.max(cur, 0.01)) * 100) * 100) / 100;
       if ((isBuy && cur <= p.stop) || (!isBuy && cur >= p.stop)) crossed = true;
     }
-    if (p.target1 != null) {
+    if (p.target1 != null && !p.t1_booked) {
       p.dist_t1_pct = Math.round(Math.max(0, ((isBuy ? p.target1 - cur : cur - p.target1) / Math.max(cur, 0.01)) * 100) * 100) / 100;
       if ((isBuy && cur >= p.target1) || (!isBuy && cur <= p.target1)) crossed = true;
     }
-    // Live-patch DOM without rebuilding inputs
+    if (p.target2 != null) {
+      if ((isBuy && cur >= p.target2) || (!isBuy && cur <= p.target2)) crossed = true;
+    }
     const ltpEl = document.querySelector(`[data-ltp="${p.id}"]`);
     if (ltpEl) ltpEl.textContent = "₹" + fmt(cur);
     const pnlEl = document.querySelector(`[data-pnl="${p.id}"]`);
@@ -364,9 +626,18 @@ window.addEventListener("rt", e => {
     const gEl = document.querySelector(`[data-gauge="${p.id}"]`);
     if (gEl) gEl.innerHTML = gaugeHtml(p);
   }
-  if (crossed && Date.now() - LAST_SYNC > 800) {
-    load(true); // immediately trigger server auto-exit
+  if (touched) {
+    const unr = STATE.positions.reduce((a, p) => a + Number(p.net_pnl || 0), 0);
+    const eq = Number(STATE.starting_capital || 0) + Number(STATE.realized_pnl || 0) + unr;
+    const eqEl = $("kpEq"), unrEl = $("kpUnr"), retEl = $("kpRet");
+    if (eqEl) { eqEl.textContent = "₹" + fmt0(eq); eqEl.className = "v " + (eq >= STATE.starting_capital ? "up" : "dn"); }
+    if (unrEl) { unrEl.textContent = money(unr); unrEl.className = "v " + (unr >= 0 ? "up" : "dn"); }
+    if (retEl) {
+      const rp = (((eq / Math.max(STATE.starting_capital, 1)) - 1) * 100).toFixed(2);
+      retEl.textContent = `${rp >= 0 ? "+" : ""}${rp}% vs ₹${fmt0(STATE.starting_capital)}`;
+    }
   }
+  if (crossed && Date.now() - LAST_SYNC > 800) load(true);
 });
 
 window.mlPaperOrder = async order => {
@@ -378,11 +649,30 @@ window.mlPaperOrder = async order => {
   return res;
 };
 
+// Dynamic Option lot-size & expiry lookup in Quick Order
+let lotTimer = null;
+async function loadOptInfo() {
+  if ($("pfKind").value !== "OPTION") { $("pfOptHint").textContent = ""; return; }
+  const sym = $("pfSym").value.trim().toUpperCase() || "NIFTY";
+  try {
+    const d = await (await fetch(`/api/paper/lot_info?sym=${encodeURIComponent(sym)}`)).json();
+    $("pfQty").value = d.lot_size || 65;
+    const expEl = $("pfExp");
+    expEl.innerHTML = (d.expiries || []).map(e => `<option value="${esc(e.iso)}">${esc(e.label)} (${e.dte}d)</option>`).join("");
+    $("pfOptHint").textContent = `${d.sym} · Lot ${d.lot_size}${d.spot ? " · Spot ₹" + fmt(d.spot) : ""}`;
+  } catch (e) {}
+}
 $("pfKind").addEventListener("change", () => {
   const opt = $("pfKind").value === "OPTION";
   $("pfStrikeW").style.display = opt ? "" : "none";
   $("pfOptW").style.display = opt ? "" : "none";
-  if (opt) { $("pfSym").value = "NIFTY"; $("pfQty").value = "65"; }
+  $("pfExpW").style.display = opt ? "" : "none";
+  if (opt) { if (!$("pfSym").value || $("pfSym").value === "RELIANCE") $("pfSym").value = "NIFTY"; loadOptInfo(); }
+  else $("pfOptHint").textContent = "";
+});
+$("pfSym").addEventListener("input", () => {
+  if ($("pfKind").value !== "OPTION") return;
+  clearTimeout(lotTimer); lotTimer = setTimeout(loadOptInfo, 350);
 });
 
 $("pmForm").addEventListener("submit", async e => {
@@ -391,6 +681,7 @@ $("pmForm").addEventListener("submit", async e => {
     await window.mlPaperOrder({
       kind: $("pfKind").value,
       sym: $("pfSym").value.trim().toUpperCase(),
+      expiry: $("pfKind").value === "OPTION" ? ($("pfExp").value || undefined) : undefined,
       strike: $("pfStrike").value || undefined,
       opt_type: $("pfOpt").value,
       side: $("pfSide").value,
@@ -398,12 +689,81 @@ $("pmForm").addEventListener("submit", async e => {
       entry: $("pfEntry").value ? Number($("pfEntry").value) : 0,
       stop: $("pfSl").value ? Number($("pfSl").value) : null,
       target1: $("pfTgt").value ? Number($("pfTgt").value) : null,
+      target2: $("pfTgt2").value ? Number($("pfTgt2").value) : null,
+      trail_pct: $("pfTrail").value ? Number($("pfTrail").value) : 0,
+      note: $("pfNote").value.trim(),
       source: "Manual",
     });
+    $("pfNote").value = "";
   } catch (err) { say(err.message, true); }
 });
 
+// Filters & Sort
+$("pmOpenFilt").addEventListener("click", e => {
+  const b = e.target.closest("[data-of]"); if (!b) return;
+  OPEN_FILT = b.dataset.of;
+  document.querySelectorAll("#pmOpenFilt button").forEach(x => x.classList.toggle("on", x.dataset.of === OPEN_FILT));
+  render();
+});
+$("pmSort").addEventListener("change", e => { OPEN_SORT = e.target.value; render(); });
+$("pmClosedFilt").addEventListener("click", e => {
+  const b = e.target.closest("[data-cf]"); if (!b) return;
+  CLOSED_FILT = b.dataset.cf;
+  document.querySelectorAll("#pmClosedFilt button").forEach(x => x.classList.toggle("on", x.dataset.cf === CLOSED_FILT));
+  render();
+});
+$("pmShowAllCl").addEventListener("click", () => { SHOW_ALL_CL = !SHOW_ALL_CL; render(); });
+
+// Basket exit
+$("pmBaskets").addEventListener("click", async e => {
+  const b = e.target.closest("[data-bclose]"); if (!b) return;
+  const key = b.dataset.bclose;
+  if (!b.dataset.armed) {
+    b.dataset.armed = "1"; const old = b.textContent; b.textContent = "Tap to confirm";
+    setTimeout(() => { delete b.dataset.armed; b.textContent = old; }, 3500);
+    return;
+  }
+  b.disabled = true; b.textContent = "Exiting…";
+  try {
+    const res = await post("/api/paper/close_basket", {key});
+    (res.closed || []).forEach(c => { if (c.id) SEEN_CLOSED.add(c.id); });
+    STATE = res.state; render();
+    say(`Closed basket ${key} (${res.closed_count} legs): ${money(res.total_net_pnl)} net`, res.total_net_pnl < 0);
+  } catch (err) { say(err.message, true); b.disabled = false; b.textContent = "Exit Basket"; }
+});
+
+// Position card actions
 $("pmOpen").addEventListener("click", async e => {
+  const ch = e.target.closest("[data-chart]");
+  if (ch) { if (window.labShow) window.labShow(ch.dataset.chart, "candidate", "5m"); return; }
+  const be = e.target.closest("[data-be]");
+  if (be) {
+    const p = (STATE && STATE.positions || []).find(x => x.id === be.dataset.be);
+    if (!p) return;
+    be.disabled = true;
+    try {
+      const res = await post("/api/paper/modify", {id: p.id, stop: p.entry});
+      STATE = res.state; render();
+      say(`SL moved to Cost (₹${fmt(p.entry)}) for ${p.label || p.sym}`);
+    } catch (err) { say(err.message, true); be.disabled = false; }
+    return;
+  }
+  const pc = e.target.closest("[data-epct]");
+  if (pc) {
+    const [id, fld, pctStr] = pc.dataset.epct.split(":");
+    const p = (STATE && STATE.positions || []).find(x => x.id === id);
+    if (!p) return;
+    const pct = Math.abs(Number(pctStr || 1)) / 100;
+    const isBuy = p.side === "BUY";
+    if (fld === "sl") {
+      const v = (isBuy ? p.entry * (1 - pct) : p.entry * (1 + pct)).toFixed(2);
+      const el = document.querySelector(`[data-esl="${id}"]`); if (el) el.value = v;
+    } else {
+      const v = (isBuy ? p.entry * (1 + pct) : p.entry * (1 - pct)).toFixed(2);
+      const el = document.querySelector(`[data-et1="${id}"]`); if (el) el.value = v;
+    }
+    return;
+  }
   const eb = e.target.closest("[data-edit]");
   if (eb) {
     OPEN_EDIT_ID = OPEN_EDIT_ID === eb.dataset.edit ? null : eb.dataset.edit;
@@ -415,18 +775,21 @@ $("pmOpen").addEventListener("click", async e => {
     const id = sb.dataset.esave;
     const slEl = document.querySelector(`[data-esl="${id}"]`);
     const t1El = document.querySelector(`[data-et1="${id}"]`);
+    const t2El = document.querySelector(`[data-et2="${id}"]`);
+    const tslEl = document.querySelector(`[data-etsl="${id}"]`);
+    const nEl = document.querySelector(`[data-enote="${id}"]`);
     sb.disabled = true; sb.textContent = "Saving…";
     try {
       const res = await post("/api/paper/modify", {
         id,
         stop: slEl && slEl.value !== "" ? Number(slEl.value) : 0,
         target1: t1El && t1El.value !== "" ? Number(t1El.value) : 0,
+        target2: t2El && t2El.value !== "" ? Number(t2El.value) : 0,
+        trail_pct: tslEl && tslEl.value !== "" ? Number(tslEl.value) : 0,
+        note: nEl ? nEl.value : "",
       });
-      OPEN_EDIT_ID = null;
-      STATE = res.state;
-      checkNewExits(STATE);
-      render();
-      say("Updated SL / Target 1 live.");
+      OPEN_EDIT_ID = null; STATE = res.state; checkNewExits(STATE); render();
+      say("Updated position SL / Targets / Note.");
     } catch (err) { say(err.message, true); sb.disabled = false; sb.textContent = "Save"; }
     return;
   }
@@ -436,76 +799,101 @@ $("pmOpen").addEventListener("click", async e => {
   try {
     const res = await post("/api/paper/close", {id: b.dataset.close});
     if (res.closed && res.closed.id) SEEN_CLOSED.add(res.closed.id);
-    STATE = res.state;
-    OPEN_EDIT_ID = null;
-    render();
+    STATE = res.state; OPEN_EDIT_ID = null; render();
     say(`Closed ${res.closed.label}: ${money(res.closed.net_pnl)} net`);
-  } catch (err) { say(err.message, true); b.disabled = false; b.textContent = "Exit Now"; }
+  } catch (err) { say(err.message, true); b.disabled = false; b.textContent = "Exit"; }
 });
 
-let exitAllArm = null;
-$("pmExitAll").addEventListener("click", async () => {
-  const btn = $("pmExitAll");
-  const openLen = (STATE && (STATE.positions || []).length) || 0;
-  if (!openLen) return;
-  if (!exitAllArm) {
-    btn.dataset.armed = "1";
-    btn.textContent = `Tap again to exit all (${openLen})`;
-    exitAllArm = setTimeout(() => {
-      exitAllArm = null;
-      delete btn.dataset.armed;
-      btn.textContent = `Exit All (${(STATE && (STATE.positions || []).length) || 0})`;
-    }, 3500);
-    return;
-  }
-  clearTimeout(exitAllArm); exitAllArm = null;
-  delete btn.dataset.armed;
-  btn.disabled = true; btn.textContent = "Exiting all…";
+// Safe 2-tap filtered Exit buttons (Exit All / Exit Eq / Exit Opt)
+function bindExitAll(id, kind, lbl) {
+  let arm = null;
+  $(id).addEventListener("click", async () => {
+    const btn = $(id);
+    const list = (STATE && STATE.positions || []).filter(p => kind === "ALL" || p.kind === kind);
+    if (!list.length) return;
+    if (!arm) {
+      btn.dataset.armed = "1"; btn.textContent = `Confirm (${list.length})?`;
+      arm = setTimeout(() => { arm = null; delete btn.dataset.armed; btn.textContent = `${lbl} (${list.length})`; }, 3500);
+      return;
+    }
+    clearTimeout(arm); arm = null; delete btn.dataset.armed;
+    btn.disabled = true; btn.textContent = "Exiting…";
+    try {
+      const res = await post("/api/paper/close_all", {kind});
+      (res.closed || []).forEach(c => { if (c.id) SEEN_CLOSED.add(c.id); });
+      STATE = res.state; OPEN_EDIT_ID = null; render();
+      say(`Exited ${res.closed_count} ${kind.toLowerCase()} position(s): ${money(res.total_net_pnl)} net`, res.total_net_pnl < 0);
+    } catch (err) { say(err.message, true); btn.disabled = false; btn.textContent = `${lbl} (${list.length})`; }
+  });
+}
+bindExitAll("pmExitAll", "ALL", "Exit All");
+bindExitAll("pmExitEq", "EQUITY", "Exit Eq");
+bindExitAll("pmExitOpt", "OPTION", "Exit Opt");
+
+// CSV export
+$("pmCsv").addEventListener("click", () => { window.open("/api/paper/export", "_blank"); });
+
+// Settings & Custom Reset Capital Modal
+function openSettings() {
+  const cfg = (STATE && STATE.settings) || {};
+  $("psStrict").checked = cfg.strict_capital !== false;
+  $("psHours").checked = cfg.check_hours_only !== false;
+  $("psPartial").checked = !!cfg.partial_t1;
+  $("psSqOff").checked = !!cfg.auto_sq_off;
+  $("psSqTime").value = cfg.sq_off_time || "15:15";
+  $("psSqLbl").textContent = $("psSqTime").value;
+  $("pmResetCap").value = (STATE && STATE.starting_capital) || 100000;
+  $("pmSetModal").classList.add("on");
+}
+$("pmSetBtn").addEventListener("click", openSettings);
+$("pmSetClose").addEventListener("click", () => $("pmSetModal").classList.remove("on"));
+$("pmSetModal").addEventListener("click", e => { if (e.target === $("pmSetModal")) $("pmSetModal").classList.remove("on"); });
+$("psSqTime").addEventListener("input", () => { $("psSqLbl").textContent = $("psSqTime").value || "15:15"; });
+$("psSave").addEventListener("click", async () => {
   try {
-    const res = await post("/api/paper/close_all", {kind: "ALL"});
-    (res.closed || []).forEach(c => { if (c.id) SEEN_CLOSED.add(c.id); });
-    STATE = res.state;
-    OPEN_EDIT_ID = null;
-    render();
-    say(`Exited ${res.closed_count} position(s): ${money(res.total_net_pnl)} net`, res.total_net_pnl < 0);
-  } catch (err) {
-    say(err.message, true);
-    btn.disabled = false;
-    btn.textContent = `Exit All (${(STATE && (STATE.positions || []).length) || 0})`;
-  }
+    const res = await post("/api/paper/settings", {
+      strict_capital: $("psStrict").checked,
+      check_hours_only: $("psHours").checked,
+      partial_t1: $("psPartial").checked,
+      auto_sq_off: $("psSqOff").checked,
+      sq_off_time: $("psSqTime").value || "15:15",
+    });
+    STATE = res.state; render();
+    $("pmSetModal").classList.remove("on");
+    say("Saved Paper Simulator settings.");
+  } catch (err) { say(err.message, true); }
 });
+document.querySelectorAll("[data-rcap]").forEach(b => b.addEventListener("click", () => { $("pmResetCap").value = b.dataset.rcap; }));
 
 let resetArm = null;
 $("pmReset").addEventListener("click", async () => {
+  const cap = Math.max(10000, Number($("pmResetCap").value || 100000));
   if (!resetArm) {
-    $("pmReset").textContent = "Tap again to reset";
-    resetArm = setTimeout(() => { resetArm = null; $("pmReset").textContent = "Reset ₹1L"; }, 3500);
+    $("pmReset").textContent = `Tap to reset ₹${fmt0(cap)}`;
+    resetArm = setTimeout(() => { resetArm = null; $("pmReset").textContent = "Reset Account"; }, 3500);
     return;
   }
   clearTimeout(resetArm); resetArm = null;
-  $("pmReset").textContent = "Reset ₹1L";
+  $("pmReset").textContent = "Reset Account";
   try {
-    const res = await post("/api/paper/reset", {capital: 100000});
-    SEEN_CLOSED.clear();
-    OPEN_EDIT_ID = null;
-    STATE = res.state;
-    render();
-    say("Paper account reset to ₹1,00,000.");
+    const res = await post("/api/paper/reset", {capital: cap});
+    SEEN_CLOSED.clear(); OPEN_EDIT_ID = null; STATE = res.state; render();
+    $("pmSetModal").classList.remove("on");
+    say(`Paper account reset to ₹${fmt0(cap)}.`);
   } catch (err) { say(err.message, true); }
 });
 
 $("pmRefresh").addEventListener("click", () => load(true));
+document.addEventListener("visibilitychange", () => { if (!document.hidden) load(true); });
 
 load(true);
-// Real-time auto-SL watch: 3s while on Paper tab with open positions, 8s in background so SL/T1 alerts fire on any tab
 setInterval(() => {
   const el = $("pm");
   const visible = !!(el && el.offsetParent !== null);
   const hasOpen = !!(STATE && (STATE.positions || []).length > 0);
   if (!hasOpen && !visible) return;
-  if (!visible && Date.now() - LAST_SYNC < 7500) return;
   load(false);
-}, 3000);
+}, 3500);
 </script>
 </body>
 </html>

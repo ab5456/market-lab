@@ -505,6 +505,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(PP.close_all_trades(str(body.get("kind") or "ALL")))
             if u.path == "/api/paper/close_basket":
                 return self.send_json(PP.close_basket(str(body.get("key") or "")))
+            if u.path == "/api/sm/picks/tracker/reset":
+                return self.send_json(PK.reset_tracker())
             if u.path == "/api/paper/settings":
                 return self.send_json(PP.update_settings(body))
             if u.path == "/api/paper/modify":
@@ -543,7 +545,13 @@ class Handler(SimpleHTTPRequestHandler):
             if u.path == "/api/sm/quote":
                 return self.send_json(F.quote(q.get("sym", "NIFTY").upper()))
             if u.path == "/api/sm/picks":
-                return self.send_json(PK.generate(float(q.get("risk", "1000") or 1000), int(q.get("limit", "12") or 12)))
+                return self.send_json(PK.generate(
+                    float(q.get("risk", "1000") or 1000),
+                    int(q.get("limit", "20") or 20),
+                    float(q.get("max_cap", "100000") or 100000),
+                    float(q.get("leverage", "1") or 1),
+                    str(q.get("sort", "timing") or "timing"),
+                ))
             if u.path == "/api/sm/daily1":
                 return self.send_json(D1.generate(
                     float(q.get("capital", "50000") or 50000),

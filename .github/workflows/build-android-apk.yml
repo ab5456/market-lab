@@ -57,6 +57,6 @@ jobs:
       - name: Upload MarketLab APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ steps.apk_name.outputs.apk_name }}
-          path: ${{ steps.apk_file.outputs.apk_file }}
+          name: ${{ steps.apk_meta.outputs.apk_name }}
+          path: ${{ steps.apk_meta.outputs.apk_file }}
           retention-days: 30

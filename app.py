@@ -509,6 +509,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(PK.reset_tracker())
             if u.path == "/api/sm/daily1/tracker/reset":
                 return self.send_json(D1.reset_tracker())
+            if u.path == "/api/options/daily2/tracker/reset":
+                return self.send_json(O2.reset_tracker())
             if u.path == "/api/paper/settings":
                 return self.send_json(PP.update_settings(body))
             if u.path == "/api/paper/modify":
@@ -573,6 +575,9 @@ class Handler(SimpleHTTPRequestHandler):
                     float(q.get("risk", "1500") or 1500),
                     float(q.get("target_pct", "2") or 2),
                     float(q.get("sl_pct", "0") or 0),
+                    int(q.get("range_steps", "2") or 2),
+                    str(q.get("sort", "ready") or "ready"),
+                    q.get("force", "0") == "1",
                 ))
             if u.path == "/api/ms/instruments":
                 return self.send_json(MS.list_instruments(q.get("q", "")))

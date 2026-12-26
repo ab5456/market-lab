@@ -731,7 +731,7 @@ def generate(
     sectors = snap.get("sectors") or []
     sec_map = {s["name"]: s for s in sectors}
     mkt = snap.get("market") or M.market_status()
-    mkt_open = bool(mkt.get("open")) if isinstance(mkt, dict) else False
+    mkt_open = (str(mkt).lower() == "open") if not isinstance(mkt, dict) else bool(mkt.get("open"))
 
     nifty = indices.get("NIFTY") or {}
     bnf = indices.get("BANKNIFTY") or {}

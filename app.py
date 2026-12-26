@@ -507,6 +507,8 @@ class Handler(SimpleHTTPRequestHandler):
                 return self.send_json(PP.close_basket(str(body.get("key") or "")))
             if u.path == "/api/sm/picks/tracker/reset":
                 return self.send_json(PK.reset_tracker())
+            if u.path == "/api/sm/daily1/tracker/reset":
+                return self.send_json(D1.reset_tracker())
             if u.path == "/api/paper/settings":
                 return self.send_json(PP.update_settings(body))
             if u.path == "/api/paper/modify":
@@ -557,6 +559,10 @@ class Handler(SimpleHTTPRequestHandler):
                     float(q.get("capital", "50000") or 50000),
                     float(q.get("risk", "500") or 500),
                     int(q.get("limit", "10") or 10),
+                    float(q.get("leverage", "5") or 5),
+                    float(q.get("target_net", "1.0") or 1.0),
+                    str(q.get("sort", "ready") or "ready"),
+                    q.get("force", "0") == "1",
                 ))
             if u.path == "/api/options/chain":
                 return self.send_json(OPT.get_chain(q.get("sym", "NIFTY").upper()))
